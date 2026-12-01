@@ -279,4 +279,62 @@ ARTICULOS = [
         ],
         claves="gaming raton teclado auriculares led altavoz",
     ),
+    dict(
+        slug="regalos-para-abuelos-utiles",
+        titulo="Regalos para abuelos: ideas útiles que se usan todos los días",
+        desc="Cómo acertar con un regalo para los abuelos o una persona mayor: comodidad en casa, tecnología sencilla, luz, recuerdos familiares y detalles prácticos para estas fiestas.",
+        fecha="2026-12-01",
+        intro="Los abuelos suelen decir que no necesitan nada, y a menudo es verdad: lo que de verdad les hace ilusión es que se acuerden de ellos. Aun así, un regalo bien pensado puede hacerles la vida un poco más cómoda cada día. Estas ideas y criterios sirven para acertar en Navidad, en Reyes o en un cumpleaños sin gastar mucho.",
+        secciones=[
+            ("Antes de elegir: tres preguntas", [
+                "Más que buscar «un regalo para mayores», piensa en la persona concreta. Te ayudará responder a esto:",
+                ("ul", ["¿Cómo pasa el día? No es lo mismo alguien que sale a caminar cada mañana que alguien que está casi siempre en casa.",
+                        "¿Qué le cuesta o le molesta últimamente? El frío en los pies, leer la letra pequeña, encontrar el interruptor por la noche, oír la tele…",
+                        "¿Qué tecnología usa ya? Si tiene móvil inteligente y lo maneja, hay más opciones; si no, mejor objetos que funcionen sin configurar nada."]),
+                "Si no lo sabes, pregunta a quien convive con él o ella. Es la forma más fácil de no regalar algo que ya tiene en un cajón.",
+            ]),
+            ("Comodidad en casa", [
+                "Es la categoría que más se usa, sobre todo en invierno. Funcionan muy bien las cosas que dan calor y comodidad sin complicaciones:",
+                ("ul", ["Una manta suave o una bata de forro polar para el sofá.",
+                        "Zapatillas de casa cerradas, con suela antideslizante y fáciles de poner (con velcro o abiertas por detrás).",
+                        "Calcetines térmicos o de borreguito para dormir.",
+                        "Un cojín para la espalda o para elevar los pies mientras ven la televisión."]),
+                "En la ropa y el calzado, mira la tabla de medidas en centímetros y elige la talla mayor si dudas: es preferible que quede holgado a que apriete.",
+            ]),
+            ("Luz donde hace falta", [
+                "Con la edad se necesita más luz para leer y moverse con seguridad. Es un regalo muy práctico y barato:",
+                ("ul", ["Luces con sensor de movimiento para el pasillo, el baño o junto a la cama: se encienden solas al levantarse de noche.",
+                        "Una lámpara de lectura con brazo flexible y luz regulable, para el sillón o la mesilla.",
+                        "Una lupa con luz LED para leer prospectos, etiquetas o el periódico."]),
+                "Busca modelos recargables por USB o con pilas fáciles de cambiar, y con un único botón grande. Cuantos menos modos tenga, mejor.",
+            ]),
+            ("Tecnología sencilla", [
+                "La tecnología puede ser un gran regalo si se lo das ya preparado. Algunas ideas:",
+                ("ul", ["Un marco digital de fotos: lo configuras tú, cargas fotos de la familia y él o ella solo tiene que enchufarlo.",
+                        "Un reloj despertador grande con día de la semana y fecha, muy útil para quien pierde la cuenta de los días.",
+                        "Un altavoz pequeño o una radio para escuchar música o las noticias, con botones físicos.",
+                        "Un soporte para la tablet o el móvil, para hacer videollamadas sin tener que sujetarlo."]),
+                "El truco está en entregarlo funcionando: cargado, con la hora puesta y con las fotos o las emisoras ya guardadas. Además, quédate un rato a explicarlo y deja una nota con los pasos básicos escrita en letra grande.",
+            ]),
+            ("Para quien sale y se mueve", [
+                "Si todavía camina a diario o viaja, piensa en lo que lleva encima. Un pastillero semanal con compartimentos para mañana y noche, una cartera o monedero con cierre fácil, un paraguas plegable resistente o una bolsa de la compra con ruedas suelen ser bien recibidos. Unos guantes que permitan usar la pantalla del móvil también resultan prácticos en invierno.",
+            ]),
+            ("Regalos con recuerdos", [
+                "A muchos abuelos lo que más les emociona es lo que tiene que ver con la familia: un álbum con fotos impresas de los nietos, un marco con una foto reciente de todos, una taza o un cojín personalizados con un dibujo de los pequeños. Combinado con algo práctico de la lista anterior, es un acierto casi seguro.",
+            ]),
+            ("Qué evitar", [
+                ("ul", ["Aparatos con muchos botones, menús o apps que dependan de crear una cuenta.",
+                        "Productos que prometen beneficios para la salud: para cualquier cosa relacionada con la tensión, el azúcar o los dolores, mejor que lo aconseje su médico o farmacéutico.",
+                        "Objetos decorativos sin uso, que solo ocupan sitio en estanterías que ya están llenas.",
+                        "Regalos que les obliguen a cambiar de costumbres si no lo han pedido."]),
+            ]),
+            ("Plazos y presentación", [
+                "Si compras en AliExpress para Navidad o Reyes, revisa la fecha de entrega estimada antes de pagar y deja margen: lo que sale de almacenes en España o Europa llega en pocos días, pero lo que viene de China puede tardar dos o tres semanas. Y no subestimes la presentación: un papel bonito y una tarjeta escrita a mano por los nietos valen tanto como el regalo.",
+            ]),
+            ("Cómo lo hacemos en Velan's", [
+                "En las ofertas que enseñamos solo incluimos artículos con al menos un 85 % de valoraciones positivas y ventas reales. Aun así, lee las opiniones más recientes, sobre todo en tallas y en aparatos con batería, y comprueba el precio final en AliExpress antes de comprar.",
+            ]),
+        ],
+        claves="manta zapatillas lampara lupa marco reloj radio pastillero",
+    ),
 ]
