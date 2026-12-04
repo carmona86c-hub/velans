@@ -44,7 +44,21 @@
   "hombre:hombre/43:hombre/14:hombre/03",
   "adolescentes:adolescentes/05:adolescentes/15:adolescentes/01",
   "ninos:ninos/43:ninos/07:ninos/56",
-  "amigo:amigo/14:amigo/01:amigo/05"
+  "amigo:amigo/14:amigo/01:amigo/05",
+  "ideas:amigo/10:padre/03:mujer/12",
+  "padre:padre/12:padre/03:padre/11",
+  "madre:mujer/12:amigo/05:madre/01",
+  "mujer:mujer/10:mujer/01:mujer/09",
+  "hombre:hombre/14:hombre/25:hombre/29",
+  "adolescentes:adolescentes/10:adolescentes/15:adolescentes/17",
+  "ninos:ninos/42:ninos/07:ninos/39",
+  "amigo:amigo/11:amigo/01:amigo/12",
+  "ideas:amigo/10:padre/03:adolescentes/07",
+  "padre:padre/12:padre/03:padre/02",
+  "madre:mujer/12:amigo/05:mujer/01",
+  "mujer:mujer/10:mujer/01:mujer/04",
+  "hombre:hombre/14:hombre/25:hombre/03",
+  "adolescentes:adolescentes/10:adolescentes/15:adolescentes/07"
  ],
  "productos": [
   "ae-1005005938667803",
@@ -74,20 +88,27 @@
   "ae-1005005813765438",
   "ae-1005005757400107",
   "ae-1005006142872321",
-  "ae-1005005050480646"
+  "ae-1005005050480646",
+  "ae-1005005449858888",
+  "ae-1005005666297703",
+  "ae-1005005195274520",
+  "ae-1005005473893403",
+  "ae-1005004236139079",
+  "ae-1005005062993089",
+  "ae-1005004768074480"
  ],
  "textos": {
-  "padre": 5,
-  "madre": 6,
-  "mujer": 6,
-  "hombre": 6,
-  "adolescentes": 6,
-  "ninos": 6,
-  "amigo": 6,
+  "padre": 7,
+  "madre": 8,
+  "mujer": 8,
+  "hombre": 8,
+  "adolescentes": 8,
+  "ninos": 7,
+  "amigo": 7,
   "bf": 18,
   "bf-hero": 18,
-  "producto": 28,
-  "ideas": 4
+  "producto": 35,
+  "ideas": 6
  },
- "giro": 39
+ "giro": 53
 }
