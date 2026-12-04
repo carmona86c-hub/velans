@@ -279,4 +279,53 @@ ARTICULOS = [
         ],
         claves="gaming raton teclado auriculares led altavoz",
     ),
+    dict(
+        slug="como-elegir-lampara-escritorio",
+        titulo="Lámpara de escritorio: cómo elegir una que no canse la vista",
+        desc="Guía para elegir lámpara de escritorio LED para estudiar o teletrabajar: lúmenes, temperatura de color, CRI, parpadeo, tipo de brazo y dónde colocarla.",
+        fecha="2026-12-04",
+        intro="En invierno anochece pronto y muchas horas de estudio o teletrabajo pasan con luz artificial. Una lámpara de escritorio mal elegida se nota enseguida: sombras sobre el papel, reflejos en la pantalla, ojos cansados a media tarde. La buena noticia es que no hace falta gastar mucho para acertar; basta con saber leer cuatro datos de la ficha y pensar un momento en cómo es tu mesa.",
+        secciones=[
+            ("Primero, piensa en qué vas a hacer en la mesa", [
+                "No todas las mesas necesitan la misma luz. Antes de mirar modelos, piensa en el uso principal:",
+                ("ul", ["Estudiar, leer o escribir a mano: necesitas una luz bien dirigida al papel, con brazo que se pueda orientar.",
+                        "Trabajar con ordenador: importa más no crear reflejos en la pantalla que tener mucha potencia.",
+                        "Manualidades, maquetas, costura o maquillaje: buscas mucha luz, colores fieles y, a veces, una lupa o un aro.",
+                        "Leer un rato en la mesilla o el sofá: basta con algo pequeño y de luz cálida."]),
+                "Mide también el espacio: una lámpara con base grande en una mesa estrecha acaba estorbando. Si la mesa es pequeña, una de pinza o una barra para monitor libera sitio.",
+            ]),
+            ("Cuánta luz: lúmenes y regulación", [
+                "Los vatios ya no sirven para comparar lámparas LED; la cifra útil son los lúmenes (lm), que indican cuánta luz da. Para una lámpara de escritorio, entre 300 y 600 lúmenes suele ser suficiente para leer y trabajar a una distancia normal. Por debajo de 250 lm se queda corta como luz principal de trabajo; por encima de 800 lm, sobre todo en una mesa pequeña, puede deslumbrar.",
+                "Más importante que la cifra máxima es que se pueda regular. Con varios niveles de intensidad (o una regulación continua) podrás bajarla por la noche y subirla cuando estés con papeles. Algunas incluyen un sensor que ajusta la luz según la del ambiente: es cómodo, pero no imprescindible.",
+                "Un consejo que casi nadie sigue: no trabajes solo con la lámpara y el resto de la habitación a oscuras. El contraste fuerte entre la mesa iluminada y el fondo oscuro cansa la vista. Deja encendida una luz general suave.",
+            ]),
+            ("Temperatura de color: cálida, neutra o fría", [
+                "La temperatura de color se mide en kelvin (K) y define si la luz es amarillenta o blanca azulada:",
+                ("ul", ["2700–3000 K (cálida): agradable para leer por la noche y relajarse.",
+                        "4000 K (neutra): la más equilibrada para estudiar y trabajar muchas horas.",
+                        "5000–6500 K (fría): parecida a la luz del día; ayuda a concentrarse y a ver detalles, pero a última hora de la noche puede resultar incómoda."]),
+                "Muchas lámparas LED permiten elegir entre tres o cinco tonos. Es una de las funciones que más se aprovechan: luz neutra o fría durante la jornada y cálida al final del día.",
+            ]),
+            ("CRI y parpadeo: los dos datos que marcan la diferencia", [
+                "El CRI (índice de reproducción cromática) indica lo fieles que se ven los colores bajo esa luz, en una escala hasta 100. Para un uso normal, un CRI de 80 o más está bien. Si dibujas, pintas, te maquillas o trabajas con fotos, busca 90 o más. Si la ficha no menciona el CRI, lo más probable es que sea bajo.",
+                "El parpadeo (en inglés, flicker) es una oscilación muy rápida de la luz que el ojo no percibe de forma consciente, pero que en algunas personas contribuye al cansancio visual. Busca lámparas que indiquen «sin parpadeo» o «flicker free». Una prueba casera sencilla: apunta con la cámara del móvil a la luz; si en la pantalla aparecen bandas oscuras que se mueven, la lámpara parpadea. No es una medición de laboratorio, pero ayuda a descartar las peores.",
+            ]),
+            ("Brazo, base y alimentación", [
+                ("ul", ["Brazo articulado con varias articulaciones: permite acercar la luz al papel y apartarla cuando no la necesitas. Comprueba que se quede quieta en la posición que la dejas.",
+                        "Base pesada: más estable, pero ocupa sitio en la mesa.",
+                        "Pinza: se sujeta al borde del tablero y deja la mesa despejada. Revisa el grosor máximo de tablero que admite.",
+                        "Barra para monitor: se apoya encima de la pantalla y proyecta la luz hacia la mesa sin reflejarse en el monitor. Muy práctica para teletrabajo, aunque ilumina menos para leer papel.",
+                        "Alimentación: las que funcionan por USB se pueden enchufar al ordenador o a un cargador; las de batería se pueden mover, pero conviene que avisen cuando se agotan.",
+                        "Extras útiles: puerto USB para cargar el móvil, temporizador de apagado o memoria del último ajuste."]),
+            ]),
+            ("Dónde colocarla para evitar sombras y reflejos", [
+                "Si escribes con la mano derecha, coloca la lámpara a la izquierda (y al revés si eres zurdo): así la mano no hace sombra sobre lo que escribes. La fuente de luz debe quedar por debajo de la altura de tus ojos o tapada por la pantalla de la lámpara, para que no te dé directamente en la cara.",
+                "Con ordenador, evita que la luz apunte a la pantalla; dirígela hacia el teclado o los papeles. Si ves reflejos en el monitor, gira la lámpara o bájala un poco.",
+            ]),
+            ("Antes de comprar en AliExpress", [
+                "Lee en la ficha si el enchufe o el cargador vienen incluidos y si son del tipo europeo; muchas lámparas USB se venden solo con el cable. Revisa las fotos de los compradores para ver el tamaño real, y busca en las opiniones comentarios sobre si el brazo se mantiene firme con el uso. En Velan's solo enseñamos productos con buenas valoraciones y ventas reales, pero las opiniones más recientes siguen siendo la mejor pista sobre la calidad actual.",
+            ]),
+        ],
+        claves="lampara escritorio led flexo luz monitor",
+    ),
 ]
