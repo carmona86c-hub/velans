@@ -279,4 +279,56 @@ ARTICULOS = [
         ],
         claves="gaming raton teclado auriculares led altavoz",
     ),
+    dict(
+        slug="como-elegir-mochila-portatil",
+        titulo="Mochila para portátil: cómo elegir una que proteja el equipo y no te destroce la espalda",
+        desc="Guía para elegir mochila para portátil: cómo medir el hueco del ordenador, qué protección importa, materiales resistentes al agua, tirantes y espalda, mochilas antirrobo y tamaño para viajar en avión.",
+        fecha="2026-12-11",
+        intro="Una mochila para portátil se usa todos los días, así que sus defectos también se notan todos los días: un tirante que se clava, un compartimento donde el ordenador baila o una tela que deja pasar la lluvia. La buena noticia es que no hace falta gastar mucho para acertar. Basta con medir bien, saber qué detalles marcan la diferencia y desconfiar de algunas promesas de la ficha del producto. Esta guía repasa todo lo que conviene mirar antes de comprar.",
+        secciones=[
+            ("Paso uno: mide tu portátil (y no te fíes solo de las pulgadas)", [
+                "Las pulgadas de un portátil se refieren a la diagonal de la pantalla, no al tamaño del aparato. Dos ordenadores «de 15,6 pulgadas» pueden diferir en uno o dos centímetros de ancho según el grosor de los marcos, y eso basta para que uno entre justo y el otro no.",
+                "Lo más fiable es coger una cinta métrica y apuntar el ancho, el fondo y el grosor del portátil cerrado. Después, compáralo con las medidas interiores del compartimento que indique el vendedor, no con las exteriores de la mochila. Si solo aparece «para portátiles de hasta 15,6\"», busca en las fotos o en las preguntas de otros compradores la medida real del hueco.",
+                "Elige un compartimento igual o ligeramente mayor que tu equipo, no mucho más. Si sobra demasiado espacio, el portátil se desplaza con cada paso y los golpes llegan directos a las esquinas.",
+            ]),
+            ("La protección que de verdad importa", [
+                "No todas las mochilas «acolchadas» protegen igual. Estos son los detalles que conviene comprobar en las fotos y la descripción:",
+                ("ul", ["Compartimento separado para el portátil, pegado a la espalda: es la zona más protegida y la que menos se mueve.",
+                        "Acolchado también en el fondo, o un fondo «suspendido» que deje el portátil un poco elevado. Así, al dejar la mochila en el suelo de golpe, el ordenador no recibe el impacto.",
+                        "Cierre o tira de velcro dentro del compartimento, para que el equipo no se deslice.",
+                        "Bolsillo aparte para el cargador. Si el cargador va suelto junto al portátil, puede rayar la tapa o presionar la pantalla."]),
+                "Si ya tienes una funda para el portátil, puedes conformarte con una mochila más sencilla y meter el ordenador dentro de la funda: la doble capa protege bastante.",
+            ]),
+            ("Agua y materiales: lee la letra pequeña", [
+                "Muchas mochilas se anuncian como «impermeables» cuando en realidad son resistentes al agua: aguantan un chaparrón corto, pero no una tarde entera de lluvia ni que las dejes en un charco. Las cremalleras son el punto débil; las que llevan solapa o recubrimiento dejan pasar menos agua.",
+                "El poliéster y el nailon de cierto grosor son los materiales más habituales y aguantan bien el uso diario. Si vives en una zona lluviosa o vas en bici, una funda impermeable para mochila cuesta poco y soluciona el problema.",
+            ]),
+            ("La espalda: tirantes, panel trasero y peso", [
+                "Un portátil, su cargador y un par de cosas más pueden sumar fácilmente varios kilos. Para que el peso se reparta bien, fíjate en lo siguiente:",
+                ("ul", ["Tirantes anchos y acolchados, que no se doblen sobre sí mismos al cargar peso.",
+                        "Panel trasero acolchado y, si sudas con facilidad o vas andando mucho, con canales o malla que dejen circular el aire.",
+                        "Correa de pecho: une los tirantes por delante y evita que se escurran de los hombros. Muy útil si vas en bici o patinete.",
+                        "Peso de la mochila vacía: algunas mochilas muy reforzadas pesan bastante antes de meter nada. Si el uso es solo oficina-casa, no hace falta una de montaña."]),
+                "Llévala siempre con los dos tirantes y ajustada de forma que la parte más pesada, el portátil, quede pegada a la espalda y a la altura media de esta, no colgando hacia los riñones.",
+            ]),
+            ("Mochilas antirrobo: qué ofrecen y qué no", [
+                "Las llamadas mochilas antirrobo suelen esconder las cremalleras contra la espalda o bajo una solapa, y llevan un bolsillo trasero para el móvil o la cartera. En el metro, el autobús o una calle con mucha gente, esto dificulta que alguien abra un bolsillo sin que lo notes.",
+                "Conviene tener expectativas realistas: disuaden de los hurtos rápidos, pero no sustituyen a la atención. El inconveniente es que sacar cosas resulta más lento, porque tienes que quitarte la mochila.",
+                "Otra función habitual es el puerto USB exterior: es solo un cable que pasa de dentro hacia fuera para conectar una batería externa que lleves en la mochila. No carga nada por sí mismo; necesitas tu propia batería.",
+            ]),
+            ("Si viajas en avión", [
+                "Muchas personas usan la mochila del portátil como equipaje de mano. Cada aerolínea fija sus propias medidas para el bulto gratuito que va bajo el asiento, y cambian según la compañía y la tarifa, así que comprueba las de tu vuelo antes de comprar si ese es el uso principal.",
+                "Las mochilas con apertura completa tipo maleta facilitan sacar el portátil en el control de seguridad, y la banda trasera para enganchar al asa de una maleta con ruedas es un detalle pequeño que se agradece mucho en los aeropuertos.",
+            ]),
+            ("Resumen rápido antes de pagar", [
+                ("ul", ["¿Las medidas interiores del compartimento encajan con las de mi portátil?",
+                        "¿Tiene fondo acolchado o elevado, y bolsillo aparte para el cargador?",
+                        "¿Los tirantes son anchos y el panel trasero cómodo para mi trayecto?",
+                        "¿Resiste la lluvia que suelo encontrarme, o necesito una funda?",
+                        "¿Necesito de verdad el sistema antirrobo, o me va a resultar incómodo?"]),
+                "En las ofertas de AliExpress que mostramos debajo, revisa siempre las fotos del interior y las opiniones más recientes con fotos reales: son la mejor forma de comprobar las costuras, el grosor del acolchado y el tamaño auténtico del compartimento.",
+            ]),
+        ],
+        claves="mochila portatil antirrobo funda portatil",
+    ),
 ]
