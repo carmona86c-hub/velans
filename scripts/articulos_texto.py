@@ -279,4 +279,54 @@ ARTICULOS = [
         ],
         claves="gaming raton teclado auriculares led altavoz",
     ),
+    dict(
+        slug="rebajas-de-enero-descuento-real",
+        titulo="Rebajas de enero: cómo saber si un descuento es real",
+        desc="Guía para comprar en rebajas sin caer en trampas: qué significa el precio tachado, cómo comprobar una oferta, devoluciones, garantía y compras fuera de la UE.",
+        fecha="2026-12-15",
+        intro="Un «–60 %» en rojo no dice cuánto vale un producto, solo con qué precio lo están comparando. Con un poco de preparación antes de Reyes puedes llegar a las rebajas sabiendo qué quieres, cuánto cuesta de verdad y qué puedes hacer si luego no te convence.",
+        secciones=[
+            ("Haz los deberes antes de que empiecen", [
+                "La mejor defensa contra un descuento dudoso es saber lo que costaba el producto la semana anterior. Dedica un cuarto de hora, ahora en diciembre, a preparar una lista corta:",
+                ("ul", ["Apunta lo que necesitas de verdad, con el modelo o las características concretas.",
+                        "Haz una captura de pantalla del precio de hoy, en dos o tres tiendas. Que se vea la fecha.",
+                        "Escribe al lado el máximo que estás dispuesto a pagar.",
+                        "En ropa y calzado, anota tu talla en esa marca o tus medidas en centímetros."]),
+                "Si el día de las rebajas el precio es parecido al de tu captura, ya sabes que el porcentaje del cartel no significa gran cosa.",
+            ]),
+            ("Qué debe significar el precio tachado", [
+                "En España, cuando una tienda anuncia una rebaja tiene que indicar con claridad el precio anterior y el rebajado. Y ese precio anterior no puede ser cualquiera: debe ser el más bajo que haya aplicado en los treinta días previos.",
+                "Un ejemplo con números inventados: una cafetera ha estado a 50 € casi todo el mes, sube a 80 € la última semana y sale en rebajas a 48 €. El descuento que cuenta es el que va de 50 a 48 €, es decir, un 4 %, y no el 40 % que saldría al compararla con 80 €.",
+                "No confundas el precio anterior con el «precio recomendado» o «PVP»: ese es el que sugiere el fabricante, y puede que la tienda nunca lo haya cobrado.",
+            ]),
+            ("Cinco comprobaciones rápidas", [
+                ("ul", ["Compara el precio final, no el porcentaje.",
+                        "Busca el mismo modelo exacto. A veces cambia una letra de la referencia y también cambian la memoria, el tamaño o los accesorios.",
+                        "Suma el envío y mira si el descuento depende de un cupón, de una compra mínima o de suscribirte a algo.",
+                        "En los «hasta –70 %», fíjate en el «hasta»: puede que solo unos pocos artículos lleguen a esa cifra."]),
+                "Y desconfía de las prisas. Si un contador llega a cero, recarga la página o vuelve al día siguiente: puede que la oferta siga ahí.",
+            ]),
+            ("Devoluciones: no es igual en tienda que por internet", [
+                "En una tienda física, si el producto está bien y simplemente has cambiado de idea, el comercio no está obligado a aceptar la devolución. Muchos la admiten por cortesía, pero con sus condiciones: pregunta el plazo, y si devuelven el dinero o dan un vale, antes de pagar.",
+                "Por internet, como norma general, tienes 14 días para devolver la compra sin dar explicaciones. Hay excepciones, como los artículos hechos a medida. Consulta también quién paga el envío de vuelta, porque en un producto barato puede comerse todo el ahorro.",
+                "Si estás comprando ahora un regalo de Reyes, mira que el plazo de devolución llegue más allá del 6 de enero y guarda el tique o la factura.",
+            ]),
+            ("La garantía no se rebaja", [
+                "Un producto nuevo tiene la misma garantía legal en rebajas que el resto del año: tres años. La calidad y el servicio posventa también deben ser los mismos. Si algo sale defectuoso, puedes reclamar a la tienda aunque lo compraras con un gran descuento y aunque un cartel diga que «en rebajas no se admiten cambios».",
+            ]),
+            ("Si compras en tiendas de fuera de la UE", [
+                "Desde el 1 de julio de 2026, los pedidos de hasta 150 € que se envían desde fuera de la Unión Europea llevan un arancel de 3 € por cada tipo de artículo, no por paquete. Cinco camisetas iguales cuentan como uno; una camiseta y un reloj, como dos. Antes de pagar, mira dos cosas:",
+                ("ul", ["Desde dónde se envía: lo que cuenta es el lugar de salida del paquete, no el idioma de la web ni el domicilio de la marca.",
+                        "El total de la última pantalla antes de pagar: lo habitual es que la plataforma cobre ahí el IVA y el arancel. Si no queda claro, pregunta, porque el transportista podría pedírtelos en la entrega."]),
+            ]),
+            ("Cuándo comprar y cuándo esperar", [
+                "Al principio de las rebajas hay más tallas, colores y modelos; al final suele haber mejores precios, pero queda lo que queda. Si buscas una talla o un modelo concreto, no apures.",
+                "La pregunta que más dinero ahorra sigue siendo la misma: ¿lo comprarías a ese precio si no llevara el cartel de rebajas?",
+            ]),
+            ("Cómo leer los descuentos en Velan's", [
+                "Los precios tachados que ves en nuestra web son los que facilita la tienda; nosotros no los calculamos. Úsalos como pista, no como prueba: compara el precio final con el de otras tiendas y comprueba siempre el total antes de pagar.",
+            ]),
+        ],
+        claves="chaqueta abrigo zapatillas sudadera manta botas auriculares",
+    ),
 ]
