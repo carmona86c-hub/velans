@@ -279,4 +279,52 @@ ARTICULOS = [
         ],
         claves="gaming raton teclado auriculares led altavoz",
     ),
+    dict(
+        slug="funda-y-protector-de-pantalla-movil",
+        titulo="Funda y protector de pantalla para el móvil: cómo elegir bien a la primera",
+        desc="Guía para elegir funda y protector de pantalla: materiales (silicona, TPU, policarbonato), bordes elevados, cristal templado frente a hidrogel, privacidad y cómo acertar con el modelo exacto.",
+        fecha="2026-12-18",
+        intro="Cambiar una pantalla rota cuesta mucho más que una funda y un protector juntos, y aun así son de las compras que más se hacen a la ligera: se elige por el color o por la foto y, a las dos semanas, la funda amarillea o el protector se despega por las esquinas. Con unos pocos criterios claros puedes acertar a la primera, gastar poco y proteger el móvil de verdad.",
+        secciones=[
+            ("Lo primero: el modelo exacto de tu móvil", [
+                "Parece obvio, pero es el error más habitual. Muchos móviles tienen versiones casi idénticas («Pro», «Plus», «Lite», «5G») con medidas o cámaras ligeramente distintas, y una funda de un modelo no encaja en el otro. Antes de comprar, comprueba el nombre exacto en los ajustes del teléfono (normalmente en «Información del teléfono» o «Acerca de») y búscalo tal cual.",
+                "En las tiendas con varias variantes en el mismo anuncio, revisa dos veces cuál has marcado antes de pagar.",
+            ]),
+            ("Materiales de funda: qué aporta cada uno", [
+                ("ul", ["Silicona: tacto suave y agradable, buen agarre. Como contra, atrae pelusa y polvo, y puede costar meterla y sacarla del bolsillo del pantalón.",
+                        "TPU (plástico flexible): el más común en fundas baratas. Absorbe bien los golpes y es fácil de poner. Las transparentes suelen amarillear con el tiempo por el sol y el uso; es normal y no afecta a la protección.",
+                        "Policarbonato (plástico rígido): fino y resistente a los arañazos, pero por sí solo amortigua poco. Funciona mejor combinado con un marco de TPU.",
+                        "Fundas híbridas o «antigolpes»: mezclan una parte rígida y otra flexible, a menudo con esquinas reforzadas. Abultan más, pero son la opción más sensata si el móvil se te cae a menudo o es para un niño o una persona mayor.",
+                        "Fundas tipo libro (cartera): protegen también la pantalla y guardan alguna tarjeta. Cómodas en el bolso, menos prácticas para usar con una mano."]),
+            ]),
+            ("Tres detalles que marcan la diferencia", [
+                "Más allá del material, fíjate en esto antes de decidirte:",
+                ("ul", ["Bordes elevados: que el marco sobresalga un poco por delante de la pantalla y alrededor de la cámara. Así, si el móvil cae boca abajo sobre una superficie plana, lo primero que toca el suelo es la funda y no el cristal.",
+                        "Botones cubiertos o recortados: los cubiertos protegen del polvo pero a veces quedan duros; mira en las opiniones si se pulsan con facilidad.",
+                        "Compatibilidad con la carga inalámbrica: la mayoría de fundas finas no la impiden, pero las muy gruesas, las de metal o las que llevan anillas o imanes pegados por detrás pueden hacerlo. Si usas cargador inalámbrico o accesorios magnéticos, busca fundas que indiquen expresamente que son compatibles."]),
+            ]),
+            ("Protector de pantalla: cristal templado o hidrogel", [
+                "El cristal templado es la opción más habitual: es una lámina fina de vidrio que recibe el arañazo o el impacto en lugar de la pantalla. Si se raja, lo cambias por pocos euros y la pantalla original sigue intacta.",
+                "El hidrogel (o TPU) es una película flexible que se adapta mejor a las pantallas curvas por los bordes. Protege bien de los arañazos y algunos pequeños se «reparan» solos con el tiempo, pero ante un golpe fuerte protege menos que el cristal.",
+                "Regla práctica: pantalla plana, cristal templado; pantalla muy curvada, hidrogel o un cristal específico para curvas con adhesivo completo.",
+            ]),
+            ("Sobre el «9H» y otras etiquetas", [
+                "Casi todos los protectores anuncian dureza «9H». Esa cifra viene de una prueba con minas de lápiz de distinta dureza, y 9H es simplemente la más dura de esa escala; por eso la llevan prácticamente todos y no sirve para comparar unos con otros. Es más útil fijarse en estas otras cosas:",
+                ("ul", ["Cobertura: «borde a borde» (cubre toda la parte frontal) frente a los que dejan un pequeño margen. Los que dejan margen suelen llevarse mejor con las fundas, que a veces levantan los bordes del protector.",
+                        "Recortes para el sensor y el altavoz: si tu móvil tiene el lector de huellas bajo la pantalla, busca protectores que indiquen compatibilidad con él.",
+                        "Privacidad: los protectores antiespía oscurecen la pantalla vista desde los lados. Restan algo de brillo.",
+                        "Kit de colocación: un marco guía, toallitas y pegatinas para quitar el polvo facilitan mucho el trabajo. Mejor si el paquete trae dos unidades."]),
+            ]),
+            ("Cómo colocar el protector sin burbujas", [
+                ("ul", ["Hazlo en el baño después de una ducha caliente: el vapor hace que el polvo caiga y haya menos en el aire.",
+                        "Limpia la pantalla con la toallita húmeda, sécala con la de microfibra y retira cualquier mota con la pegatina antes de acercar el protector.",
+                        "Alinea con el marco guía o con los recortes del altavoz, apoya en el centro y deja que se adhiera solo hacia los lados.",
+                        "Las burbujas pequeñas suelen desaparecer en uno o dos días. Si hay una mota de polvo debajo, levanta con cuidado esa esquina con una pegatina y retírala."]),
+            ]),
+            ("Lo que miramos en Velan's", [
+                "En fundas y protectores el precio no lo es todo: lo que más cuenta es que encaje bien en tu modelo. Por eso, en las ofertas de AliExpress que enseñamos priorizamos artículos con muchas ventas y valoraciones altas, y te recomendamos leer las opiniones con fotos de compradores que tengan tu mismo teléfono. Comprar la funda y el protector a la vez, comprobando que el anuncio de la funda diga que es compatible con protector, te evita sorpresas.",
+            ]),
+        ],
+        claves="funda movil protector pantalla cristal templado",
+    ),
 ]
