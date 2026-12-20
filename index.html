@@ -1,184 +1,240 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://m.media-amazon.com https://images-na.ssl-images-amazon.com https://*.alicdn.com https://*.aliexpress-media.com https://velans.goatcounter.com; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="p:domain_verify" content="18179544c81f90b693865f1935c03f0f"/>
-<script src="./velans-seguridad.js"></script>
-<script src="./velans-analitica.js" defer></script>
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#111216">
-  <title>Velan’s · Selección de moda, tecnología y hogar</title>
-  <meta name="description" content="Descubre nuestra selección de moda, tecnología, hogar y más. Consulta el precio actualizado en Amazon.es.">
-<link rel="canonical" href="https://velans.es/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Velan’s">
-<meta property="og:title" content="Velan’s · Selección de moda, tecnología y hogar">
-<meta property="og:description" content="Descubre nuestra selección de moda, tecnología, hogar y más. Consulta el precio actualizado en Amazon.es.">
-<meta property="og:url" content="https://velans.es/">
-<meta property="og:image" content="https://velans.es/og-velans.png">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:locale" content="es_ES">
-<meta name="twitter:card" content="summary_large_image">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111216">
+<title>Velan's Fitness · Apunta lo que comes hablando</title>
+<meta name="description" content="Velan's Fitness: el contador de calorías que entiende cómo hablas. Di «un café con leche y una tostada con tomate» y lo apunta solo, con calorías y macros de la comida española.">
+<meta name="claude:search" content="Velan's Fitness, contador de calorías y diario de comidas en castellano: apuntar comidas por voz, texto o foto, platos españoles, calorías y macros, recetas, carta de restaurante, Premium con 7 días de prueba.">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
-  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="manifest" href="/site.webmanifest">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://velans.es/#web", "name": "Velan’s", "url": "https://velans.es/", "inLanguage": "es-ES", "publisher": {"@id": "https://velans.es/#org"}}, {"@type": "Organization", "@id": "https://velans.es/#org", "name": "Velan’s", "url": "https://velans.es/", "logo": {"@type": "ImageObject", "url": "https://velans.es/logo-velans-512.png", "width": 512, "height": 512}, "email": "contacto@velans.es", "sameAs": ["https://www.pinterest.es/velans_oficial/"]}]}</script>
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="fitness/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Outfit"; src: url("fitness/fonts/outfit.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  --bg: #111216; --bg-2: #17181D; --card: #1C1E24; --line: #2A2C33;
+  --ink: #F2F1EE; --ink-2: #A3A5AD; --ink-3: #6F727B;
+  --metal: linear-gradient(135deg, #F7F7F5 0%, #B9BCC2 28%, #6E737B 50%, #D9DBDF 70%, #8C9098 100%);
+  --accent: #EC6A3C; --accent-2: #F0975A; --olive: #A3C06A;
+  --radius: 20px;
+  --f: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 var(--f); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 12px; top: 12px; background: #fff; color: #000; padding: 8px 12px; border-radius: 8px; z-index: 99; }
 
-  <link rel="stylesheet" href="./marketplace-v3.css?v=20261118b">
-  <link rel="stylesheet" href="./velans-premium.css">
-  <link rel="stylesheet" href="./preview-catalog.css">
-  <script src="./catalogo-completo.js" defer></script>
-  <script src="./catalogo-reglas.js" defer></script>
-  <script src="./catalogo-clasificador-manager.js" defer></script>
-  <script src="./catalogo-taxonomia.js" defer></script>
-  <script src="./fotos-libres.js" defer></script>
-  <script src="./catalogo-marcas.js?v=1" defer></script>
-  <script src="./marketplace-v3.js?v=20261118d" defer></script>
-  <link rel="stylesheet" href="./aliexpress-ofertas.css?v=9">
-  <script src="./aliexpress-productos.js?v=3" defer></script>
-  <script src="./aliexpress-ofertas.js?v=8" defer></script>
+/* Cabecera */
+header { position: sticky; top: 0; z-index: 20; background: rgba(17,18,22,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.bar { display: flex; align-items: center; gap: 16px; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 20px; letter-spacing: -.01em; }
+.brand svg { width: 34px; height: 34px; flex: none; }
+.brand small { font-weight: 500; color: var(--ink-2); }
+nav { margin-left: auto; display: flex; gap: 22px; align-items: center; }
+nav a { text-decoration: none; color: var(--ink-2); font-size: 15px; }
+nav a:hover { color: var(--ink); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 0; font: 600 16px var(--f); text-decoration: none; cursor: pointer; transition: transform .15s, filter .15s; }
+.btn:active { transform: scale(.97); }
+.btn-main { background: var(--accent); color: #fff; box-shadow: 0 8px 28px rgba(236,106,60,.35); }
+.btn-main:hover { filter: brightness(1.07); }
+.btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn-ghost:hover { border-color: #444; }
+.btn-sm { min-height: 40px; padding: 0 16px; font-size: 14px; }
+@media (max-width: 720px) { nav a:not(.btn) { display: none; } }
+
+/* Portada */
+.hero { position: relative; padding: 64px 0 40px; overflow: hidden; }
+.hero::before { content: ""; position: absolute; inset: -20% -10% auto auto; width: 680px; height: 680px; background: radial-gradient(closest-side, rgba(236,106,60,.22), transparent 70%); pointer-events: none; }
+.hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; }
+.eyebrow b { color: var(--olive); font-weight: 600; }
+h1 { font-size: clamp(38px, 6vw, 64px); line-height: 1.02; letter-spacing: -.03em; margin: 18px 0 16px; font-weight: 700; }
+h1 .m { background: var(--metal); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lead { font-size: clamp(18px, 2.2vw, 21px); color: var(--ink-2); max-width: 34ch; margin: 0 0 28px; }
+.say { display: inline-block; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; font-size: 16px; color: var(--ink); margin: 0 0 26px; }
+.say::before { content: "🎙  "; }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.note { font-size: 14px; color: var(--ink-3); margin-top: 14px; }
+.phone { position: relative; justify-self: center; width: min(320px, 78vw); aspect-ratio: 9/19; border-radius: 42px; padding: 10px; background: var(--metal); box-shadow: 0 40px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06) inset; }
+.phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 33px; background: #000; }
+@media (max-width: 860px) { .hero .wrap { grid-template-columns: 1fr; } .hero { padding-top: 40px; } }
+
+/* Secciones */
+section { padding: 72px 0; }
+.sec-h { max-width: 640px; margin: 0 0 36px; }
+.sec-h h2 { font-size: clamp(28px, 4vw, 42px); line-height: 1.08; letter-spacing: -.02em; margin: 0 0 10px; }
+.sec-h p { color: var(--ink-2); margin: 0; }
+.kicker { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-2); font-weight: 600; margin: 0 0 10px; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: s; }
+.step { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+.step::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--metal); color: #111216; font-weight: 700; margin-bottom: 16px; }
+.step h3 { margin: 0 0 6px; font-size: 20px; }
+.step p { margin: 0; color: var(--ink-2); font-size: 16px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.feat { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+.feat .ic { font-size: 26px; margin-bottom: 10px; }
+.feat h3 { margin: 0 0 4px; font-size: 18px; }
+.feat p { margin: 0; color: var(--ink-2); font-size: 15px; }
+@media (max-width: 860px) { .steps, .grid { grid-template-columns: 1fr; } }
+
+.shots { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; scrollbar-width: none; }
+.shots::-webkit-scrollbar { display: none; }
+.shots figure { flex: 0 0 min(240px, 62vw); margin: 0; scroll-snap-align: start; }
+.shots img { width: 100%; height: auto; border-radius: 22px; border: 1px solid var(--line); aspect-ratio: 9/16; object-fit: cover; object-position: top; }
+.shots figcaption { color: var(--ink-2); font-size: 14px; margin-top: 8px; }
+
+/* Precios */
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
+.plan { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; display: flex; flex-direction: column; }
+.plan.best { border: 1px solid transparent; background: linear-gradient(var(--card), var(--card)) padding-box, var(--metal) border-box; }
+.plan h3 { margin: 0; font-size: 18px; color: var(--ink-2); font-weight: 500; }
+.price { font-size: 40px; font-weight: 700; letter-spacing: -.02em; margin: 6px 0 2px; }
+.price small { font-size: 16px; color: var(--ink-2); font-weight: 500; }
+.tag { align-self: flex-start; font-size: 12px; font-weight: 700; color: #111216; background: var(--metal); padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
+.plan ul { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 8px; color: var(--ink-2); font-size: 15px; }
+.plan li::before { content: "✓  "; color: var(--olive); font-weight: 700; }
+@media (max-width: 860px) { .plans { grid-template-columns: 1fr; } }
+
+/* Preguntas */
+details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+summary { cursor: pointer; font-weight: 600; font-size: 18px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--ink-3); font-weight: 400; font-size: 24px; line-height: 1; }
+details[open] summary::after { content: "–"; }
+details p { color: var(--ink-2); margin: 10px 0 0; max-width: 70ch; }
+
+.final { text-align: center; background: radial-gradient(ellipse at center, rgba(236,106,60,.16), transparent 65%); }
+.final h2 { font-size: clamp(30px, 5vw, 48px); letter-spacing: -.02em; margin: 0 0 12px; }
+.final p { color: var(--ink-2); margin: 0 0 26px; }
+.final .ctas { justify-content: center; }
+
+footer { border-top: 1px solid var(--line); padding: 36px 0 48px; color: var(--ink-3); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 18px 32px; align-items: center; justify-content: space-between; }
+footer nav { margin: 0; flex-wrap: wrap; }
+:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+</style>
 </head>
 <body>
-  <a class="skip-link" href="#contenido">Saltar al contenido</a>
-  <header class="site-header">
-    <div class="header-main">
-      <a class="logo" href="#" id="logo-home" aria-label="Velan’s, volver al inicio"><img class="logo-mark" src="./velans-v-metal.png" alt="" width="56" height="56"><span class="logo-wordmark">Velan<span class="apostrophe">’</span>s</span></a>
-      <form class="searchbar" id="search-form" role="search">
-        <input type="search" id="search-input" autocomplete="off" placeholder="Busca un producto, marca o categoría..." aria-label="Buscar artículos">
-        <button type="submit" class="search-submit" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"><circle cx="10.6" cy="10.6" r="6.7"/><path d="m16 16 5 5"/></svg><span>Buscar</span></button>
-      </form>
-      <div class="header-actions">
-        <button type="button" id="header-offers" class="header-nav-link">◇ <span>Selección</span></button>
-        <button type="button" id="saved-top" class="header-action" aria-label="Abrir mis favoritos"><span class="action-icon">♡</span><span>Mis favoritos<small id="saved-count">0 guardados</small></span></button>
-        <a class="header-nav-link header-contact" href="mailto:contacto@velans.es">✉ <span>Contacto</span></a>
-        <button type="button" id="mobile-menu" class="mobile-menu" aria-expanded="false" aria-controls="department-nav-inner" aria-label="Mostrar todas las categorías">☰</button>
+<a class="skip" href="#main">Saltar al contenido</a>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="./" aria-label="Velan's Fitness, inicio">
+      <img src="velans-v-metal.png" alt="" width="34" height="34" style="width:34px;height:34px">
+      <span>Velan's <small>Fitness</small></span>
+    </a>
+    <nav aria-label="Principal">
+      <a href="#como">Cómo funciona</a>
+      <a href="#funciones">Funciones</a>
+      <a href="#precios">Precios</a>
+      <a href="tienda.html">Tienda</a>
+      <a class="btn btn-main btn-sm" href="app/">Abrir la app</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow"><b>Nuevo</b> Contador de calorías en castellano</span>
+        <h1>Apunta lo que comes <span class="m">hablando.</span></h1>
+        <p class="lead">Dilo como se lo dirías a un amigo. Velan's Fitness entiende la comida española y calcula calorías y macros al momento.</p>
+        <p class="say">«Un café con leche, una tostada con tomate y un zumo»</p>
+        <div class="ctas">
+          <a class="btn btn-main" href="app/">Probar gratis en el navegador</a>
+          <a class="btn btn-ghost" href="#android">Android · próximamente</a>
+        </div>
+        <p class="note">Sin registro. Tus datos se quedan en tu móvil.</p>
       </div>
-    </div>
-  </header>
-  <nav class="department-nav" aria-label="Departamentos y promociones">
-    <div class="nav-inner" id="department-nav-inner">
-      <button class="nav-main active" type="button" data-category="Todas">Todas</button>
-      <!-- Los departamentos se generan a partir del catálogo: solo aparecen si tienen artículos. -->
-      <button class="nav-filter-toggle" id="nav-filter-toggle" type="button" aria-expanded="false" aria-controls="nav-filter-panel">☷ &nbsp; Filtrar artículos <span aria-hidden="true">⌄</span></button>
-      
-      <button type="button" id="nav-new">Últimas incorporaciones</button>
-    </div>
-    <div class="mobile-filter-strip" aria-label="Accesos rápidos a filtros"><button type="button" id="mobile-filter-toggle" aria-controls="nav-filter-panel" aria-expanded="false">☷ &nbsp; Filtrar esta sección</button><span aria-hidden="true"></span><button type="button" id="mobile-discount-toggle" aria-controls="nav-filter-panel" hidden>Descuento &nbsp;⌄</button></div>
-    <button class="nav-filter-backdrop" id="nav-filter-backdrop" type="button" aria-label="Cerrar los filtros tocando fuera" hidden></button>
-    <div class="nav-filter-panel" id="nav-filter-panel" hidden>
-      <div class="nav-filter-heading"><div><span class="eyebrow" id="nav-filter-context">FILTROS DEL CATÁLOGO</span><h2 id="nav-filter-title">Elige tu departamento</h2></div><button id="nav-filter-close" type="button" aria-label="Cerrar filtros">×</button></div>
-      <div class="nav-filter-fields">
-        <label for="nav-filter-category" id="nav-filter-category-field"><span><b>01</b> Departamento</span><select id="nav-filter-category"><option value="Todas">Todas las categorías</option></select></label>
-        <label for="nav-filter-audience" id="nav-filter-audience-field" hidden><span><b>02</b> Moda de hombre o mujer</span><select id="nav-filter-audience"><option value="all">Hombre y mujer · Todo</option></select></label>
-        <label for="nav-filter-module" id="nav-filter-module-field" hidden><span><b>03</b> Tipo de artículo</span><select id="nav-filter-module"><option value="all">Todos los tipos</option></select></label>
-        <label for="nav-filter-discount" hidden><span><b>02</b> Después, el descuento</span><select id="nav-filter-discount"><option value="all">Cualquier descuento</option><option value="10-29">Del 10 al 29 %</option><option value="30-49">Del 30 al 49 %</option><option value="50+">50 % o más</option></select></label>
-      </div>
-      <div class="nav-filter-bottom"><p id="nav-filter-hint">Elige una categoría para ver sus tipos y subapartados. Solo se muestran artículos que tenemos.</p><div><button type="button" class="nav-filter-dismiss" id="nav-filter-dismiss">Cerrar filtros</button><button type="button" class="nav-filter-reset" id="nav-filter-reset">Restablecer</button><button type="button" class="nav-filter-apply" id="nav-filter-apply">Ver artículos <span aria-hidden="true">↗</span></button></div></div>
-    </div>
-  </nav>
-  <nav class="store-switch" aria-label="Elegir tienda">
-    <span class="store-switch-label">Tienda:</span>
-    <button type="button" class="store-switch-btn" data-store="amazon" aria-pressed="true">Amazon</button>
-    <button type="button" class="store-switch-btn" data-store="aliexpress" aria-pressed="false">AliExpress</button>
-  </nav>
-  <main id="contenido" tabindex="-1">
-    <div class="container">
-      <h1 class="sr-only" data-home-only>Velan’s: selección de moda, tecnología y hogar, con las mayores rebajas y lo más vendido de AliExpress</h1>
-      <section class="category-landing" id="category-landing" aria-labelledby="section-title" hidden>
-        <div class="category-breadcrumb"><button id="category-back-home" type="button">Inicio</button><span aria-hidden="true">/</span><span id="section-breadcrumb">Moda</span></div>
-        <div class="category-landing-inner"><div class="category-landing-copy"><span class="category-eyebrow" id="section-eyebrow"></span><h1 id="section-title">Moda y accesorios</h1><p id="section-description">Explora los artículos de esta categoría y utiliza los filtros del menú superior para encontrar lo que buscas.</p></div><div class="category-monogram" id="section-monogram" aria-hidden="true">M</div></div>
-      </section>
-      <section class="product-landing" id="product-landing" aria-labelledby="product-page-title" hidden>
-        <div class="category-breadcrumb"><button id="product-back-home" type="button">Inicio</button><span aria-hidden="true">/</span><span id="product-page-breadcrumb">Producto</span></div>
-        <div class="product-page-layout">
-          <div class="product-page-photo-wrap"><div class="product-page-photo" id="product-page-photo" role="img" aria-label="Imagen pendiente"></div><span class="product-page-photo-caption" id="product-page-photo-caption">IMAGEN PENDIENTE</span></div>
-          <div class="product-page-info"><span class="product-page-brand" id="product-page-brand"></span><h1 id="product-page-title"></h1><span class="product-page-kind" id="product-page-kind"></span><div class="product-page-prices"><strong id="product-page-price"></strong><del id="product-page-was"></del><span class="product-page-discount" id="product-page-discount"></span></div><p class="product-page-note" id="product-page-note"></p><div class="product-page-destination"><strong>Compra final en Amazon.es</strong><p>Consulta en Amazon.es el precio y la disponibilidad actualizados antes de decidir. El enlace es de afiliado.</p><a class="amazon-cta amazon-cta-primary" id="product-page-amazon" href="#" target="_blank" rel="noopener noreferrer sponsored" hidden><svg class="amazon-cta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.1 12H6.1L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>Ver en Amazon</a></div><button type="button" class="product-page-back" id="product-page-back">← Volver al escaparate</button></div>
-        </div>
-      </section>
-      <section class="hero hero-carousel" id="hero-carousel" data-home-only aria-label="Escaparate rotativo de productos con fotografía disponible" aria-roledescription="carrusel" hidden>
-        <div class="hero-carousel-slides" id="hero-carousel-slides" aria-live="off"></div>
-        <div class="hero-carousel-controls" aria-label="Controles del escaparate">
-          <span class="hero-page-number" id="hero-page-number">01 / 10</span>
-          <div class="hero-carousel-buttons">
-            <button type="button" id="hero-prev" class="hero-nav" aria-label="Artículo anterior">‹</button>
-            <div id="hero-dots" class="hero-dots" role="group" aria-label="Seleccionar artículo"></div>
-            <button type="button" id="hero-next" class="hero-nav" aria-label="Artículo siguiente">›</button>
-          </div>
-        </div>
-      </section>
-      <div class="benefits" data-home-only aria-label="Características de Velan’s"><span><i>◈</i> Artículos organizados por categoría</span><span><i>◷</i> Precio actualizado siempre en Amazon</span><span><i>◈</i> Compra final en Amazon.es</span></div>
-      <section class="featured" data-home-only aria-labelledby="featured-title">
-        <div class="section-heading featured-head"><div><span class="eyebrow">NOVEDADES DE VELAN’S</span><h2 id="featured-title">Destacados</h2></div><button class="text-link" type="button" data-band="50+" hidden>Ver todas ↗</button></div>
-        <div id="featured-list" class="featured-list"></div>
-      </section>
-      <section class="ae-section" id="aliexpress-ofertas" data-home-only aria-labelledby="ae-title" hidden>
-        <section class="featured ae-featured" aria-labelledby="ae-top-title">
-          <div class="section-heading featured-head"><div><span class="eyebrow">LOS MÁS VENDIDOS EN ALIEXPRESS</span><h2 id="ae-top-title">Destacados</h2></div></div>
-          <div class="featured-list ae-top-list"></div>
-        </section>
-        <div class="catalog ae-catalog ae-best" id="ae-mas-vendidos" hidden>
-          <div class="catalog-titlebar"><div><span class="eyebrow">TOP 50 EN ALIEXPRESS</span><h2>Lo más vendido</h2><p>Los 50 artículos con más ventas en AliExpress con envío a España, sin repetir el mismo artículo de distintas tiendas. Se actualiza cada día.</p></div><span class="catalog-count" id="ae-best-count"></span></div>
-          <div class="product-grid ae-best-grid" aria-live="polite"></div>
-          <div class="load-zone"><button type="button" class="ae-best-more">Mostrar más artículos <span>↓</span></button></div>
-        </div>
-        <div class="catalog ae-catalog">
-          <div class="catalog-titlebar"><div><span class="eyebrow">COMPRA EN ALIEXPRESS</span><h2 id="ae-title">Rebajas en AliExpress</h2><p>Ofertas muy bien valoradas. La compra, el envío y la atención al cliente los gestiona AliExpress. Velan’s es una web independiente, no patrocinada por AliExpress.</p></div><span class="catalog-count" id="ae-count"></span></div>
-          <div class="product-grid ae-grid" aria-live="polite"></div>
-          <div class="load-zone"><button type="button" class="ae-more">Mostrar más artículos <span>↓</span></button></div>
-          <p class="ae-foot-note">Precios, precios anteriores y descuentos indicados por AliExpress y actualizados el <span class="ae-date"></span>; pueden cambiar y no incluyen el envío. Comprueba el precio final, el envío y los plazos en AliExpress antes de comprar. Velan’s recibe una comisión si compras a través de estos enlaces, sin coste extra para ti.</p>
-        </div>
-      </section>
-      <section class="guias-home" aria-labelledby="guias-home-title" data-home-only>
-        <span class="eyebrow">ANTES DE COMPRAR</span>
-        <h2 id="guias-home-title">Guías de compra y análisis</h2>
-        <p>Explicamos qué mirar antes de elegir y comparamos productos según para quién son. Contenido propio, escrito por el equipo de Velan’s.</p>
-        <ul>
-          <li><a href="./analisis-soporte-tv-pared-perlesmith-37-85.html">Soporte de pared para TV: compatibilidad e instalación</a></li>
-          <li><a href="./analisis-tocador-maquillaje-triumphkey-luz.html">Tocador de maquillaje con luz: lo que hay que saber</a></li>
-          <li><a href="./relojes-casio-cual-elegir.html">Relojes Casio digitales: cuál elegir</a></li>
-          <li><a href="./como-elegir-cargador-rapido-usb-c.html">Cargador rápido USB-C: qué significan W, PD y GaN</a></li>
-          <li><a href="./como-comprar-en-aliexpress-sin-sustos.html">Cómo comprar en AliExpress sin sustos</a></li>
-        </ul>
-        <p><a class="guias-home-all" href="./guias-de-compra.html">Ver todas las guías de compra →</a></p>
-      </section>
-      <section class="catalog" id="catalogo" aria-labelledby="catalog-title">
-        <div class="catalog-titlebar">
-          <div><span class="eyebrow" id="catalog-eyebrow">DESCUBRE Y COMPARA</span><h2 id="catalog-title">Nuestra selección</h2><p id="catalog-subtitle">Elige la categoría desde «Filtrar artículos», en el menú superior.</p></div>
-          <span class="catalog-count" id="catalog-count">5 artículos integrados</span>
-        </div>
-        <div class="catalog-layout">
-          <div class="catalog-results">
-            <div class="filter-toolbar">
-              <label class="sort-wrap">Ordenar <select id="sort-select" aria-label="Ordenar productos"><option value="featured">En catálogo</option><option value="latest">Más recientes del canal</option></select></label>
-            </div>
-            <div class="active-filters"><span id="active-message">Todos los artículos</span><button type="button" id="clear-active" hidden>× Quitar filtros</button></div>
-            <div class="product-grid" id="product-grid" aria-live="polite"></div>
-            <div class="load-zone" id="load-zone"><button type="button" id="load-more">Mostrar más artículos <span>↓</span></button><small id="load-caption"></small></div>
-            <div class="scroll-sentinel" id="scroll-sentinel"></div>
-          </div>
-        </div>
-      </section>
-      <section class="transparency" aria-label="Información y transparencia"><div><span class="eyebrow">COMPRA CON CRITERIO</span><h2>Productos elegidos uno a uno.</h2></div></section>
-      <section class="affiliate-disclosure affiliate-compact" id="affiliate-amazon" aria-labelledby="affiliate-title"><div class="affiliate-head"><span class="affiliate-symbol" aria-hidden="true"><img class="affiliate-brand-icon" src="./velans-v-metal.png" alt=""></span><div><span class="eyebrow">TRANSPARENCIA COMERCIAL</span><h2 id="affiliate-title">Velan’s y Amazon Afiliados</h2></div></div><p>Velan’s es una web independiente que participa en el Programa de Afiliados de Amazon. Los enlaces comerciales llevan a Amazon.es, donde se consulta el precio final y se formaliza la compra. Esta participación no implica que Amazon patrocine o avale Velan’s.</p><p class="affiliate-required">En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables.</p><p class="affiliate-demo-note">El precio y la disponibilidad se consultan siempre en Amazon.es.</p></section>
-      <section class="affiliate-disclosure affiliate-compact" id="affiliate-ae" aria-labelledby="affiliate-ae-title"><div class="affiliate-head"><span class="affiliate-symbol" aria-hidden="true"><img class="affiliate-brand-icon" src="./velans-v-metal.png" alt=""></span><div><span class="eyebrow">TRANSPARENCIA COMERCIAL</span><h2 id="affiliate-ae-title">Velan’s y AliExpress Afiliados</h2></div></div><p>Velan’s también participa en el programa de afiliados de AliExpress. Los productos marcados como «AliExpress» llevan a AliExpress, donde se formaliza la compra, y Velan’s puede recibir una comisión sin coste extra para ti. Esta participación no implica que AliExpress patrocine o avale Velan’s.</p><p class="affiliate-demo-note">El precio, el envío y la disponibilidad se consultan siempre en AliExpress.</p></section>
-      <footer><span class="footer-logo">Velan<span>’</span>s</span><span>Selección de productos</span><a class="footer-contact" href="mailto:contacto@velans.es">Contacto: contacto@velans.es</a><a href="#affiliate-title">Información sobre afiliación a Amazon</a><a href="./guias-de-compra.html">Guías de compra</a><a href="./sobre-velans.html">Quiénes somos</a><a href="https://t.me/velans_chollos" rel="noopener">Canal de Telegram</a><a href="./ideas-para-regalar.html">Ideas para regalar</a><a href="./regalos-para-mujer.html">Regalos para mujer</a><a href="./regalos-para-hombre.html">Regalos para hombre</a><a href="./regalos-para-padre.html">Regalos para padre</a><a href="./regalos-para-madre.html">Regalos para madre</a><a href="./regalos-para-adolescentes.html">Regalos para adolescentes</a><a href="./regalos-para-ninos.html">Regalos para niños</a><a href="./regalos-amigo-invisible.html">Amigo invisible</a><a href="./moda.html">Moda</a><a href="./hogar-y-cocina.html">Hogar y cocina</a><a href="./tecnologia.html">Tecnología</a><a href="./belleza.html">Belleza</a><a href="./aviso-legal.html">Aviso legal, privacidad y cookies</a><small class="legal-owner" style="flex-basis:100%;font-size:10px;opacity:.75">Titular: David Carmona Córdoba · NIF 47869347E · Carrer de l’Àliga Coronada, 3, 43717 Sant Jaume dels Domenys (Tarragona)</small></footer>
-    </div>
-  </main>
-  <div class="modal" id="detail-modal" hidden role="dialog" aria-modal="true" aria-labelledby="detail-title">
-    <div class="modal-dialog">
-      <button class="modal-close" id="modal-close" type="button" aria-label="Cerrar ficha">×</button>
-      <div id="detail-image" class="detail-image"></div>
-      <div class="detail-body"><span class="eyebrow">DETALLES DEL PRODUCTO</span><span class="detail-brand" id="detail-brand"></span><h2 id="detail-title"></h2><div id="detail-price" class="detail-price"></div><p id="detail-info"></p><div class="detail-amazon-note"><strong>Compra final en Amazon.es</strong><span>Comprueba en Amazon.es el precio actualizado, la variante y la disponibilidad.</span></div><button class="detail-btn" id="detail-close" type="button">Volver a Velan’s</button></div>
+      <div class="phone"><img src="fitness/img/captura-1.jpg" alt="Pantalla principal de Velan's Fitness con el resumen de calorías del día" width="540" height="960"></div>
     </div>
   </div>
 
-<!-- Velan’s Assistence: único punto de inserción -->
-<link rel="stylesheet" href="./velans-assistence.css?v=5.0.1">
-<script src="./velans-assistence.js?v=5.3.0" defer></script>
+  <section id="como">
+    <div class="wrap">
+      <div class="sec-h"><p class="kicker">Cómo funciona</p><h2>De la frase al registro en tres segundos.</h2><p>Nada de buscar alimento por alimento ni pesar en gramos si no quieres.</p></div>
+      <div class="steps">
+        <div class="step"><h3>Habla o escribe</h3><p>«Dos huevos fritos con patatas y una caña.» Con cantidades, tamaños y como lo digas normalmente.</p></div>
+        <div class="step"><h3>Revisa de un vistazo</h3><p>Cada alimento aparece con su ración. Si algo no cuadra, lo cambias con un toque.</p></div>
+        <div class="step"><h3>Listo</h3><p>Calorías, proteínas, hidratos y grasas sumados a tu día, frente a tu objetivo.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="funciones" style="background: var(--bg-2)">
+    <div class="wrap">
+      <div class="sec-h"><p class="kicker">Funciones</p><h2>Hecha para cómo comemos aquí.</h2><p>Del cocido al montadito, de la caña al café bombón.</p></div>
+      <div class="grid">
+        <div class="feat"><div class="ic">🥘</div><h3>Comida española</h3><p>Cientos de platos, tapas y bebidas con sus raciones de verdad.</p></div>
+        <div class="feat"><div class="ic">🎙️</div><h3>Por voz o texto</h3><p>Entiende cantidades: «3 cucharadas», «media ración», «2 cafés».</p></div>
+        <div class="feat"><div class="ic">📷</div><h3>Foto del plato</h3><p>Hazle una foto y la inteligencia artificial reconoce lo que hay. <em>Premium</em></p></div>
+        <div class="feat"><div class="ic">🍽️</div><h3>Carta del restaurante</h3><p>Pega la carta y te dice qué encaja mejor con tu objetivo.</p></div>
+        <div class="feat"><div class="ic">📈</div><h3>Progreso y logros</h3><p>Peso, rachas y resumen semanal para ver cómo vas sin agobios.</p></div>
+        <div class="feat"><div class="ic">🔒</div><h3>Privada</h3><p>Sin cuentas ni anuncios. Todo se guarda en tu dispositivo.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Capturas">
+    <div class="wrap">
+      <div class="sec-h"><p class="kicker">Por dentro</p><h2>Clara, cálida y rápida.</h2></div>
+      <div class="shots">
+        <figure><img src="fitness/img/captura-1.jpg" alt="Resumen del día" loading="lazy" width="540" height="960"><figcaption>Tu día de un vistazo</figcaption></figure>
+        <figure><img src="fitness/img/captura-2.jpg" alt="Revisión de lo apuntado" loading="lazy" width="540" height="960"><figcaption>Corrige con un toque</figcaption></figure>
+        <figure><img src="fitness/img/captura-3.jpg" alt="Herramientas de búsqueda" loading="lazy" width="540" height="960"><figcaption>Busca, escanea o crea recetas</figcaption></figure>
+        <figure><img src="fitness/img/captura-4.jpg" alt="Progreso y logros" loading="lazy" width="540" height="960"><figcaption>Tu progreso y logros</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="precios" style="background: var(--bg-2)">
+    <div class="wrap">
+      <div class="sec-h"><p class="kicker">Precios</p><h2>Gratis para siempre. Premium si quieres más.</h2><p>Premium incluye 7 días de prueba gratis.</p></div>
+      <div class="plans">
+        <div class="plan"><h3>Gratis</h3><div class="price">0 €</div><ul><li>Apuntar por voz y texto</li><li>Comida española y recetas</li><li>Progreso y logros</li></ul></div>
+        <div class="plan best"><span class="tag">Más elegido · ahorra un 48 %</span><h3>Premium anual</h3><div class="price">24,99 € <small>/ año</small></div><ul><li>Todo lo gratis</li><li>Foto del plato con IA</li><li>Frases difíciles con IA</li><li>Sale a 2,08 € al mes</li></ul></div>
+        <div class="plan"><h3>Premium mensual</h3><div class="price">3,99 € <small>/ mes</small></div><ul><li>Lo mismo que el anual</li><li>Cancela cuando quieras</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="android">
+    <div class="wrap">
+      <div class="sec-h"><p class="kicker">Preguntas</p><h2>Lo que suele preguntarse.</h2></div>
+      <details><summary>¿Está en Google Play?</summary><p>Muy pronto. Mientras tanto puedes usarla gratis desde el navegador del móvil y añadirla a la pantalla de inicio.</p></details>
+      <details><summary>¿Necesito crear una cuenta?</summary><p>No. La app funciona sin registro y guarda tus datos solo en tu dispositivo. Puedes exportarlos cuando quieras.</p></details>
+      <details><summary>¿De dónde salen las calorías?</summary><p>De una base de datos de alimentos y platos españoles con raciones habituales. Son estimaciones orientativas, no un consejo médico.</p></details>
+      <details><summary>¿Cómo cancelo Premium?</summary><p>Desde la propia app o desde tus suscripciones de Google Play, en cualquier momento.</p></details>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2>Empieza hoy. Es gratis.</h2>
+      <p>Abre la app, di lo que has desayunado y mira la magia.</p>
+      <div class="ctas"><a class="btn btn-main" href="app/">Abrir Velan's Fitness</a></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Velan's Fitness</span>
+    <nav aria-label="Legal">
+      <a href="privacidad-app.html">Política de privacidad</a>
+      <a href="app/">Abrir la app</a>
+      <a href="tienda.html">Tienda Velan's</a>
+      <a href="aviso-legal.html">Aviso legal</a>
+    </nav>
+  </div>
+</footer>
 </body>
 </html>
-

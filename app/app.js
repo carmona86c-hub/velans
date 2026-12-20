@@ -1,0 +1,4893 @@
+(() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __esm = (fn, res, err) => function __init() {
+    if (err) throw err[0];
+    try {
+      return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+    } catch (e) {
+      throw err = [e], e;
+    }
+  };
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+
+  // node_modules/@capacitor/core/dist/index.js
+  var ExceptionCode, CapacitorException, getPlatformId, createCapacitor, initCapacitorGlobal, Capacitor, registerPlugin, WebPlugin, encode, decode, CapacitorCookiesPluginWeb, CapacitorCookies, readBlobAsBase64, normalizeHttpHeaders, buildUrlParams, buildRequestInit, CapacitorHttpPluginWeb, CapacitorHttp, SystemBarsStyle, SystemBarType, SystemBarsPluginWeb, SystemBars;
+  var init_dist = __esm({
+    "node_modules/@capacitor/core/dist/index.js"() {
+      (function(ExceptionCode2) {
+        ExceptionCode2["Unimplemented"] = "UNIMPLEMENTED";
+        ExceptionCode2["Unavailable"] = "UNAVAILABLE";
+      })(ExceptionCode || (ExceptionCode = {}));
+      CapacitorException = class extends Error {
+        constructor(message, code, data) {
+          super(message);
+          this.message = message;
+          this.code = code;
+          this.data = data;
+        }
+      };
+      getPlatformId = (win) => {
+        var _a, _b;
+        if (win === null || win === void 0 ? void 0 : win.androidBridge) {
+          return "android";
+        } else if ((_b = (_a = win === null || win === void 0 ? void 0 : win.webkit) === null || _a === void 0 ? void 0 : _a.messageHandlers) === null || _b === void 0 ? void 0 : _b.bridge) {
+          return "ios";
+        } else {
+          return "web";
+        }
+      };
+      createCapacitor = (win) => {
+        const capCustomPlatform = win.CapacitorCustomPlatform || null;
+        const cap = win.Capacitor || {};
+        const Plugins = cap.Plugins = cap.Plugins || {};
+        const getPlatform = () => {
+          return capCustomPlatform !== null ? capCustomPlatform.name : getPlatformId(win);
+        };
+        const isNativePlatform = () => getPlatform() !== "web";
+        const isPluginAvailable = (pluginName) => {
+          const plugin = registeredPlugins.get(pluginName);
+          if (plugin === null || plugin === void 0 ? void 0 : plugin.platforms.has(getPlatform())) {
+            return true;
+          }
+          if (getPluginHeader(pluginName)) {
+            return true;
+          }
+          return false;
+        };
+        const getPluginHeader = (pluginName) => {
+          var _a;
+          return (_a = cap.PluginHeaders) === null || _a === void 0 ? void 0 : _a.find((h) => h.name === pluginName);
+        };
+        const handleError = (err) => win.console.error(err);
+        const registeredPlugins = /* @__PURE__ */ new Map();
+        const registerPlugin2 = (pluginName, jsImplementations = {}) => {
+          const registeredPlugin = registeredPlugins.get(pluginName);
+          if (registeredPlugin) {
+            console.warn(`Capacitor plugin "${pluginName}" already registered. Cannot register plugins twice.`);
+            return registeredPlugin.proxy;
+          }
+          const platform = getPlatform();
+          const pluginHeader = getPluginHeader(pluginName);
+          let jsImplementation;
+          const loadPluginImplementation = async () => {
+            if (!jsImplementation && platform in jsImplementations) {
+              jsImplementation = typeof jsImplementations[platform] === "function" ? jsImplementation = await jsImplementations[platform]() : jsImplementation = jsImplementations[platform];
+            } else if (capCustomPlatform !== null && !jsImplementation && "web" in jsImplementations) {
+              jsImplementation = typeof jsImplementations["web"] === "function" ? jsImplementation = await jsImplementations["web"]() : jsImplementation = jsImplementations["web"];
+            }
+            return jsImplementation;
+          };
+          const createPluginMethod = (impl, prop) => {
+            var _a, _b;
+            if (pluginHeader) {
+              const methodHeader = pluginHeader === null || pluginHeader === void 0 ? void 0 : pluginHeader.methods.find((m) => prop === m.name);
+              if (methodHeader) {
+                if (methodHeader.rtype === "promise") {
+                  return (options) => cap.nativePromise(pluginName, prop.toString(), options);
+                } else {
+                  return (options, callback) => cap.nativeCallback(pluginName, prop.toString(), options, callback);
+                }
+              } else if (impl) {
+                return (_a = impl[prop]) === null || _a === void 0 ? void 0 : _a.bind(impl);
+              }
+            } else if (impl) {
+              return (_b = impl[prop]) === null || _b === void 0 ? void 0 : _b.bind(impl);
+            } else {
+              throw new CapacitorException(`"${pluginName}" plugin is not implemented on ${platform}`, ExceptionCode.Unimplemented);
+            }
+          };
+          const createPluginMethodWrapper = (prop) => {
+            let remove;
+            const wrapper = (...args) => {
+              const p = loadPluginImplementation().then((impl) => {
+                const fn = createPluginMethod(impl, prop);
+                if (fn) {
+                  const p2 = fn(...args);
+                  remove = p2 === null || p2 === void 0 ? void 0 : p2.remove;
+                  return p2;
+                } else {
+                  throw new CapacitorException(`"${pluginName}.${prop}()" is not implemented on ${platform}`, ExceptionCode.Unimplemented);
+                }
+              });
+              if (prop === "addListener") {
+                p.remove = async () => remove();
+              }
+              return p;
+            };
+            wrapper.toString = () => `${prop.toString()}() { [capacitor code] }`;
+            Object.defineProperty(wrapper, "name", {
+              value: prop,
+              writable: false,
+              configurable: false
+            });
+            return wrapper;
+          };
+          const addListener = createPluginMethodWrapper("addListener");
+          const removeListener = createPluginMethodWrapper("removeListener");
+          const addListenerNative = (eventName, callback) => {
+            const call2 = addListener({ eventName }, callback).then((callbackId) => callbackId);
+            const remove = async () => {
+              const callbackId = await call2;
+              await removeListener({
+                eventName,
+                callbackId
+              });
+            };
+            const p = new Promise((resolve) => call2.then(() => resolve({ remove })));
+            p.remove = async () => {
+              console.warn(`Using addListener() without 'await' is deprecated.`);
+              await remove();
+            };
+            return p;
+          };
+          const proxy = new Proxy({}, {
+            get(_, prop) {
+              switch (prop) {
+                // https://github.com/facebook/react/issues/20030
+                case "$$typeof":
+                  return void 0;
+                case "toJSON":
+                  return () => ({});
+                case "addListener":
+                  return pluginHeader ? addListenerNative : addListener;
+                case "removeListener":
+                  return removeListener;
+                default:
+                  return createPluginMethodWrapper(prop);
+              }
+            }
+          });
+          Plugins[pluginName] = proxy;
+          registeredPlugins.set(pluginName, {
+            name: pluginName,
+            proxy,
+            platforms: /* @__PURE__ */ new Set([...Object.keys(jsImplementations), ...pluginHeader ? [platform] : []])
+          });
+          return proxy;
+        };
+        if (!cap.convertFileSrc) {
+          cap.convertFileSrc = (filePath) => filePath;
+        }
+        cap.getPlatform = getPlatform;
+        cap.handleError = handleError;
+        cap.isNativePlatform = isNativePlatform;
+        cap.isPluginAvailable = isPluginAvailable;
+        cap.registerPlugin = registerPlugin2;
+        cap.Exception = CapacitorException;
+        cap.DEBUG = !!cap.DEBUG;
+        cap.isLoggingEnabled = !!cap.isLoggingEnabled;
+        return cap;
+      };
+      initCapacitorGlobal = (win) => win.Capacitor = createCapacitor(win);
+      Capacitor = /* @__PURE__ */ initCapacitorGlobal(typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {});
+      registerPlugin = Capacitor.registerPlugin;
+      WebPlugin = class {
+        constructor() {
+          this.listeners = {};
+          this.retainedEventArguments = {};
+          this.windowListeners = {};
+        }
+        addListener(eventName, listenerFunc) {
+          let firstListener = false;
+          const listeners2 = this.listeners[eventName];
+          if (!listeners2) {
+            this.listeners[eventName] = [];
+            firstListener = true;
+          }
+          this.listeners[eventName].push(listenerFunc);
+          const windowListener = this.windowListeners[eventName];
+          if (windowListener && !windowListener.registered) {
+            this.addWindowListener(windowListener);
+          }
+          if (firstListener) {
+            this.sendRetainedArgumentsForEvent(eventName);
+          }
+          const remove = async () => this.removeListener(eventName, listenerFunc);
+          const p = Promise.resolve({ remove });
+          return p;
+        }
+        async removeAllListeners() {
+          this.listeners = {};
+          for (const listener in this.windowListeners) {
+            this.removeWindowListener(this.windowListeners[listener]);
+          }
+          this.windowListeners = {};
+        }
+        notifyListeners(eventName, data, retainUntilConsumed) {
+          const listeners2 = this.listeners[eventName];
+          if (!listeners2) {
+            if (retainUntilConsumed) {
+              let args = this.retainedEventArguments[eventName];
+              if (!args) {
+                args = [];
+              }
+              args.push(data);
+              this.retainedEventArguments[eventName] = args;
+            }
+            return;
+          }
+          listeners2.forEach((listener) => listener(data));
+        }
+        hasListeners(eventName) {
+          var _a;
+          return !!((_a = this.listeners[eventName]) === null || _a === void 0 ? void 0 : _a.length);
+        }
+        registerWindowListener(windowEventName, pluginEventName) {
+          this.windowListeners[pluginEventName] = {
+            registered: false,
+            windowEventName,
+            pluginEventName,
+            handler: (event) => {
+              this.notifyListeners(pluginEventName, event);
+            }
+          };
+        }
+        unimplemented(msg = "not implemented") {
+          return new Capacitor.Exception(msg, ExceptionCode.Unimplemented);
+        }
+        unavailable(msg = "not available") {
+          return new Capacitor.Exception(msg, ExceptionCode.Unavailable);
+        }
+        async removeListener(eventName, listenerFunc) {
+          const listeners2 = this.listeners[eventName];
+          if (!listeners2) {
+            return;
+          }
+          const index = listeners2.indexOf(listenerFunc);
+          if (index !== -1) {
+            this.listeners[eventName].splice(index, 1);
+          }
+          if (!this.listeners[eventName].length) {
+            this.removeWindowListener(this.windowListeners[eventName]);
+          }
+        }
+        addWindowListener(handle) {
+          window.addEventListener(handle.windowEventName, handle.handler);
+          handle.registered = true;
+        }
+        removeWindowListener(handle) {
+          if (!handle) {
+            return;
+          }
+          window.removeEventListener(handle.windowEventName, handle.handler);
+          handle.registered = false;
+        }
+        sendRetainedArgumentsForEvent(eventName) {
+          const args = this.retainedEventArguments[eventName];
+          if (!args) {
+            return;
+          }
+          delete this.retainedEventArguments[eventName];
+          args.forEach((arg) => {
+            this.notifyListeners(eventName, arg);
+          });
+        }
+      };
+      encode = (str) => encodeURIComponent(str).replace(/%(2[346B]|5E|60|7C)/g, decodeURIComponent).replace(/[()]/g, escape);
+      decode = (str) => str.replace(/(%[\dA-F]{2})+/gi, decodeURIComponent);
+      CapacitorCookiesPluginWeb = class extends WebPlugin {
+        async getCookies() {
+          const cookies = document.cookie;
+          const cookieMap = {};
+          cookies.split(";").forEach((cookie) => {
+            if (cookie.length <= 0)
+              return;
+            let [key, value] = cookie.replace(/=/, "CAP_COOKIE").split("CAP_COOKIE");
+            key = decode(key).trim();
+            value = decode(value).trim();
+            cookieMap[key] = value;
+          });
+          return cookieMap;
+        }
+        async setCookie(options) {
+          try {
+            const encodedKey = encode(options.key);
+            const encodedValue = encode(options.value);
+            const expires = options.expires ? `; expires=${options.expires.replace("expires=", "")}` : "";
+            const path = (options.path || "/").replace("path=", "");
+            const domain = options.url != null && options.url.length > 0 ? `domain=${options.url}` : "";
+            document.cookie = `${encodedKey}=${encodedValue || ""}${expires}; path=${path}; ${domain};`;
+          } catch (error) {
+            return Promise.reject(error);
+          }
+        }
+        async deleteCookie(options) {
+          try {
+            document.cookie = `${options.key}=; Max-Age=0`;
+          } catch (error) {
+            return Promise.reject(error);
+          }
+        }
+        async clearCookies() {
+          try {
+            const cookies = document.cookie.split(";") || [];
+            for (const cookie of cookies) {
+              document.cookie = cookie.replace(/^ +/, "").replace(/=.*/, `=;expires=${(/* @__PURE__ */ new Date()).toUTCString()};path=/`);
+            }
+          } catch (error) {
+            return Promise.reject(error);
+          }
+        }
+        async clearAllCookies() {
+          try {
+            await this.clearCookies();
+          } catch (error) {
+            return Promise.reject(error);
+          }
+        }
+      };
+      CapacitorCookies = registerPlugin("CapacitorCookies", {
+        web: () => new CapacitorCookiesPluginWeb()
+      });
+      readBlobAsBase64 = async (blob) => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const base64String = reader.result;
+          resolve(base64String.indexOf(",") >= 0 ? base64String.split(",")[1] : base64String);
+        };
+        reader.onerror = (error) => reject(error);
+        reader.readAsDataURL(blob);
+      });
+      normalizeHttpHeaders = (headers = {}) => {
+        const originalKeys = Object.keys(headers);
+        const loweredKeys = Object.keys(headers).map((k) => k.toLocaleLowerCase());
+        const normalized = loweredKeys.reduce((acc, key, index) => {
+          acc[key] = headers[originalKeys[index]];
+          return acc;
+        }, {});
+        return normalized;
+      };
+      buildUrlParams = (params, shouldEncode = true) => {
+        if (!params)
+          return null;
+        const output = Object.entries(params).reduce((accumulator, entry) => {
+          const [key, value] = entry;
+          let encodedValue;
+          let item;
+          if (Array.isArray(value)) {
+            item = "";
+            value.forEach((str) => {
+              encodedValue = shouldEncode ? encodeURIComponent(str) : str;
+              item += `${key}=${encodedValue}&`;
+            });
+            item.slice(0, -1);
+          } else {
+            encodedValue = shouldEncode ? encodeURIComponent(value) : value;
+            item = `${key}=${encodedValue}`;
+          }
+          return `${accumulator}&${item}`;
+        }, "");
+        return output.substr(1);
+      };
+      buildRequestInit = (options, extra = {}) => {
+        const output = Object.assign({ method: options.method || "GET", headers: options.headers }, extra);
+        const headers = normalizeHttpHeaders(options.headers);
+        const type = headers["content-type"] || "";
+        if (typeof options.data === "string") {
+          output.body = options.data;
+        } else if (type.includes("application/x-www-form-urlencoded")) {
+          const params = new URLSearchParams();
+          for (const [key, value] of Object.entries(options.data || {})) {
+            params.set(key, value);
+          }
+          output.body = params.toString();
+        } else if (type.includes("multipart/form-data") || options.data instanceof FormData) {
+          const form = new FormData();
+          if (options.data instanceof FormData) {
+            options.data.forEach((value, key) => {
+              form.append(key, value);
+            });
+          } else {
+            for (const key of Object.keys(options.data)) {
+              form.append(key, options.data[key]);
+            }
+          }
+          output.body = form;
+          const headers2 = new Headers(output.headers);
+          headers2.delete("content-type");
+          output.headers = headers2;
+        } else if (type.includes("application/json") || typeof options.data === "object") {
+          output.body = JSON.stringify(options.data);
+        }
+        return output;
+      };
+      CapacitorHttpPluginWeb = class extends WebPlugin {
+        /**
+         * Perform an Http request given a set of options
+         * @param options Options to build the HTTP request
+         */
+        async request(options) {
+          const requestInit = buildRequestInit(options, options.webFetchExtra);
+          const urlParams = buildUrlParams(options.params, options.shouldEncodeUrlParams);
+          const url = urlParams ? `${options.url}?${urlParams}` : options.url;
+          const response = await fetch(url, requestInit);
+          const contentType = response.headers.get("content-type") || "";
+          let { responseType = "text" } = response.ok ? options : {};
+          if (contentType.includes("application/json")) {
+            responseType = "json";
+          }
+          let data;
+          let blob;
+          switch (responseType) {
+            case "arraybuffer":
+            case "blob":
+              blob = await response.blob();
+              data = await readBlobAsBase64(blob);
+              break;
+            case "json":
+              data = await response.json();
+              break;
+            case "document":
+            case "text":
+            default:
+              data = await response.text();
+          }
+          const headers = {};
+          response.headers.forEach((value, key) => {
+            headers[key] = value;
+          });
+          return {
+            data,
+            headers,
+            status: response.status,
+            url: response.url
+          };
+        }
+        /**
+         * Perform an Http GET request given a set of options
+         * @param options Options to build the HTTP request
+         */
+        async get(options) {
+          return this.request(Object.assign(Object.assign({}, options), { method: "GET" }));
+        }
+        /**
+         * Perform an Http POST request given a set of options
+         * @param options Options to build the HTTP request
+         */
+        async post(options) {
+          return this.request(Object.assign(Object.assign({}, options), { method: "POST" }));
+        }
+        /**
+         * Perform an Http PUT request given a set of options
+         * @param options Options to build the HTTP request
+         */
+        async put(options) {
+          return this.request(Object.assign(Object.assign({}, options), { method: "PUT" }));
+        }
+        /**
+         * Perform an Http PATCH request given a set of options
+         * @param options Options to build the HTTP request
+         */
+        async patch(options) {
+          return this.request(Object.assign(Object.assign({}, options), { method: "PATCH" }));
+        }
+        /**
+         * Perform an Http DELETE request given a set of options
+         * @param options Options to build the HTTP request
+         */
+        async delete(options) {
+          return this.request(Object.assign(Object.assign({}, options), { method: "DELETE" }));
+        }
+      };
+      CapacitorHttp = registerPlugin("CapacitorHttp", {
+        web: () => new CapacitorHttpPluginWeb()
+      });
+      (function(SystemBarsStyle2) {
+        SystemBarsStyle2["Dark"] = "DARK";
+        SystemBarsStyle2["Light"] = "LIGHT";
+        SystemBarsStyle2["Default"] = "DEFAULT";
+      })(SystemBarsStyle || (SystemBarsStyle = {}));
+      (function(SystemBarType2) {
+        SystemBarType2["StatusBar"] = "StatusBar";
+        SystemBarType2["NavigationBar"] = "NavigationBar";
+      })(SystemBarType || (SystemBarType = {}));
+      SystemBarsPluginWeb = class extends WebPlugin {
+        async setStyle() {
+          this.unavailable("not available for web");
+        }
+        async getStyle() {
+          throw this.unavailable("not available for web");
+        }
+        async setAnimation() {
+          this.unavailable("not available for web");
+        }
+        async show() {
+          this.unavailable("not available for web");
+        }
+        async hide() {
+          this.unavailable("not available for web");
+        }
+      };
+      SystemBars = registerPlugin("SystemBars", {
+        web: () => new SystemBarsPluginWeb()
+      });
+    }
+  });
+
+  // node_modules/@capacitor/app/dist/esm/web.js
+  var web_exports = {};
+  __export(web_exports, {
+    AppWeb: () => AppWeb
+  });
+  var AppWeb;
+  var init_web = __esm({
+    "node_modules/@capacitor/app/dist/esm/web.js"() {
+      init_dist();
+      AppWeb = class extends WebPlugin {
+        constructor() {
+          super();
+          this.handleVisibilityChange = () => {
+            const data = {
+              isActive: document.hidden !== true
+            };
+            this.notifyListeners("appStateChange", data);
+            if (document.hidden) {
+              this.notifyListeners("pause", null);
+            } else {
+              this.notifyListeners("resume", null);
+            }
+          };
+          document.addEventListener("visibilitychange", this.handleVisibilityChange, false);
+        }
+        exitApp() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async getInfo() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async getLaunchUrl() {
+          return { url: "" };
+        }
+        async getState() {
+          return { isActive: document.hidden !== true };
+        }
+        async minimizeApp() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async toggleBackButtonHandler() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async toggleEdgeGestureHandler() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async getAppLanguage() {
+          return {
+            value: navigator.language.split("-")[0].toLowerCase()
+          };
+        }
+      };
+    }
+  });
+
+  // node_modules/@capacitor-community/speech-recognition/dist/esm/web.js
+  var web_exports2 = {};
+  __export(web_exports2, {
+    SpeechRecognition: () => SpeechRecognition,
+    SpeechRecognitionWeb: () => SpeechRecognitionWeb
+  });
+  var SpeechRecognitionWeb, SpeechRecognition;
+  var init_web2 = __esm({
+    "node_modules/@capacitor-community/speech-recognition/dist/esm/web.js"() {
+      init_dist();
+      SpeechRecognitionWeb = class extends WebPlugin {
+        available() {
+          throw this.unimplemented("Method not implemented on web.");
+        }
+        start(_options) {
+          throw this.unimplemented("Method not implemented on web.");
+        }
+        stop() {
+          throw this.unimplemented("Method not implemented on web.");
+        }
+        getSupportedLanguages() {
+          throw this.unimplemented("Method not implemented on web.");
+        }
+        hasPermission() {
+          throw this.unimplemented("Method not implemented on web.");
+        }
+        isListening() {
+          throw this.unimplemented("Method not implemented on web.");
+        }
+        requestPermission() {
+          throw this.unimplemented("Method not implemented on web.");
+        }
+        checkPermissions() {
+          throw this.unimplemented("Method not implemented on web.");
+        }
+        requestPermissions() {
+          throw this.unimplemented("Method not implemented on web.");
+        }
+      };
+      SpeechRecognition = new SpeechRecognitionWeb();
+    }
+  });
+
+  // node_modules/@capacitor/local-notifications/dist/esm/web.js
+  var web_exports3 = {};
+  __export(web_exports3, {
+    LocalNotificationsWeb: () => LocalNotificationsWeb
+  });
+  var LocalNotificationsWeb;
+  var init_web3 = __esm({
+    "node_modules/@capacitor/local-notifications/dist/esm/web.js"() {
+      init_dist();
+      LocalNotificationsWeb = class extends WebPlugin {
+        constructor() {
+          super(...arguments);
+          this.pending = [];
+          this.deliveredNotifications = [];
+          this.hasNotificationSupport = () => {
+            if (!("Notification" in window) || !Notification.requestPermission) {
+              return false;
+            }
+            if (Notification.permission !== "granted") {
+              try {
+                new Notification("");
+              } catch (e) {
+                if (e instanceof Error && e.name === "TypeError") {
+                  return false;
+                }
+              }
+            }
+            return true;
+          };
+        }
+        async getDeliveredNotifications() {
+          const deliveredSchemas = [];
+          for (const notification of this.deliveredNotifications) {
+            const deliveredSchema = {
+              title: notification.title,
+              id: parseInt(notification.tag),
+              body: notification.body
+            };
+            deliveredSchemas.push(deliveredSchema);
+          }
+          return {
+            notifications: deliveredSchemas
+          };
+        }
+        async removeDeliveredNotifications(delivered) {
+          for (const toRemove of delivered.notifications) {
+            const found = this.deliveredNotifications.find((n) => n.tag === String(toRemove.id));
+            found === null || found === void 0 ? void 0 : found.close();
+            this.deliveredNotifications = this.deliveredNotifications.filter(() => !found);
+          }
+        }
+        async removeDeliveredNotificationsById(options) {
+          for (const id of options.ids) {
+            const found = this.deliveredNotifications.find((n) => n.tag === String(id));
+            found === null || found === void 0 ? void 0 : found.close();
+            this.deliveredNotifications = this.deliveredNotifications.filter((n) => n !== found);
+          }
+        }
+        async removeAllDeliveredNotifications() {
+          for (const notification of this.deliveredNotifications) {
+            notification.close();
+          }
+          this.deliveredNotifications = [];
+        }
+        async getByIds(options) {
+          const ids = options.ids.map((id) => String(id));
+          const scheduled = this.pending.filter((n) => ids.includes(String(n.id)));
+          const delivered = this.deliveredNotifications.filter((n) => ids.includes(n.tag)).map((n) => this.deliveredToSchema(n));
+          return { notifications: [...scheduled, ...delivered] };
+        }
+        async getAll(options) {
+          const scheduled = [...this.pending];
+          const delivered = this.deliveredNotifications.map((n) => this.deliveredToSchema(n));
+          if ((options === null || options === void 0 ? void 0 : options.state) === "SCHEDULED") {
+            return { notifications: scheduled };
+          }
+          if ((options === null || options === void 0 ? void 0 : options.state) === "TRIGGERED") {
+            return { notifications: delivered };
+          }
+          return { notifications: [...scheduled, ...delivered] };
+        }
+        deliveredToSchema(notification) {
+          return {
+            title: notification.title,
+            id: parseInt(notification.tag),
+            body: notification.body
+          };
+        }
+        async createChannel() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async deleteChannel() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async listChannels() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async schedule(options) {
+          if (!this.hasNotificationSupport()) {
+            throw this.unavailable("Notifications not supported in this browser.");
+          }
+          for (const notification of options.notifications) {
+            this.sendNotification(notification);
+          }
+          return {
+            notifications: options.notifications.map((notification) => ({
+              id: notification.id
+            }))
+          };
+        }
+        async update(options) {
+          if (!this.hasNotificationSupport()) {
+            throw this.unavailable("Notifications not supported in this browser.");
+          }
+          const updated = [];
+          for (const notification of options.notifications) {
+            const index = this.pending.findIndex((n) => n.id === notification.id);
+            if (index === -1) {
+              continue;
+            }
+            this.pending.splice(index, 1);
+            this.sendNotification(notification);
+            updated.push(notification);
+          }
+          return {
+            notifications: updated.map((notification) => ({ id: notification.id }))
+          };
+        }
+        async getPending() {
+          return {
+            notifications: this.pending
+          };
+        }
+        async cancelAll() {
+          this.pending = [];
+        }
+        async registerActionTypes() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async cancel(pending) {
+          this.pending = this.pending.filter((notification) => !pending.notifications.find((n) => n.id === notification.id));
+        }
+        async areEnabled() {
+          const { display } = await this.checkPermissions();
+          return {
+            value: display === "granted"
+          };
+        }
+        async changeExactNotificationSetting() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async checkExactNotificationSetting() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async requestPermissions() {
+          if (!this.hasNotificationSupport()) {
+            throw this.unavailable("Notifications not supported in this browser.");
+          }
+          const display = this.transformNotificationPermission(await Notification.requestPermission());
+          return { display };
+        }
+        async checkPermissions() {
+          if (!this.hasNotificationSupport()) {
+            throw this.unavailable("Notifications not supported in this browser.");
+          }
+          const display = this.transformNotificationPermission(Notification.permission);
+          return { display };
+        }
+        transformNotificationPermission(permission) {
+          switch (permission) {
+            case "granted":
+              return "granted";
+            case "denied":
+              return "denied";
+            default:
+              return "prompt";
+          }
+        }
+        sendPending() {
+          var _a;
+          const toRemove = [];
+          const now = (/* @__PURE__ */ new Date()).getTime();
+          for (const notification of this.pending) {
+            if (((_a = notification.schedule) === null || _a === void 0 ? void 0 : _a.at) && notification.schedule.at.getTime() <= now) {
+              this.buildNotification(notification);
+              toRemove.push(notification);
+            }
+          }
+          this.pending = this.pending.filter((notification) => !toRemove.find((n) => n === notification));
+        }
+        sendNotification(notification) {
+          var _a;
+          if ((_a = notification.schedule) === null || _a === void 0 ? void 0 : _a.at) {
+            const diff = notification.schedule.at.getTime() - (/* @__PURE__ */ new Date()).getTime();
+            this.pending.push(notification);
+            setTimeout(() => {
+              this.sendPending();
+            }, diff);
+            return;
+          }
+          this.buildNotification(notification);
+        }
+        buildNotification(notification) {
+          const localNotification = new Notification(notification.title, {
+            body: notification.body,
+            tag: String(notification.id)
+          });
+          localNotification.addEventListener("click", this.onClick.bind(this, notification), false);
+          localNotification.addEventListener("show", this.onShow.bind(this, notification), false);
+          localNotification.addEventListener("close", () => {
+            this.deliveredNotifications = this.deliveredNotifications.filter(() => !this);
+          }, false);
+          this.deliveredNotifications.push(localNotification);
+          return localNotification;
+        }
+        onClick(notification) {
+          const data = {
+            actionId: "tap",
+            notification
+          };
+          this.notifyListeners("localNotificationActionPerformed", data);
+        }
+        onShow(notification) {
+          this.notifyListeners("localNotificationReceived", notification);
+        }
+      };
+    }
+  });
+
+  // node_modules/@capacitor-mlkit/barcode-scanning/dist/esm/definitions.js
+  var BarcodeFormat, BarcodeValueType, Resolution, LensFacing, GoogleBarcodeScannerModuleInstallState, AddressType, EmailFormatType, PhoneFormatType, WifiEncryptionType;
+  var init_definitions = __esm({
+    "node_modules/@capacitor-mlkit/barcode-scanning/dist/esm/definitions.js"() {
+      (function(BarcodeFormat2) {
+        BarcodeFormat2["Aztec"] = "AZTEC";
+        BarcodeFormat2["Codabar"] = "CODABAR";
+        BarcodeFormat2["Code39"] = "CODE_39";
+        BarcodeFormat2["Code93"] = "CODE_93";
+        BarcodeFormat2["Code128"] = "CODE_128";
+        BarcodeFormat2["DataMatrix"] = "DATA_MATRIX";
+        BarcodeFormat2["Ean8"] = "EAN_8";
+        BarcodeFormat2["Ean13"] = "EAN_13";
+        BarcodeFormat2["Itf"] = "ITF";
+        BarcodeFormat2["Pdf417"] = "PDF_417";
+        BarcodeFormat2["QrCode"] = "QR_CODE";
+        BarcodeFormat2["UpcA"] = "UPC_A";
+        BarcodeFormat2["UpcE"] = "UPC_E";
+      })(BarcodeFormat || (BarcodeFormat = {}));
+      (function(BarcodeValueType2) {
+        BarcodeValueType2["CalendarEvent"] = "CALENDAR_EVENT";
+        BarcodeValueType2["ContactInfo"] = "CONTACT_INFO";
+        BarcodeValueType2["DriversLicense"] = "DRIVERS_LICENSE";
+        BarcodeValueType2["Email"] = "EMAIL";
+        BarcodeValueType2["Geo"] = "GEO";
+        BarcodeValueType2["Isbn"] = "ISBN";
+        BarcodeValueType2["Phone"] = "PHONE";
+        BarcodeValueType2["Product"] = "PRODUCT";
+        BarcodeValueType2["Sms"] = "SMS";
+        BarcodeValueType2["Text"] = "TEXT";
+        BarcodeValueType2["Url"] = "URL";
+        BarcodeValueType2["Wifi"] = "WIFI";
+        BarcodeValueType2["Unknown"] = "UNKNOWN";
+      })(BarcodeValueType || (BarcodeValueType = {}));
+      (function(Resolution2) {
+        Resolution2[Resolution2["640x480"] = 0] = "640x480";
+        Resolution2[Resolution2["1280x720"] = 1] = "1280x720";
+        Resolution2[Resolution2["1920x1080"] = 2] = "1920x1080";
+        Resolution2[Resolution2["3840x2160"] = 3] = "3840x2160";
+      })(Resolution || (Resolution = {}));
+      (function(LensFacing2) {
+        LensFacing2["Front"] = "FRONT";
+        LensFacing2["Back"] = "BACK";
+      })(LensFacing || (LensFacing = {}));
+      (function(GoogleBarcodeScannerModuleInstallState2) {
+        GoogleBarcodeScannerModuleInstallState2[GoogleBarcodeScannerModuleInstallState2["UNKNOWN"] = 0] = "UNKNOWN";
+        GoogleBarcodeScannerModuleInstallState2[GoogleBarcodeScannerModuleInstallState2["PENDING"] = 1] = "PENDING";
+        GoogleBarcodeScannerModuleInstallState2[GoogleBarcodeScannerModuleInstallState2["DOWNLOADING"] = 2] = "DOWNLOADING";
+        GoogleBarcodeScannerModuleInstallState2[GoogleBarcodeScannerModuleInstallState2["CANCELED"] = 3] = "CANCELED";
+        GoogleBarcodeScannerModuleInstallState2[GoogleBarcodeScannerModuleInstallState2["COMPLETED"] = 4] = "COMPLETED";
+        GoogleBarcodeScannerModuleInstallState2[GoogleBarcodeScannerModuleInstallState2["FAILED"] = 5] = "FAILED";
+        GoogleBarcodeScannerModuleInstallState2[GoogleBarcodeScannerModuleInstallState2["INSTALLING"] = 6] = "INSTALLING";
+        GoogleBarcodeScannerModuleInstallState2[GoogleBarcodeScannerModuleInstallState2["DOWNLOAD_PAUSED"] = 7] = "DOWNLOAD_PAUSED";
+      })(GoogleBarcodeScannerModuleInstallState || (GoogleBarcodeScannerModuleInstallState = {}));
+      (function(AddressType2) {
+        AddressType2[AddressType2["HOME"] = 0] = "HOME";
+        AddressType2[AddressType2["UNKNOWN"] = 1] = "UNKNOWN";
+        AddressType2[AddressType2["WORK"] = 2] = "WORK";
+      })(AddressType || (AddressType = {}));
+      (function(EmailFormatType2) {
+        EmailFormatType2[EmailFormatType2["HOME"] = 0] = "HOME";
+        EmailFormatType2[EmailFormatType2["UNKNOWN"] = 1] = "UNKNOWN";
+        EmailFormatType2[EmailFormatType2["WORK"] = 2] = "WORK";
+      })(EmailFormatType || (EmailFormatType = {}));
+      (function(PhoneFormatType2) {
+        PhoneFormatType2[PhoneFormatType2["FAX"] = 0] = "FAX";
+        PhoneFormatType2[PhoneFormatType2["HOME"] = 1] = "HOME";
+        PhoneFormatType2[PhoneFormatType2["MOBILE"] = 2] = "MOBILE";
+        PhoneFormatType2[PhoneFormatType2["UNKNOWN"] = 3] = "UNKNOWN";
+        PhoneFormatType2[PhoneFormatType2["WORK"] = 4] = "WORK";
+      })(PhoneFormatType || (PhoneFormatType = {}));
+      (function(WifiEncryptionType2) {
+        WifiEncryptionType2[WifiEncryptionType2["OPEN"] = 1] = "OPEN";
+        WifiEncryptionType2[WifiEncryptionType2["WEP"] = 2] = "WEP";
+        WifiEncryptionType2[WifiEncryptionType2["WPA"] = 3] = "WPA";
+      })(WifiEncryptionType || (WifiEncryptionType = {}));
+    }
+  });
+
+  // node_modules/@capacitor-mlkit/barcode-scanning/dist/esm/web.js
+  var web_exports4 = {};
+  __export(web_exports4, {
+    BarcodeScannerWeb: () => BarcodeScannerWeb
+  });
+  var BarcodeScannerWeb;
+  var init_web4 = __esm({
+    "node_modules/@capacitor-mlkit/barcode-scanning/dist/esm/web.js"() {
+      init_dist();
+      init_definitions();
+      BarcodeScannerWeb = class _BarcodeScannerWeb extends WebPlugin {
+        constructor() {
+          super(...arguments);
+          this._isSupported = "BarcodeDetector" in window;
+          this.errorVideoElementMissing = "videoElement must be provided.";
+          this.errorBlobMissing = "blob must be provided.";
+          this.eventBarcodesScanned = "barcodesScanned";
+        }
+        async startScan(options) {
+          var _a;
+          if (!this._isSupported) {
+            throw this.unavailable(_BarcodeScannerWeb.errorUnavailable);
+          }
+          if (!((_a = navigator.mediaDevices) === null || _a === void 0 ? void 0 : _a.getUserMedia)) {
+            throw this.unavailable(_BarcodeScannerWeb.errorUnavailable);
+          }
+          if (!(options === null || options === void 0 ? void 0 : options.videoElement)) {
+            throw new Error(this.errorVideoElementMissing);
+          }
+          this.videoElement = options.videoElement;
+          this.stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: {
+                ideal: (options === null || options === void 0 ? void 0 : options.lensFacing) === LensFacing.Front ? "user" : "environment"
+              }
+            },
+            audio: false
+          });
+          options.videoElement.srcObject = this.stream;
+          await options.videoElement.play();
+          const barcodeDetector = new BarcodeDetector();
+          this.intervalId = window.setInterval(async () => {
+            if (!options.videoElement) {
+              return;
+            }
+            const barcodes = await barcodeDetector.detect(options.videoElement);
+            if (barcodes.length === 0) {
+              return;
+            } else {
+              this.handleScannedBarcodes(barcodes);
+            }
+          }, 500);
+        }
+        async stopScan() {
+          if (!this._isSupported) {
+            throw this.unavailable(_BarcodeScannerWeb.errorUnavailable);
+          }
+          if (this.intervalId) {
+            clearInterval(this.intervalId);
+            this.intervalId = void 0;
+          }
+          if (this.stream) {
+            this.stream.getTracks().forEach((track) => track.stop());
+            this.stream = void 0;
+          }
+          if (this.videoElement) {
+            this.videoElement.srcObject = null;
+            this.videoElement = void 0;
+          }
+        }
+        async readBarcodesFromImage(options) {
+          var _a;
+          if (!this._isSupported) {
+            throw this.unavailable(_BarcodeScannerWeb.errorUnavailable);
+          }
+          if (!options.blob) {
+            throw new Error(this.errorBlobMissing);
+          }
+          const formats = (_a = options.formats) === null || _a === void 0 ? void 0 : _a.map((format) => format.toLowerCase());
+          const barcodeDetector = new BarcodeDetector((formats === null || formats === void 0 ? void 0 : formats.length) ? { formats } : void 0);
+          const imageBitmap = await createImageBitmap(options.blob);
+          const detectedBarcodes = await barcodeDetector.detect(imageBitmap);
+          return {
+            barcodes: this.convertDetectedBarcodesToBarcodes(detectedBarcodes)
+          };
+        }
+        async scan() {
+          throw this.unimplemented(_BarcodeScannerWeb.errorUnimplemented);
+        }
+        async isAvailable() {
+          return { isAvailable: this._isSupported };
+        }
+        async isSupported() {
+          return { supported: this._isSupported };
+        }
+        async enableTorch() {
+          throw this.unimplemented(_BarcodeScannerWeb.errorUnimplemented);
+        }
+        async disableTorch() {
+          throw this.unimplemented(_BarcodeScannerWeb.errorUnimplemented);
+        }
+        async toggleTorch() {
+          throw this.unimplemented(_BarcodeScannerWeb.errorUnimplemented);
+        }
+        async isTorchEnabled() {
+          throw this.unimplemented(_BarcodeScannerWeb.errorUnimplemented);
+        }
+        async isTorchAvailable() {
+          return { available: false };
+        }
+        async setZoomRatio(_options) {
+          throw this.unimplemented(_BarcodeScannerWeb.errorUnimplemented);
+        }
+        async getZoomRatio() {
+          throw this.unimplemented(_BarcodeScannerWeb.errorUnimplemented);
+        }
+        async getMinZoomRatio() {
+          throw this.unimplemented(_BarcodeScannerWeb.errorUnimplemented);
+        }
+        async getMaxZoomRatio() {
+          throw this.unimplemented(_BarcodeScannerWeb.errorUnimplemented);
+        }
+        async openSettings() {
+          throw this.unimplemented(_BarcodeScannerWeb.errorUnimplemented);
+        }
+        async isGoogleBarcodeScannerModuleAvailable() {
+          throw this.unimplemented(_BarcodeScannerWeb.errorUnimplemented);
+        }
+        async installGoogleBarcodeScannerModule() {
+          throw this.unimplemented(_BarcodeScannerWeb.errorUnimplemented);
+        }
+        async checkPermissions() {
+          try {
+            const result = await navigator.permissions.query({
+              name: "camera"
+            });
+            return {
+              camera: result.state
+            };
+          } catch (_a) {
+            return {
+              camera: "prompt"
+            };
+          }
+        }
+        async requestPermissions() {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            stream.getTracks().forEach((track) => track.stop());
+            return {
+              camera: "granted"
+            };
+          } catch (_a) {
+            return {
+              camera: "denied"
+            };
+          }
+        }
+        handleScannedBarcodes(barcodes) {
+          const result = {
+            barcodes: this.convertDetectedBarcodesToBarcodes(barcodes)
+          };
+          this.notifyListeners(this.eventBarcodesScanned, result);
+        }
+        convertDetectedBarcodesToBarcodes(barcodes) {
+          return barcodes.map((barcode) => ({
+            cornerPoints: [
+              [barcode.cornerPoints[0].x, barcode.cornerPoints[0].y],
+              [barcode.cornerPoints[1].x, barcode.cornerPoints[1].y],
+              [barcode.cornerPoints[2].x, barcode.cornerPoints[2].y],
+              [barcode.cornerPoints[3].x, barcode.cornerPoints[3].y]
+            ],
+            displayValue: barcode.rawValue,
+            rawValue: barcode.rawValue,
+            format: barcode.format.toUpperCase(),
+            valueType: BarcodeValueType.Unknown
+          }));
+        }
+      };
+      BarcodeScannerWeb.errorUnavailable = "This method is not available on this device.";
+      BarcodeScannerWeb.errorUnimplemented = "Not implemented on web.";
+    }
+  });
+
+  // node_modules/@capacitor/haptics/dist/esm/definitions.js
+  var ImpactStyle, NotificationType;
+  var init_definitions2 = __esm({
+    "node_modules/@capacitor/haptics/dist/esm/definitions.js"() {
+      (function(ImpactStyle2) {
+        ImpactStyle2["Heavy"] = "HEAVY";
+        ImpactStyle2["Medium"] = "MEDIUM";
+        ImpactStyle2["Light"] = "LIGHT";
+      })(ImpactStyle || (ImpactStyle = {}));
+      (function(NotificationType2) {
+        NotificationType2["Success"] = "SUCCESS";
+        NotificationType2["Warning"] = "WARNING";
+        NotificationType2["Error"] = "ERROR";
+      })(NotificationType || (NotificationType = {}));
+    }
+  });
+
+  // node_modules/@capacitor/haptics/dist/esm/web.js
+  var web_exports5 = {};
+  __export(web_exports5, {
+    HapticsWeb: () => HapticsWeb
+  });
+  var HapticsWeb;
+  var init_web5 = __esm({
+    "node_modules/@capacitor/haptics/dist/esm/web.js"() {
+      init_dist();
+      init_definitions2();
+      HapticsWeb = class extends WebPlugin {
+        constructor() {
+          super(...arguments);
+          this.selectionStarted = false;
+        }
+        async impact(options) {
+          const pattern = this.patternForImpact(options === null || options === void 0 ? void 0 : options.style);
+          this.vibrateWithPattern(pattern);
+        }
+        async notification(options) {
+          const pattern = this.patternForNotification(options === null || options === void 0 ? void 0 : options.type);
+          this.vibrateWithPattern(pattern);
+        }
+        async vibrate(options) {
+          const duration = (options === null || options === void 0 ? void 0 : options.duration) || 300;
+          this.vibrateWithPattern([duration]);
+        }
+        async selectionStart() {
+          this.selectionStarted = true;
+        }
+        async selectionChanged() {
+          if (this.selectionStarted) {
+            this.vibrateWithPattern([70]);
+          }
+        }
+        async selectionEnd() {
+          this.selectionStarted = false;
+        }
+        patternForImpact(style = ImpactStyle.Heavy) {
+          if (style === ImpactStyle.Medium) {
+            return [43];
+          } else if (style === ImpactStyle.Light) {
+            return [20];
+          }
+          return [61];
+        }
+        patternForNotification(type = NotificationType.Success) {
+          if (type === NotificationType.Warning) {
+            return [30, 40, 30, 50, 60];
+          } else if (type === NotificationType.Error) {
+            return [27, 45, 50];
+          }
+          return [35, 65, 21];
+        }
+        vibrateWithPattern(pattern) {
+          if (navigator.vibrate) {
+            navigator.vibrate(pattern);
+          } else {
+            throw this.unavailable("Browser does not support the vibrate API");
+          }
+        }
+      };
+    }
+  });
+
+  // node_modules/@capgo/native-purchases/dist/esm/web.js
+  var web_exports6 = {};
+  __export(web_exports6, {
+    NativePurchasesWeb: () => NativePurchasesWeb
+  });
+  var NativePurchasesWeb;
+  var init_web6 = __esm({
+    "node_modules/@capgo/native-purchases/dist/esm/web.js"() {
+      init_dist();
+      NativePurchasesWeb = class extends WebPlugin {
+        async configure(options) {
+          void options;
+        }
+        async getUnfinishedTransactions(options) {
+          void options;
+          console.error("getUnfinishedTransactions only mocked in web");
+          return { transactions: [] };
+        }
+        async finishTransaction(options) {
+          void options;
+          console.error("finishTransaction only mocked in web");
+        }
+        async restorePurchases() {
+          console.error("restorePurchases only mocked in web");
+        }
+        async getProducts(options) {
+          console.error("getProducts only mocked in web " + options);
+          return { products: [] };
+        }
+        async getProduct(options) {
+          console.error("getProduct only mocked in web " + options);
+          return { product: {} };
+        }
+        async purchaseProduct(options) {
+          console.error("purchaseProduct only mocked in web" + options);
+          return { transactionId: "transactionId" };
+        }
+        async isSubscriptionReplacementSupported() {
+          console.warn("isSubscriptionReplacementSupported only mocked in web");
+          return { supported: false };
+        }
+        async isBillingSupported() {
+          console.error("isBillingSupported only mocked in web");
+          return { isBillingSupported: false };
+        }
+        async getPluginVersion() {
+          console.warn("Cannot get plugin version in web");
+          return { version: "default" };
+        }
+        async getPurchases(options) {
+          console.error("getPurchases only mocked in web " + options);
+          return { purchases: [] };
+        }
+        async manageSubscriptions() {
+          console.error("manageSubscriptions only mocked in web");
+        }
+        async presentOfferCodeRedeemSheet() {
+          console.error("presentOfferCodeRedeemSheet only mocked in web");
+        }
+        async acknowledgePurchase(options) {
+          void options;
+          console.error("acknowledgePurchase only mocked in web");
+        }
+        async consumePurchase(options) {
+          void options;
+          throw new Error("consumePurchase is only available on Android");
+        }
+        async getStorefront() {
+          console.error("getStorefront only mocked in web");
+          return { countryCode: "" };
+        }
+        async getAppTransaction() {
+          console.error("getAppTransaction only mocked in web");
+          return {
+            appTransaction: {
+              originalAppVersion: "1.0.0",
+              originalPurchaseDate: (/* @__PURE__ */ new Date()).toISOString(),
+              bundleId: "com.example.app",
+              appVersion: "1.0.0",
+              environment: null
+            }
+          };
+        }
+        async isEntitledToOldBusinessModel(options) {
+          void options;
+          console.error("isEntitledToOldBusinessModel only mocked in web");
+          return {
+            isOlderVersion: false,
+            originalAppVersion: "1.0.0"
+          };
+        }
+      };
+    }
+  });
+
+  // node_modules/@capacitor/app/dist/esm/index.js
+  init_dist();
+  var App = registerPlugin("App", {
+    web: () => Promise.resolve().then(() => (init_web(), web_exports)).then((m) => new m.AppWeb())
+  });
+
+  // src/foods.js
+  var RAW = [
+    // ── Bebidas ──
+    ["cafe-solo", "Caf\xE9 solo", "cafe|expreso|espresso|cafe solo|americano", "1 taza", 50, 2, 0.1, 0, 0, "bebida"],
+    ["cafe-leche", "Caf\xE9 con leche", "cafe con leche|cafelito con leche|cafe manchado|cappuccino|capuchino|latte", "1 taza", 200, 70, 4.7, 7, 2.4, "bebida"],
+    ["cortado", "Cortado", "cortado|cafe cortado", "1 taza", 90, 25, 1.5, 2, 1, "bebida"],
+    ["cafe-avena", "Caf\xE9 con leche de avena", "cafe con avena|cafe con leche de avena|cafe con bebida de avena", "1 taza", 200, 70, 1.5, 9, 2.5, "bebida"],
+    ["leche-entera", "Leche entera", "leche entera", "1 vaso", 250, 160, 8, 12, 9, "bebida"],
+    ["leche-semi", "Leche semidesnatada", "leche|vaso de leche|leche semi|leche semidesnatada", "1 vaso", 250, 115, 8, 12, 4, "bebida"],
+    ["leche-desnatada", "Leche desnatada", "leche desnatada|leche sin grasa", "1 vaso", 250, 85, 8.5, 12, 0.3, "bebida"],
+    ["bebida-almendra", "Leche de almendra", "leche de almendra|leche de almendras|bebida de almendra|bebida de almendras|almendra sin azucar", "1 vaso", 250, 35, 1, 0.5, 3, "bebida"],
+    ["bebida-avena", "Leche de avena", "leche de avena|bebida de avena|oatly", "1 vaso", 250, 115, 2.5, 17, 3.7, "bebida"],
+    ["bebida-soja", "Leche de soja", "leche de soja|bebida de soja|soja", "1 vaso", 250, 85, 8, 2, 4.5, "bebida"],
+    ["bebida-coco", "Leche de coco", "leche de coco para beber|bebida de coco", "1 vaso", 250, 50, 0.3, 6.5, 2.8, "bebida"],
+    ["bebida-arroz", "Leche de arroz", "leche de arroz|bebida de arroz", "1 vaso", 250, 120, 0.3, 24, 2.5, "bebida"],
+    ["cafe-almendra", "Caf\xE9 con leche de almendra", "cafe con leche de almendra|cafe con leche de almendras|cafe con almendra|cafe con bebida de almendra", "1 taza", 200, 30, 1, 1, 2.2, "bebida"],
+    ["cafe-soja", "Caf\xE9 con leche de soja", "cafe con leche de soja|cafe con soja|cafe con bebida de soja", "1 taza", 200, 55, 5, 2, 3, "bebida"],
+    ["cacao-leche", "Cacao soluble con leche", "colacao|cola cao|nesquik|cacao con leche|chocolate con leche caliente", "1 vaso", 250, 230, 9, 32, 7, "bebida"],
+    ["zumo-naranja", "Zumo de naranja natural", "zumo|zumo de naranja|zumo natural|jugo de naranja", "1 vaso", 200, 90, 1.4, 20, 0.4, "bebida"],
+    ["zumo-envasado", "Zumo envasado", "zumo de brick|zumo envasado|zumo de pina|zumo de melocoton|nectar", "1 vaso", 200, 95, 0.6, 22, 0, "bebida"],
+    ["cola", "Refresco de cola", "coca cola|cocacola|coca|cola|pepsi|refresco|refresco de cola", "1 lata", 330, 139, 0, 35, 0, "bebida"],
+    ["cola-zero", "Refresco zero", "coca cola zero|cola zero|zero|coca light|light|refresco light|refresco zero|pepsi max", "1 lata", 330, 1, 0, 0, 0, "bebida"],
+    ["fanta", "Refresco de naranja o lim\xF3n", "fanta|fanta naranja|fanta limon|kas|refresco de naranja|refresco de limon", "1 lata", 330, 100, 0, 25, 0, "bebida"],
+    ["aquarius", "Bebida isot\xF3nica", "aquarius|isotonica|bebida isotonica|powerade|gatorade", "1 lata", 330, 77, 0, 19, 0, "bebida"],
+    ["cana", "Ca\xF1a de cerveza", "cana|cerveza|birra|una cana|cana de cerveza|zurito", "1 ca\xF1a", 200, 86, 0.8, 7, 0, "bebida"],
+    ["tercio", "Tercio de cerveza", "tercio|botellin|botella de cerveza|lata de cerveza|quinto", "1 tercio", 330, 142, 1.3, 11.5, 0, "bebida"],
+    ["cerveza-sin", "Cerveza sin alcohol", "cerveza sin|cerveza sin alcohol|sin alcohol|cerveza 0,0", "1 ca\xF1a", 200, 50, 0.5, 10, 0, "bebida"],
+    ["vino-tinto", "Copa de vino tinto", "vino|vino tinto|tinto|copa de vino|rioja|ribera", "1 copa", 150, 125, 0.1, 4, 0, "bebida"],
+    ["vino-blanco", "Copa de vino blanco", "vino blanco|blanco|verdejo|albarino|rueda|cava|champan", "1 copa", 150, 120, 0.1, 4, 0, "bebida"],
+    ["tinto-verano", "Tinto de verano", "tinto de verano|sangria|rebujito|clara|clara con limon", "1 vaso", 250, 120, 0.2, 14, 0, "bebida"],
+    ["vermut", "Vermut", "vermut|vermu|vermouth", "1 vaso", 100, 150, 0, 15, 0, "bebida"],
+    ["gintonic", "Gin tonic o cubata", "gin tonic|gintonic|cubata|ron cola|copa|combinado|whisky cola|vodka", "1 copa", 250, 195, 0, 17, 0, "bebida"],
+    ["agua", "Agua", "agua|agua con gas|botella de agua|vaso de agua", "1 vaso", 250, 0, 0, 0, 0, "bebida"],
+    ["infusion", "T\xE9 o infusi\xF3n", "te|infusion|manzanilla|poleo|te verde|rooibos|tila", "1 taza", 250, 2, 0, 0.4, 0, "bebida"],
+    ["batido", "Batido de chocolate", "batido|batido de chocolate|cacaolat|batido de fresa|batido de vainilla", "1 vaso", 200, 150, 6, 22, 4, "bebida"],
+    ["horchata", "Horchata", "horchata", "1 vaso", 250, 175, 1.5, 30, 5, "bebida"],
+    ["chocolate-taza", "Chocolate a la taza", "chocolate a la taza|chocolate caliente|taza de chocolate", "1 taza", 200, 260, 7, 36, 10, "bebida"],
+    // ── Desayuno, pan y bollería ──
+    ["tostada-tomate", "Tostada con tomate y aceite", "tostada con tomate|pan con tomate|tostada de tomate|pan tumaca|tostada con aceite|tostada", "1 tostada", 80, 230, 5, 30, 10, "desayuno"],
+    ["tostada-mantequilla", "Tostada con mantequilla y mermelada", "tostada con mantequilla|tostada con mermelada|tostada con mantequilla y mermelada", "1 tostada", 80, 250, 4, 38, 9, "desayuno"],
+    ["tostada-aguacate", "Tostada con aguacate", "tostada con aguacate|tostada de aguacate|avocado toast", "1 tostada", 120, 260, 6, 28, 14, "desayuno"],
+    ["tostada-jamon", "Tostada con tomate y jam\xF3n", "tostada con jamon|tostada de jamon|pan con tomate y jamon", "1 tostada", 110, 300, 14, 30, 13, "desayuno"],
+    ["pan-blanco", "Pan blanco", "pan|barra|barra de pan|trozo de pan|baguette|pan de barra|chapata", "1 trozo", 40, 105, 3.5, 21, 0.6, "pan"],
+    ["pan-integral", "Pan integral", "pan integral|pan de centeno|pan multicereal|pan de semillas", "1 trozo", 40, 100, 4.5, 17, 1.4, "pan"],
+    ["pan-molde", "Pan de molde", "pan de molde|pan bimbo|rebanada de pan", "1 rebanada", 25, 66, 2.3, 12, 1, "pan"],
+    ["croissant", "Cruas\xE1n", "croissant|cruasan|curasan|cruasan a la plancha", "1 unidad", 60, 250, 5, 26, 14, "bolleria"],
+    ["napolitana", "Napolitana de chocolate", "napolitana|napolitana de chocolate|caracola", "1 unidad", 90, 360, 6, 42, 18, "bolleria"],
+    ["magdalena", "Magdalena", "magdalena|muffin|madalena", "1 unidad", 35, 150, 2, 18, 8, "bolleria"],
+    ["churros", "Churros", "churros|churro|porras|porra", "1 raci\xF3n (4)", 100, 380, 4, 42, 22, "bolleria"],
+    ["churros-chocolate", "Churros con chocolate", "churros con chocolate|porras con chocolate|chocolate con churros", "1 raci\xF3n", 300, 640, 11, 78, 32, "bolleria"],
+    ["cana-crema", "Ca\xF1a de crema", "cana de crema|cana rellena|cana de hojaldre|cana de crema y chocolate|cana de chocolate y crema|cana de nata|cana rellena de crema|cana de hojaldre y crema", "1 unidad", 90, 330, 5, 35, 19, "bolleria"],
+    ["cana-chocolate", "Ca\xF1a de chocolate", "cana de chocolate|cana rellena de chocolate|cana de hojaldre de chocolate|cana de nocilla", "1 unidad", 90, 345, 5, 37, 20, "bolleria"],
+    ["cafe-bombon", "Caf\xE9 bomb\xF3n o carajillo", "cafe bombon|bombon|carajillo|cafe con leche condensada|cafe irlandes", "1 taza", 80, 110, 2, 15, 3, "bebida"],
+    ["clara-huevo", "Claras de huevo", "claras de huevo|clara de huevo|claras|tortilla de claras", "2 claras", 66, 34, 7, 0.5, 0.1, "huevo"],
+    ["copa-helado", "Copa de helado", "copa de helado|copa de nata y chocolate|banana split|sundae|copa con nata", "1 copa", 200, 420, 6, 50, 22, "postre"],
+    ["donut", "D\xF3nut", "donut|donuts|d\xF3nut|berlina", "1 unidad", 55, 230, 4, 28, 12, "bolleria"],
+    ["palmera", "Palmera de chocolate", "palmera|palmera de chocolate|bollo|bolleria", "1 unidad", 90, 450, 5, 45, 28, "bolleria"],
+    ["bizcocho", "Bizcocho casero", "bizcocho|bizcocho casero|plum cake|porcion de bizcocho", "1 porci\xF3n", 60, 220, 4, 30, 10, "bolleria"],
+    ["galletas", "Galletas Mar\xEDa", "galletas|galletas maria|galleta|galletas digestive", "4 galletas", 25, 110, 1.8, 19, 3, "desayuno"],
+    ["cereales", "Cereales con leche", "cereales|bol de cereales|cereales con leche|corn flakes|muesli|granola", "1 bol", 240, 245, 10, 40, 4, "desayuno"],
+    ["avena", "Copos de avena", "avena|copos de avena|harina de avena", "40 g", 40, 150, 5, 24, 3, "desayuno"],
+    ["porridge", "Porridge de avena con leche", "porridge|gachas de avena|avena con leche|overnight oats", "1 bol", 250, 250, 11, 35, 7, "desayuno"],
+    ["yogur-natural", "Yogur natural", "yogur|yogurt|yogur natural|yogur desnatado", "1 unidad", 125, 75, 4.5, 6, 4, "lacteo"],
+    ["yogur-griego", "Yogur griego", "yogur griego|griego", "1 unidad", 125, 140, 4, 5, 12, "lacteo"],
+    ["yogur-sabores", "Yogur de sabores", "yogur de fresa|yogur de sabores|yogur azucarado|yogur de macedonia|yogur liquido|actimel", "1 unidad", 125, 105, 4, 16, 2.5, "lacteo"],
+    ["yogur-proteico", "Yogur proteico", "yogur proteico|skyr|yogur alto en proteina|protein", "1 unidad", 150, 95, 15, 7, 0.3, "lacteo"],
+    ["queso-fresco", "Queso fresco", "queso fresco|queso de burgos|requeson|queso batido|mozzarella", "60 g", 60, 115, 7.5, 2, 9, "lacteo"],
+    ["queso-curado", "Queso curado", "queso|queso curado|manchego|queso viejo|queso semicurado|parmesano", "30 g", 30, 120, 8, 0, 10, "lacteo"],
+    ["queso-tierno", "Queso tierno o en lonchas", "queso tierno|queso en lonchas|loncha de queso|queso de sandwich|gouda|edam", "40 g", 40, 130, 9, 0, 10, "lacteo"],
+    ["jamon-serrano", "Jam\xF3n serrano", "jamon|jamon serrano|serrano", "30 g", 30, 72, 9, 0, 4, "embutido"],
+    ["jamon-iberico", "Jam\xF3n ib\xE9rico", "jamon iberico|iberico|pata negra|bellota", "30 g", 30, 110, 8, 0, 9, "embutido"],
+    ["jamon-york", "Jam\xF3n cocido", "jamon york|jamon cocido|york|fiambre", "2 lonchas", 40, 45, 7, 0.6, 1.5, "embutido"],
+    ["pavo", "Pechuga de pavo (fiambre)", "pavo|fiambre de pavo|pechuga de pavo|lonchas de pavo", "2 lonchas", 40, 40, 7.5, 1, 0.8, "embutido"],
+    ["chorizo", "Chorizo", "chorizo|sobrasada", "30 g", 30, 125, 7, 0.5, 10.5, "embutido"],
+    ["salchichon", "Salchich\xF3n o fuet", "salchichon|fuet|longaniza|espetec", "30 g", 30, 125, 7, 0.5, 10.5, "embutido"],
+    ["lomo-embuchado", "Lomo embuchado", "lomo embuchado|embuchado|cecina|cana de lomo", "30 g", 30, 75, 12, 0, 3, "embutido"],
+    ["huevo-cocido", "Huevo cocido", "huevo|huevo cocido|huevo duro|huevo pasado por agua|huevo poche", "1 unidad", 60, 85, 7.5, 0.5, 6, "huevo"],
+    ["huevo-frito", "Huevo frito", "huevo frito|huevos fritos", "1 unidad", 60, 120, 7.5, 0.5, 10, "huevo"],
+    ["tortilla-francesa", "Tortilla francesa (2 huevos)", "tortilla francesa|tortilla de 2 huevos|tortilla a la francesa", "1 unidad", 120, 200, 13, 0.5, 16, "huevo"],
+    ["huevos-revueltos", "Huevos revueltos (2 huevos)", "huevos revueltos|revuelto|revuelto de setas|revuelto de gambas", "1 raci\xF3n", 130, 210, 14, 1, 17, "huevo"],
+    ["mermelada", "Mermelada", "mermelada|confitura", "1 cucharada", 20, 50, 0.1, 12, 0, "basico"],
+    ["mantequilla", "Mantequilla", "mantequilla|margarina", "1 porci\xF3n", 10, 75, 0.1, 0, 8.2, "basico"],
+    ["aceite", "Aceite de oliva", "aceite|aceite de oliva|aove|chorro de aceite", "1 cucharada", 10, 90, 0, 0, 10, "basico"],
+    ["azucar", "Az\xFAcar", "azucar|sobre de azucar|terron", "1 sobre", 8, 32, 0, 8, 0, "basico"],
+    ["miel", "Miel", "miel", "1 cucharada", 20, 64, 0.1, 16, 0, "basico"],
+    ["crema-cacahuete", "Crema de cacahuete", "crema de cacahuete|mantequilla de cacahuete|peanut butter", "1 cucharada", 16, 95, 4, 3, 8, "basico"],
+    ["nocilla", "Crema de cacao", "nocilla|nutella|crema de cacao", "1 cucharada", 20, 108, 1.2, 11, 6.5, "basico"],
+    // ── Bocadillos ──
+    ["bocadillo-jamon", "Bocadillo de jam\xF3n serrano", "bocadillo de jamon|bocata de jamon|bocadillo de serrano|bocadillo", "1 bocadillo", 180, 430, 24, 57, 11, "bocadillo"],
+    ["bocadillo-tortilla", "Bocadillo de tortilla", "bocadillo de tortilla|bocata de tortilla|bocadillo de tortilla de patatas", "1 bocadillo", 230, 520, 17, 62, 22, "bocadillo"],
+    ["bocadillo-calamares", "Bocadillo de calamares", "bocadillo de calamares|bocata de calamares", "1 bocadillo", 220, 580, 22, 70, 22, "bocadillo"],
+    ["bocadillo-lomo", "Bocadillo de lomo", "bocadillo de lomo|bocata de lomo|bocadillo de lomo con queso|serranito|pepito de lomo", "1 bocadillo", 220, 500, 28, 58, 16, "bocadillo"],
+    ["bocadillo-queso", "Bocadillo de queso", "bocadillo de queso|bocata de queso", "1 bocadillo", 170, 470, 20, 56, 18, "bocadillo"],
+    ["bocadillo-chorizo", "Bocadillo de chorizo o embutido", "bocadillo de chorizo|bocata de chorizo|bocadillo de salchichon|bocadillo de fuet|bocadillo de embutido", "1 bocadillo", 170, 540, 20, 56, 26, "bocadillo"],
+    ["bocadillo-atun", "Bocadillo de at\xFAn", "bocadillo de atun|bocata de atun|bocadillo vegetal|bocadillo de atun con tomate", "1 bocadillo", 210, 450, 22, 58, 14, "bocadillo"],
+    ["bocadillo-pollo", "Bocadillo de pollo", "bocadillo de pollo|bocata de pollo|bocadillo de pechuga", "1 bocadillo", 220, 470, 32, 58, 11, "bocadillo"],
+    ["sandwich-mixto", "S\xE1ndwich mixto", "sandwich mixto|mixto|bikini|sandwich de jamon y queso|sandwich", "1 unidad", 120, 330, 17, 30, 15, "bocadillo"],
+    ["montadito", "Montadito", "montadito|pulguita|pulga|mini bocadillo", "1 unidad", 60, 150, 6, 17, 6, "bocadillo"],
+    ["pepito-ternera", "Pepito de ternera", "pepito|pepito de ternera|bocadillo de ternera|bocadillo de filete", "1 bocadillo", 230, 520, 33, 58, 16, "bocadillo"],
+    // ── Platos de cuchara, arroces y pasta ──
+    ["tortilla-patatas", "Tortilla de patatas", "tortilla|tortilla de patatas|tortilla espanola|pincho de tortilla|tortilla de patata|tortilla con cebolla", "1 pincho", 120, 230, 7, 14, 16, "plato"],
+    ["paella-mixta", "Paella mixta", "paella|paella mixta|arroz con cosas", "1 plato", 350, 540, 27, 70, 16, "arroz"],
+    ["paella-marisco", "Paella de marisco", "paella de marisco|arroz con marisco|arroz a banda|arroz caldoso|arroz meloso", "1 plato", 350, 520, 25, 70, 14, "arroz"],
+    ["paella-valenciana", "Paella valenciana", "paella valenciana|paella de pollo|arroz con pollo|paella de carne", "1 plato", 350, 560, 30, 68, 18, "arroz"],
+    ["arroz-negro", "Arroz negro", "arroz negro|arroz con sepia", "1 plato", 350, 500, 24, 70, 13, "arroz"],
+    ["arroz-cubana", "Arroz a la cubana", "arroz a la cubana|arroz con tomate y huevo", "1 plato", 350, 620, 16, 80, 26, "arroz"],
+    ["arroz-blanco", "Arroz blanco cocido", "arroz|arroz blanco|arroz cocido|arroz hervido|arroz basmati|arroz integral", "1 raci\xF3n", 200, 260, 5, 57, 0.5, "basico"],
+    ["lentejas-chorizo", "Lentejas estofadas con chorizo", "lentejas|lentejas con chorizo|lentejas estofadas|plato de lentejas", "1 plato", 350, 420, 22, 45, 15, "cuchara"],
+    ["lentejas-verdura", "Lentejas con verduras", "lentejas con verduras|lentejas vegetales|lentejas sin chorizo|lentejas de la abuela", "1 plato", 350, 320, 18, 46, 6, "cuchara"],
+    ["cocido", "Cocido madrile\xF1o completo", "cocido|cocido madrileno|puchero|cocido completo|olla", "1 plato", 450, 650, 40, 50, 30, "cuchara"],
+    ["potaje", "Potaje de garbanzos", "potaje|potaje de garbanzos|garbanzos con espinacas|garbanzos guisados|garbanzos con bacalao", "1 plato", 350, 400, 18, 48, 13, "cuchara"],
+    ["fabada", "Fabada asturiana", "fabada|fabada asturiana|alubias con chorizo|judias blancas con chorizo|fabes", "1 plato", 350, 600, 30, 40, 35, "cuchara"],
+    ["alubias-marisco", "Jud\xEDas blancas con almejas", "judias blancas con almejas|judias con almejas|alubias con almejas|fabes con almejas|judias con marisco|alubias con marisco|judias blancas con marisco|alubias con almejas y gambas|judias con chipirones", "1 plato", 350, 420, 28, 45, 12, "cuchara"],
+    ["alubias-verdura", "Alubias con verduras", "alubias|judias blancas|alubias con verduras|pochas", "1 plato", 350, 330, 19, 48, 6, "cuchara"],
+    ["sopa-cocido", "Sopa de cocido o de pollo", "sopa|sopa de fideos|sopa de cocido|caldo|consome|sopa de pollo", "1 plato", 300, 120, 6, 15, 3.5, "cuchara"],
+    ["gazpacho", "Gazpacho", "gazpacho|vaso de gazpacho", "1 vaso", 250, 110, 2, 10, 7, "cuchara"],
+    ["salmorejo", "Salmorejo", "salmorejo|porra antequerana", "1 bol", 200, 220, 4, 20, 14, "cuchara"],
+    ["crema-verduras", "Crema de verduras", "crema|crema de verduras|crema de calabacin|pure de verduras|crema de calabaza|crema de puerros|vichyssoise", "1 bol", 300, 160, 4, 15, 9, "cuchara"],
+    ["macarrones", "Macarrones con tomate", "macarrones|macarrones con tomate|pasta|pasta con tomate|plato de pasta|tallarines", "1 plato", 300, 480, 15, 80, 10, "pasta"],
+    ["espaguetis-bolonesa", "Espaguetis a la bolo\xF1esa", "espaguetis|espagueti|espaguetis a la bolonesa|pasta bolonesa|macarrones con carne|bolonesa|spaghetti", "1 plato", 330, 600, 28, 78, 18, "pasta"],
+    ["carbonara", "Pasta carbonara", "carbonara|espaguetis carbonara|pasta carbonara|pasta con nata", "1 plato", 330, 750, 26, 80, 35, "pasta"],
+    ["lasana", "Lasa\xF1a", "lasana|lasagna|canelones", "1 raci\xF3n", 300, 480, 26, 38, 25, "pasta"],
+    ["pasta-cocida", "Pasta cocida (sin salsa)", "pasta cocida|pasta sola|pasta hervida|fideos", "1 raci\xF3n", 200, 310, 11, 62, 1.8, "basico"],
+    ["fideua", "Fideu\xE1", "fideua", "1 plato", 350, 560, 24, 72, 18, "pasta"],
+    ["cachopo", "Cachopo", "cachopo|cachopo asturiano", "1 raci\xF3n", 400, 1100, 60, 55, 70, "plato"],
+    ["migas", "Migas", "migas|migas extremenas|migas manchegas|migas con chorizo", "1 plato", 250, 600, 15, 55, 35, "plato"],
+    ["patatas-riojana", "Patatas a la riojana", "patatas a la riojana|patatas con chorizo|guiso de patatas|patatas guisadas", "1 plato", 350, 420, 15, 45, 20, "cuchara"],
+    ["marmitako", "Marmitako", "marmitako|guiso de atun|patatas con bonito", "1 plato", 350, 400, 28, 40, 13, "cuchara"],
+    ["sopa-ajo", "Sopa de ajo", "sopa de ajo|sopa castellana", "1 plato", 300, 280, 12, 25, 15, "cuchara"],
+    ["pimientos-rellenos", "Pimientos rellenos", "pimientos rellenos|pimientos del piquillo rellenos|berenjenas rellenas|calabacin relleno", "1 raci\xF3n", 250, 380, 18, 25, 22, "plato"],
+    // ── Ensaladas y verduras ──
+    ["ensalada-mixta", "Ensalada mixta", "ensalada|ensalada mixta|ensalada de la casa|ensalada con atun", "1 plato", 250, 280, 15, 10, 20, "verdura"],
+    ["ensalada-verde", "Ensalada verde ali\xF1ada", "ensalada verde|lechuga y tomate|ensalada de lechuga|guarnicion de ensalada", "1 plato", 200, 120, 2, 8, 9, "verdura"],
+    ["ensalada-cesar", "Ensalada C\xE9sar", "ensalada cesar|cesar", "1 plato", 300, 450, 22, 18, 32, "verdura"],
+    ["ensalada-tomate", "Ensalada de tomate", "ensalada de tomate|tomate alinado|pipirrana|ensalada de tomate y cebolla", "1 plato", 200, 100, 2, 7, 7, "verdura"],
+    ["ensaladilla", "Ensaladilla rusa", "ensaladilla|ensaladilla rusa|ensalada rusa", "1 raci\xF3n", 200, 380, 8, 22, 29, "tapa"],
+    ["ensalada-pasta", "Ensalada de pasta", "ensalada de pasta|ensalada de arroz|ensalada de legumbres|ensalada de garbanzos", "1 plato", 300, 420, 15, 55, 15, "verdura"],
+    ["verduras-plancha", "Verduras a la plancha", "verduras|verdura|verduras a la plancha|parrillada de verduras|verduras al horno|verduras asadas|escalivada", "1 plato", 200, 120, 4, 12, 6, "verdura"],
+    ["judias-verdes", "Jud\xEDas verdes rehogadas", "judias verdes|judias|vainas|judias con patata", "1 plato", 250, 150, 5, 18, 6, "verdura"],
+    ["menestra", "Menestra de verduras", "menestra|menestra de verduras|verduras salteadas|wok de verduras", "1 plato", 250, 170, 7, 20, 6, "verdura"],
+    ["pisto", "Pisto", "pisto|samfaina|pisto con huevo", "1 raci\xF3n", 200, 160, 3, 14, 10, "verdura"],
+    ["brocoli", "Br\xF3coli cocido", "brocoli|coliflor|brocoli al vapor|romanesco", "1 raci\xF3n", 150, 50, 4, 5, 0.6, "verdura"],
+    ["espinacas", "Espinacas salteadas", "espinacas|acelgas|espinacas salteadas|acelgas rehogadas", "1 raci\xF3n", 200, 110, 5, 6, 8, "verdura"],
+    ["champinones", "Champi\xF1ones al ajillo", "champinones|setas|champinones al ajillo|setas a la plancha|champis", "1 raci\xF3n", 200, 160, 5, 5, 13, "verdura"],
+    ["pimientos-padron", "Pimientos de Padr\xF3n", "pimientos de padron|pimientos|padron|pimientos fritos", "1 raci\xF3n", 150, 180, 3, 6, 16, "tapa"],
+    ["berenjenas-miel", "Berenjenas fritas con miel", "berenjenas con miel|berenjenas fritas|berenjena", "1 raci\xF3n", 200, 450, 4, 40, 30, "tapa"],
+    ["tomate", "Tomate", "tomate|tomates|tomate natural", "1 unidad", 150, 27, 1.3, 5, 0.3, "verdura"],
+    ["lechuga", "Lechuga", "lechuga|canonigos|rucula|hojas verdes|brotes", "1 raci\xF3n", 100, 15, 1.3, 2, 0.2, "verdura"],
+    ["zanahoria", "Zanahoria", "zanahoria|zanahorias", "1 unidad", 80, 33, 0.7, 7, 0.2, "verdura"],
+    ["pepino", "Pepino", "pepino|pepinos", "1 unidad", 200, 30, 1.3, 6, 0.2, "verdura"],
+    // ── Carnes ──
+    ["pechuga-plancha", "Pechuga de pollo a la plancha", "pollo|pechuga|pechuga de pollo|pollo a la plancha|filete de pollo|pechuga a la plancha|pollo plancha", "1 filete", 150, 240, 46, 0, 5, "carne"],
+    ["pollo-asado", "Pollo asado (cuarto)", "pollo asado|cuarto de pollo|pollo al horno|pollo rustido|pollo con piel", "1 cuarto", 200, 430, 48, 0, 26, "carne"],
+    ["muslo-pollo", "Muslo de pollo asado", "muslo|muslo de pollo|contramuslo|jamoncito de pollo", "1 unidad", 150, 300, 30, 0, 19, "carne"],
+    ["alitas", "Alitas de pollo", "alitas|alitas de pollo|alas de pollo|alitas fritas", "1 raci\xF3n (6)", 200, 520, 40, 4, 38, "carne"],
+    ["pollo-ajillo", "Pollo al ajillo", "pollo al ajillo|pollo en salsa|pollo guisado|pollo al chilindron|pollo en pepitoria", "1 raci\xF3n", 250, 420, 40, 4, 26, "carne"],
+    ["nuggets", "Nuggets de pollo", "nuggets|nuggets de pollo|tiras de pollo|pollo empanado|pollo frito|pollo rebozado", "1 raci\xF3n (6)", 110, 280, 15, 17, 17, "carne"],
+    ["ternera-plancha", "Filete de ternera a la plancha", "filete|ternera|filete de ternera|carne a la plancha|bistec|carne|solomillo", "1 filete", 150, 230, 38, 0, 8, "carne"],
+    ["entrecot", "Entrecot o chulet\xF3n", "entrecot|chuleton|chuleta de vaca|lomo alto|churrasco|picana", "1 pieza", 250, 550, 55, 0, 36, "carne"],
+    ["hamburguesa-sola", "Hamburguesa de ternera (sin pan)", "hamburguesa sin pan|filete ruso|burger sin pan", "1 unidad", 150, 380, 28, 1, 29, "carne"],
+    ["albondigas", "Alb\xF3ndigas en salsa", "albondigas|albondigas en salsa|albondigas con tomate", "1 raci\xF3n", 200, 420, 22, 14, 30, "carne"],
+    ["chuleta-cerdo", "Chuletas de cerdo", "chuleta|chuletas|chuleta de cerdo|chuletas de cerdo|chuletas de cordero|cordero", "1 raci\xF3n", 150, 330, 34, 0, 21, "carne"],
+    ["lomo-plancha", "Lomo de cerdo a la plancha", "lomo|lomo a la plancha|cinta de lomo|lomo de cerdo|solomillo de cerdo", "1 raci\xF3n", 150, 230, 38, 0, 8, "carne"],
+    ["secreto", "Secreto o presa ib\xE9rica", "secreto|secreto iberico|presa|presa iberica|pluma iberica|abanico", "1 raci\xF3n", 150, 480, 28, 0, 40, "carne"],
+    ["costillas", "Costillas a la barbacoa", "costillas|costillas barbacoa|costillas de cerdo|costilla", "1 raci\xF3n", 250, 650, 40, 10, 50, "carne"],
+    ["carrillada", "Carrillada o guiso de carne", "carrillada|carrilleras|estofado|estofado de ternera|guiso de carne|ragout|rabo de toro|ternera en salsa", "1 raci\xF3n", 250, 450, 38, 8, 28, "carne"],
+    ["salchichas", "Salchichas", "salchichas|salchicha|frankfurt|butifarra|longaniza fresca", "2 unidades", 100, 290, 12, 2, 26, "carne"],
+    ["pincho-moruno", "Pincho moruno", "pincho moruno|brocheta|brocheta de pollo|kebab de pinchito", "1 unidad", 120, 200, 20, 2, 12, "carne"],
+    ["torreznos", "Torreznos", "torreznos|panceta|bacon|beicon|panceta frita", "1 raci\xF3n", 100, 520, 20, 0, 48, "carne"],
+    ["san-jacobo", "San Jacobo", "san jacobo|cordon bleu|flamenquin", "1 unidad", 150, 400, 22, 22, 24, "carne"],
+    ["croquetas", "Croqueta casera", "croqueta|croquetas|croquetas de jamon|croquetas de pollo|croquetas de bacalao|croquetas caseras", "1 unidad", 40, 90, 3, 8, 5, "tapa"],
+    // ── Pescados y mariscos ──
+    ["merluza-plancha", "Merluza a la plancha", "merluza|pescado|pescado a la plancha|merluza a la plancha|pescadilla|abadejo|gallo", "1 raci\xF3n", 150, 135, 27, 0, 2.5, "pescado"],
+    ["merluza-rebozada", "Merluza rebozada", "merluza rebozada|pescado rebozado|merluza a la romana|pescado frito|fritura de pescado|pescaito frito", "1 raci\xF3n", 150, 300, 22, 14, 17, "pescado"],
+    ["salmon", "Salm\xF3n a la plancha", "salmon|salmon a la plancha|salmon al horno|salmon ahumado|trucha", "1 raci\xF3n", 150, 310, 32, 0, 20, "pescado"],
+    ["atun-aceite", "At\xFAn en aceite (lata)", "atun|lata de atun|atun en aceite|bonito|atun de lata", "1 lata", 56, 115, 14, 0, 6.5, "pescado"],
+    ["atun-natural", "At\xFAn al natural (lata)", "atun al natural|atun natural|lata de atun al natural", "1 lata", 56, 60, 14, 0, 0.5, "pescado"],
+    ["bacalao", "Bacalao", "bacalao|bacalao a la plancha|bacalao al horno|bacalao al pil pil|bacalao con tomate", "1 raci\xF3n", 150, 160, 30, 2, 4, "pescado"],
+    ["sardinas", "Sardinas a la plancha", "sardinas|sardina|caballa|jurel|sardinas a la plancha|espetos", "1 raci\xF3n", 150, 270, 30, 0, 17, "pescado"],
+    ["boquerones-vinagre", "Boquerones en vinagre", "boquerones en vinagre|boquerones|anchoas", "1 raci\xF3n", 100, 160, 17, 1, 10, "tapa"],
+    ["boquerones-fritos", "Boquerones fritos", "boquerones fritos|chanquetes|adobo|cazon en adobo|puntillitas", "1 raci\xF3n", 150, 380, 25, 12, 26, "tapa"],
+    ["dorada", "Dorada o lubina a la plancha", "dorada|lubina|lubina a la plancha|dorada a la sal|besugo|rodaballo|rape|lenguado", "1 raci\xF3n", 150, 200, 30, 0, 9, "pescado"],
+    ["emperador", "Emperador o at\xFAn fresco", "emperador|pez espada|atun fresco|atun rojo|bonito fresco", "1 raci\xF3n", 150, 180, 30, 0, 6, "pescado"],
+    ["gambas-plancha", "Gambas a la plancha", "gambas|gambas a la plancha|langostinos|langostinos cocidos|camarones|marisco", "1 raci\xF3n", 150, 140, 30, 0, 2, "pescado"],
+    ["gambas-ajillo", "Gambas al ajillo", "gambas al ajillo|al ajillo|gulas al ajillo|gulas", "1 cazuela", 150, 300, 25, 2, 21, "tapa"],
+    ["pulpo", "Pulpo a la gallega", "pulpo|pulpo a la gallega|pulpo a feira|pulpo a la brasa", "1 raci\xF3n", 200, 300, 30, 4, 18, "tapa"],
+    ["calamares", "Calamares a la romana", "calamares|calamares a la romana|calamares fritos|rabas|chipirones|chopitos", "1 raci\xF3n", 150, 340, 20, 22, 19, "tapa"],
+    ["sepia", "Sepia o calamar a la plancha", "sepia|sepia a la plancha|calamar a la plancha|chipirones a la plancha|choco", "1 raci\xF3n", 150, 140, 28, 1, 2, "pescado"],
+    ["almejas", "Almejas al vapor", "almejas|almejas al vapor|almejas a la plancha|chirlas|berberechos|navajas|navajas a la plancha|zamburinas|vieiras", "1 raci\xF3n", 250, 100, 18, 3, 1.5, "pescado"],
+    ["almejas-marinera", "Almejas a la marinera", "almejas a la marinera|almejas en salsa|almejas en salsa verde|almejas con salsa", "1 raci\xF3n", 300, 260, 22, 10, 14, "pescado"],
+    ["mejillones", "Mejillones al vapor", "mejillones|mejillones al vapor|mejillones a la marinera|mejillones en escabeche|mejillones tigre", "1 raci\xF3n", 300, 110, 15, 4, 3, "pescado"],
+    // ── Tapas y raciones ──
+    ["bravas", "Patatas bravas", "bravas|patatas bravas|patatas alioli|patatas al alioli|papas bravas", "1 raci\xF3n", 200, 450, 5, 45, 28, "tapa"],
+    ["patatas-fritas", "Patatas fritas", "patatas fritas|patatas|fritas|papas fritas|patatas de guarnicion|patatas a lo pobre", "1 raci\xF3n", 150, 470, 5, 61, 22, "tapa"],
+    ["huevos-rotos", "Huevos rotos con jam\xF3n", "huevos rotos|huevos estrellados|huevos rotos con jamon|huevos rotos con chorizo", "1 plato", 350, 750, 28, 55, 48, "plato"],
+    ["aceitunas", "Aceitunas", "aceitunas|olivas|aceitunas rellenas|gildas|banderillas", "1 raci\xF3n", 50, 75, 0.5, 2, 7, "tapa"],
+    ["patatas-chips", "Patatas chips (bolsa)", "chips|patatas de bolsa|patatas fritas de bolsa|bolsa de patatas|patatillas|snack|doritos|ganchitos|cheetos", "1 bolsa", 40, 215, 2.5, 21, 14, "snack"],
+    ["empanada", "Empanada gallega", "empanada|empanada gallega|empanada de atun|empanada de carne|empanadilla|empanadillas", "1 porci\xF3n", 150, 420, 14, 40, 22, "tapa"],
+    ["queso-racion", "Raci\xF3n de queso manchego", "racion de queso|tabla de queso|queso manchego en racion|tapa de queso", "1 raci\xF3n", 60, 240, 16, 0, 20, "tapa"],
+    ["tabla-embutido", "Tabla de ib\xE9ricos", "tabla de embutidos|tabla de ibericos|racion de jamon|plato de jamon|embutido|embutidos", "1 raci\xF3n", 100, 330, 26, 1, 25, "tapa"],
+    ["hummus", "Hummus", "hummus|humus|guacamole|crema de garbanzos", "1 raci\xF3n", 100, 220, 7, 14, 15, "tapa"],
+    ["nachos", "Nachos con queso", "nachos|nachos con queso|totopos", "1 raci\xF3n", 200, 600, 14, 60, 34, "tapa"],
+    ["frutos-secos", "Frutos secos", "frutos secos|almendras|nueces|cacahuetes|pistachos|anacardos|avellanas|kikos|pipas", "1 pu\xF1ado", 30, 180, 6, 6, 15, "snack"],
+    // ── Comida rápida y otras cocinas ──
+    ["hamburguesa", "Hamburguesa completa", "hamburguesa|burger|hamburguesa completa|hamburguesa con queso|cheeseburger|whopper|big mac", "1 unidad", 250, 550, 28, 42, 30, "rapida"],
+    ["hamburguesa-doble", "Hamburguesa doble con queso", "hamburguesa doble|doble hamburguesa|hamburguesa grande|burger doble|hamburguesa gourmet", "1 unidad", 350, 800, 45, 45, 48, "rapida"],
+    ["pizza-porcion", "Pizza (porci\xF3n)", "pizza|pizza 4 quesos|pizza cuatro quesos|pizza barbacoa|pizza margarita|pizza carbonara|pizza de jamon|pizza hawaiana|pizza pepperoni|porcion de pizza|trozo de pizza|porciones de pizza|slice", "1 porci\xF3n", 110, 290, 12, 33, 12, "rapida"],
+    ["pizza-entera", "Pizza mediana entera", "pizza entera|pizza mediana|una pizza entera|pizza individual", "1 pizza", 400, 1100, 48, 130, 42, "rapida"],
+    ["kebab", "Kebab (d\xFCr\xFCm)", "kebab|durum|doner|doner kebab|kebab en pan|shawarma|pita de kebab|falafel", "1 unidad", 350, 750, 35, 70, 35, "rapida"],
+    ["perrito", "Perrito caliente", "perrito|perrito caliente|hot dog|frankfurt con pan", "1 unidad", 120, 300, 11, 25, 17, "rapida"],
+    ["sushi-pieza", "Sushi (pieza)", "sushi|nigiri|maki|uramaki|pieza de sushi|piezas de sushi|california roll", "1 pieza", 30, 45, 2, 7, 0.8, "rapida"],
+    ["poke", "Poke bowl", "poke|poke bowl|bowl|buddha bowl", "1 bol", 450, 600, 30, 70, 20, "rapida"],
+    ["ramen", "Ramen o noodles", "ramen|noodles|fideos chinos|tallarines chinos|yakisoba|pad thai|udon", "1 bol", 450, 600, 22, 80, 20, "rapida"],
+    ["arroz-tres-delicias", "Arroz tres delicias", "arroz tres delicias|arroz frito|arroz chino|arroz cantones", "1 plato", 300, 520, 14, 80, 15, "rapida"],
+    ["rollito", "Rollito de primavera", "rollito|rollito de primavera|rollitos|gyoza|gyozas|dumplings|empanadillas chinas", "1 unidad", 70, 180, 4, 18, 10, "rapida"],
+    ["burrito", "Burrito", "burrito|fajitas|quesadilla|enchiladas", "1 unidad", 300, 700, 30, 80, 26, "rapida"],
+    ["tacos", "Taco", "taco|tacos|taco al pastor", "1 unidad", 90, 200, 9, 18, 10, "rapida"],
+    ["wrap", "Wrap de pollo", "wrap|wrap de pollo|rollo de pollo|tortilla de trigo", "1 unidad", 230, 450, 28, 42, 18, "rapida"],
+    ["curry", "Curry con arroz", "curry|pollo al curry|tikka masala|pollo tikka|butter chicken", "1 plato", 400, 650, 32, 70, 25, "rapida"],
+    // ── Fruta ──
+    ["manzana", "Manzana", "manzana|manzanas", "1 pieza", 180, 95, 0.5, 25, 0.3, "fruta"],
+    ["platano", "Pl\xE1tano", "platano|platanos|banana|banano", "1 pieza", 120, 110, 1.3, 27, 0.4, "fruta"],
+    ["naranja", "Naranja", "naranja|naranjas|pomelo", "1 pieza", 200, 90, 1.8, 21, 0.2, "fruta"],
+    ["mandarina", "Mandarina", "mandarina|mandarinas|clementina|clementinas", "1 pieza", 80, 37, 0.6, 9, 0.2, "fruta"],
+    ["pera", "Pera", "pera|peras", "1 pieza", 170, 95, 0.6, 25, 0.2, "fruta"],
+    ["fresas", "Fresas", "fresas|fresa|frutos rojos|arandanos|frambuesas|moras", "1 taza", 150, 50, 1, 11, 0.5, "fruta"],
+    ["uvas", "Uvas", "uvas|uva|racimo de uvas", "1 racimo", 150, 105, 1, 26, 0.2, "fruta"],
+    ["melon", "Mel\xF3n", "melon|tajada de melon|rodaja de melon", "1 tajada", 200, 70, 1.4, 16, 0.2, "fruta"],
+    ["sandia", "Sand\xEDa", "sandia|tajada de sandia|rodaja de sandia", "1 tajada", 300, 90, 1.8, 23, 0.5, "fruta"],
+    ["kiwi", "Kiwi", "kiwi|kiwis", "1 pieza", 75, 45, 0.8, 11, 0.4, "fruta"],
+    ["melocoton", "Melocot\xF3n", "melocoton|nectarina|paraguayo|albaricoque|ciruela", "1 pieza", 150, 60, 1.4, 14, 0.4, "fruta"],
+    ["pina", "Pi\xF1a", "pina|rodaja de pina|mango|papaya", "1 raci\xF3n", 150, 75, 0.8, 18, 0.2, "fruta"],
+    ["cerezas", "Cerezas", "cerezas|picotas|higos|brevas", "1 raci\xF3n", 150, 95, 1.5, 22, 0.3, "fruta"],
+    ["aguacate", "Aguacate (medio)", "aguacate|medio aguacate", "\xBD pieza", 75, 120, 1.5, 6, 11, "fruta"],
+    ["macedonia", "Macedonia de frutas", "macedonia|fruta|fruta variada|pieza de fruta|fruta troceada|fruta de temporada", "1 raci\xF3n", 150, 80, 1, 19, 0.3, "fruta"],
+    ["datiles", "D\xE1tiles o fruta deshidratada", "datiles|pasas|orejones|ciruelas pasas|fruta deshidratada", "1 pu\xF1ado", 30, 85, 0.7, 21, 0.1, "fruta"],
+    // ── Postres y dulces ──
+    ["turron", "Turr\xF3n", "turron|turron duro|turron blando|turron de jijona|turron de chocolate|guirlache", "1 porci\xF3n", 30, 150, 3, 15, 9, "dulce"],
+    ["polvoron", "Polvor\xF3n o mantecado", "polvoron|polvorones|mantecado|mantecados|alfajor", "1 unidad", 35, 180, 2, 18, 11, "dulce"],
+    ["mazapan", "Mazap\xE1n", "mazapan|mazapanes|figuritas de mazapan", "1 unidad", 20, 90, 2, 12, 4, "dulce"],
+    ["roscon", "Rosc\xF3n de Reyes", "roscon|roscon de reyes|roscon con nata|panettone|panetone", "1 porci\xF3n", 100, 350, 7, 50, 13, "bolleria"],
+    ["flan", "Flan", "flan|flan de huevo|flan casero", "1 unidad", 110, 140, 4, 24, 3.5, "postre"],
+    ["natillas", "Natillas", "natillas|natilla|crema pastelera|petit suisse|danonino", "1 unidad", 125, 150, 4, 23, 4.5, "postre"],
+    ["arroz-leche", "Arroz con leche", "arroz con leche", "1 raci\xF3n", 150, 190, 5, 32, 5, "postre"],
+    ["crema-catalana", "Crema catalana", "crema catalana|tocino de cielo|leche frita|tiramisu|panna cotta", "1 raci\xF3n", 130, 280, 6, 30, 15, "postre"],
+    ["tarta-queso", "Tarta de queso", "tarta de queso|cheesecake|tarta|pastel|tarta de la vina", "1 porci\xF3n", 120, 400, 7, 28, 29, "postre"],
+    ["tarta-chocolate", "Tarta de chocolate", "tarta de chocolate|brownie|coulant|pastel de chocolate|tarta de la abuela|tarta de cumpleanos", "1 porci\xF3n", 100, 380, 5, 45, 20, "postre"],
+    ["helado", "Helado", "helado|helados|cucurucho|polo|tarrina de helado|bola de helado|magnum|frigopie", "2 bolas", 100, 210, 4, 24, 11, "postre"],
+    ["torrija", "Torrija", "torrija|torrijas|pestinos|bu\xF1uelos|bunuelos", "1 unidad", 100, 300, 6, 40, 13, "postre"],
+    ["cuajada", "Cuajada con miel", "cuajada|cuajada con miel|queso con membrillo|membrillo", "1 unidad", 125, 160, 6, 16, 8, "postre"],
+    ["chocolate-negro", "Chocolate negro", "chocolate|chocolate negro|onza de chocolate|onzas de chocolate|chocolate con leche|kinder|bombon|bombones", "20 g", 20, 110, 2, 7, 8, "dulce"],
+    ["barrita", "Barrita de cereales", "barrita|barrita de cereales|barrita energetica|barrita de proteinas", "1 unidad", 25, 100, 1.5, 17, 3, "snack"],
+    ["galletas-choco", "Galletas de chocolate", "galletas de chocolate|oreo|principe|galletas rellenas|cookies|cookie", "3 unidades", 35, 170, 2, 24, 7.5, "dulce"],
+    ["gominolas", "Golosinas", "gominolas|chuches|golosinas|caramelos|regaliz", "1 pu\xF1ado", 40, 140, 2, 32, 0, "dulce"],
+    // ── Básicos sueltos (útiles para recetas y gramos) ──
+    ["garbanzos", "Garbanzos cocidos", "garbanzos|garbanzos cocidos|bote de garbanzos", "1 raci\xF3n", 150, 190, 10.5, 27, 3.5, "basico"],
+    ["lentejas-cocidas", "Lentejas cocidas (solas)", "lentejas cocidas|bote de lentejas|lentejas de bote", "1 raci\xF3n", 150, 170, 13.5, 30, 0.6, "basico"],
+    ["quinoa", "Quinoa cocida", "quinoa|quinua|cuscus|cous cous|bulgur", "1 raci\xF3n", 150, 180, 6.6, 32, 2.9, "basico"],
+    ["tofu", "Tofu", "tofu|tempeh|seitan|soja texturizada|heura", "1 raci\xF3n", 100, 120, 13, 2, 7, "basico"],
+    ["patata-cocida", "Patata cocida o al horno", "patata|patata cocida|patata al horno|patata asada|patatas cocidas|patatas al vapor|boniato", "1 unidad", 200, 160, 4, 34, 0.2, "basico"],
+    ["pure-patatas", "Pur\xE9 de patatas", "pure|pure de patatas|pure de patata", "1 raci\xF3n", 200, 180, 4, 28, 6, "basico"],
+    ["mayonesa", "Mayonesa o alioli", "mayonesa|mahonesa|alioli|salsa rosa|salsa brava", "1 cucharada", 15, 100, 0.2, 0.1, 11, "basico"],
+    ["ketchup", "K\xE9tchup", "ketchup|catsup|mostaza|salsa barbacoa", "1 cucharada", 15, 17, 0.2, 4, 0, "basico"],
+    ["tomate-frito", "Tomate frito", "tomate frito|salsa de tomate|sofrito", "2 cucharadas", 50, 40, 0.8, 6, 1.5, "basico"],
+    ["queso-rallado", "Queso rallado", "queso rallado|parmesano rallado", "1 pu\xF1adito", 20, 80, 5, 0.5, 6.5, "basico"],
+    ["nata", "Nata para cocinar", "nata|nata para cocinar|nata liquida|crema de leche", "2 cucharadas", 30, 60, 0.8, 1, 6, "basico"],
+    ["proteina", "Prote\xEDna en polvo", "proteina|proteina en polvo|whey|batido de proteinas|cacito de proteina", "1 cacito", 30, 120, 24, 3, 1.5, "basico"],
+    ["harina", "Harina de trigo", "harina|harina de trigo|pan rallado|maicena", "1 cucharada", 15, 52, 1.5, 11, 0.2, "basico"],
+    ["cebolla", "Cebolla", "cebolla|cebollas|puerro|ajo", "1 unidad", 120, 45, 1.2, 9, 0.1, "verdura"],
+    ["pimiento", "Pimiento", "pimiento|pimiento rojo|pimiento verde|calabacin|berenjena cruda", "1 unidad", 150, 40, 1.5, 7, 0.4, "verdura"],
+    ["pechuga-cruda", "Pechuga de pollo (en crudo)", "pechuga de pollo cruda|pollo crudo|pechugas de pollo", "100 g", 100, 110, 23, 0, 1.5, "basico"],
+    ["carne-picada", "Carne picada mixta (en crudo)", "carne picada|picada mixta|picada de ternera|picada de cerdo", "100 g", 100, 230, 18, 0, 17, "basico"]
+  ];
+  var GENERIC = [
+    ["g-carne", "Plato de carne", "carne|filete|cerdo|ternera|pollo|cordero|guiso|asado|chuleta|solomillo|res|conejo|pato|pavo", "1 plato", 250, 450, 35, 10, 28, "carne"],
+    ["g-pescado", "Plato de pescado", "pescado|merluza|lubina|dorada|atun|salmon|bacalao|rape|marisco|gamba|calamar|pulpo", "1 plato", 200, 300, 30, 8, 16, "pescado"],
+    ["g-pasta", "Plato de pasta", "pasta|macarron|espagueti|tallarin|fideo|ravioli|tortellini|nioqui|gnocchi|penne", "1 plato", 330, 550, 20, 75, 18, "pasta"],
+    ["g-arroz", "Plato de arroz", "arroz|risotto|paella|rissoto", "1 plato", 330, 520, 20, 72, 16, "arroz"],
+    ["g-legumbre", "Plato de legumbres", "lenteja|garbanzo|alubia|judia|frijol|haba|guisante", "1 plato", 330, 400, 20, 50, 12, "cuchara"],
+    ["g-ensalada", "Ensalada", "ensalada|bowl|verde", "1 plato", 250, 250, 10, 15, 17, "verdura"],
+    ["g-sopa", "Sopa o crema", "sopa|crema|caldo|pure|consome", "1 plato", 300, 180, 7, 18, 8, "cuchara"],
+    ["g-verdura", "Plato de verduras", "verdura|calabacin|berenjena|alcachofa|esparrago|coliflor|col|repollo|setas|pimiento", "1 plato", 250, 150, 5, 14, 8, "verdura"],
+    ["g-bocadillo", "Bocadillo", "bocadillo|bocata|sandwich|montado|panini|baguette|hamburguesa|mollete|tosta", "1 unidad", 200, 480, 22, 55, 18, "bocadillo"],
+    ["g-postre", "Postre", "postre|tarta|pastel|dulce|helado|crema|mousse|bizcocho|galleta|bollo|pastelito", "1 raci\xF3n", 120, 320, 5, 40, 15, "postre"],
+    ["g-fruta", "Fruta", "fruta|pieza", "1 pieza", 150, 80, 1, 19, 0.3, "fruta"],
+    ["g-bebida", "Bebida", "bebida|refresco|zumo|batido|smoothie|licor|copa|chupito|cerveza|vino", "1 vaso", 250, 110, 1, 18, 0, "bebida"],
+    ["g-frito", "Fritura o rebozado", "frito|frita|rebozado|empanado|tempura|crujiente", "1 raci\xF3n", 150, 380, 15, 25, 25, "tapa"],
+    ["g-tapa", "Tapa variada", "tapa|pincho|pintxo|racion|aperitivo", "1 tapa", 100, 220, 9, 15, 14, "tapa"],
+    ["g-plato", "Plato casero", "", "1 plato", 300, 450, 22, 40, 20, "plato"]
+  ];
+  function build(rows, extra = {}) {
+    return rows.map(([id, name, syn, portion, grams, kcal, p, c, f, cat]) => ({
+      id,
+      name,
+      syn: syn ? syn.split("|") : [],
+      portion,
+      grams,
+      kcal,
+      p,
+      c,
+      f,
+      cat,
+      ...extra
+    }));
+  }
+  var FOODS = build(RAW);
+  var GENERIC_FOODS = build(GENERIC, { generic: true });
+
+  // src/engine.js
+  var STOP = /* @__PURE__ */ new Set([
+    "de",
+    "del",
+    "la",
+    "el",
+    "los",
+    "las",
+    "al",
+    "a",
+    "en",
+    "con",
+    "para",
+    "por",
+    "mi",
+    "me",
+    "he",
+    "hoy",
+    "comido",
+    "tomado",
+    "bebido",
+    "desayunado",
+    "cenado",
+    "almorzado",
+    "merendado",
+    "comi",
+    "tome",
+    "bebi",
+    "cene",
+    "desayune",
+    "y",
+    "e",
+    "o",
+    "que",
+    "algo",
+    "poco",
+    "un",
+    "una",
+    "uno",
+    "unos",
+    "unas",
+    "su",
+    "sus",
+    "lo",
+    "le",
+    "se",
+    "tambien",
+    "ademas",
+    "luego",
+    "despues",
+    "ya",
+    "casi",
+    "mas",
+    "muy",
+    "sin",
+    "nada"
+  ]);
+  var NUM_WORDS = {
+    un: 1,
+    uno: 1,
+    una: 1,
+    dos: 2,
+    tres: 3,
+    cuatro: 4,
+    cinco: 5,
+    seis: 6,
+    siete: 7,
+    ocho: 8,
+    nueve: 9,
+    diez: 10,
+    once: 11,
+    doce: 12,
+    quince: 15,
+    veinte: 20,
+    medio: 0.5,
+    media: 0.5,
+    cuarto: 0.25
+  };
+  var VAGUE = /* @__PURE__ */ new Set(["unos", "unas", "algunos", "algunas", "varios", "varias"]);
+  var UNITS = {
+    g: { g: 1 },
+    gr: { g: 1 },
+    gramo: { g: 1 },
+    gramos: { g: 1 },
+    grs: { g: 1 },
+    kg: { g: 1e3 },
+    kilo: { g: 1e3 },
+    kilos: { g: 1e3 },
+    ml: { g: 1 },
+    mililitros: { g: 1 },
+    cl: { g: 10 },
+    l: { g: 1e3 },
+    litro: { g: 1e3 },
+    litros: { g: 1e3 },
+    cucharada: { g: 15 },
+    cucharadas: { g: 15 },
+    cucharadita: { g: 5 },
+    cucharaditas: { g: 5 },
+    onza: { g: 10 },
+    onzas: { g: 10 },
+    racion: { f: 1, rac: true },
+    raciones: { f: 1, rac: true },
+    plato: { f: 1 },
+    platos: { f: 1 },
+    platito: { f: 0.7 },
+    vaso: { f: 1 },
+    vasos: { f: 1 },
+    taza: { f: 1 },
+    tazas: { f: 1 },
+    tazon: { f: 1.5 },
+    copa: { f: 1 },
+    copas: { f: 1 },
+    lata: { f: 1 },
+    latas: { f: 1 },
+    botella: { f: 1 },
+    pieza: { f: 1 },
+    piezas: { f: 1 },
+    unidad: { f: 1 },
+    unidades: { f: 1 },
+    trozo: { f: 1 },
+    trozos: { f: 1 },
+    porcion: { f: 1 },
+    porciones: { f: 1 },
+    bol: { f: 1 },
+    cuenco: { f: 1 },
+    bols: { f: 1 },
+    rebanada: { f: 1 },
+    rebanadas: { f: 1 },
+    loncha: { f: 0.5 },
+    lonchas: { f: 0.5 },
+    filete: { f: 1 },
+    filetes: { f: 1 },
+    pincho: { f: 1 },
+    pinchos: { f: 1 },
+    tapa: { f: 0.5, rac: true },
+    tapas: { f: 0.5, rac: true },
+    punado: { f: 1 },
+    punados: { f: 1 },
+    bolsa: { f: 1 },
+    bolsas: { f: 1 },
+    tarrina: { f: 1 },
+    cazuela: { f: 1 },
+    bandeja: { f: 2 },
+    fuente: { f: 2 }
+  };
+  var SIZES = {
+    pequeno: 0.7,
+    pequena: 0.7,
+    pequenos: 0.7,
+    pequenas: 0.7,
+    grandes: 1.4,
+    generosos: 1.3,
+    generosas: 1.3,
+    chico: 0.7,
+    chica: 0.7,
+    mini: 0.5,
+    pequenito: 0.6,
+    pequenita: 0.6,
+    grande: 1.4,
+    gran: 1.4,
+    enorme: 1.8,
+    doble: 2,
+    generoso: 1.3,
+    generosa: 1.3,
+    abundante: 1.3,
+    mediano: 1,
+    mediana: 1,
+    normal: 1
+  };
+  var RACION_UNITS = {
+    croquetas: 6,
+    "sushi-pieza": 12,
+    rollito: 4,
+    tacos: 3,
+    "pincho-moruno": 2,
+    "huevo-cocido": 2,
+    "huevo-frito": 2,
+    montadito: 2,
+    tomate: 2
+  };
+  var SEPARATORS = /\s*(?:\||(?<!\d)\.|\.(?!\d)|\by\b|\be\b|\bmas\b|\bademas\b|\btambien\b|\bluego\b|\bdespues\b|\bacompanado de\b)\s*/g;
+  function normalize(s) {
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ñ/g, "n").replace(/(\d)([a-z])/g, "$1 $2").replace(/(\d),(\d)/g, "$1.$2").replace(/[^a-z0-9.|\s]/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function stem(w) {
+    if (w.length > 5 && /[rlndzj]es$/.test(w)) return w.slice(0, -2);
+    if (w.length > 3 && w.endsWith("s")) return w.slice(0, -1);
+    return w;
+  }
+  function tokens(s) {
+    return normalize(s).split(" ").filter((w) => w && !STOP.has(w)).map(stem);
+  }
+  function lev(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    const prev = new Array(b.length + 1);
+    for (let j = 0; j <= b.length; j++) prev[j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      let diag = prev[0];
+      prev[0] = i;
+      let rowMin = prev[0];
+      for (let j = 1; j <= b.length; j++) {
+        const tmp = prev[j];
+        prev[j] = Math.min(prev[j] + 1, prev[j - 1] + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1));
+        diag = tmp;
+        if (prev[j] < rowMin) rowMin = prev[j];
+      }
+      if (rowMin > max) return max + 1;
+    }
+    return prev[b.length];
+  }
+  var phonCache = /* @__PURE__ */ new Map();
+  function phon(w) {
+    let k = phonCache.get(w);
+    if (k) return k;
+    k = w.replace(/qu/g, "k").replace(/c([eiy])/g, "s$1").replace(/c/g, "k").replace(/z/g, "s").replace(/v/g, "b").replace(/ll/g, "y").replace(/h/g, "").replace(/x/g, "ks").replace(/(.)\1+/g, "$1");
+    phonCache.set(w, k);
+    return k;
+  }
+  function wordMatch(q, t, prefix) {
+    if (q === t) return 1;
+    if (prefix && q.length >= 3 && t.startsWith(q)) return 0.85;
+    const pq = phon(q), pt = phon(t);
+    if (pq === pt) return 0.9;
+    const max = pt.length >= 8 ? 2 : pt.length >= 5 ? 1 : 0;
+    if (max && lev(pq, pt, max) <= max) return 0.75;
+    return 0;
+  }
+  function prepare(food) {
+    if (food._phrases) return food;
+    const phrases = [food.name, ...food.syn || []].filter(Boolean).map((p) => ({ raw: normalize(p), toks: tokens(p) })).filter((p) => p.toks.length);
+    Object.defineProperty(food, "_phrases", { value: phrases, enumerable: false });
+    return food;
+  }
+  function scoreFood(food, qToks, qNorm, prefix) {
+    prepare(food);
+    let best = 0;
+    const union = /* @__PURE__ */ new Set();
+    for (const ph of food._phrases) {
+      let matched = 0;
+      const used = /* @__PURE__ */ new Set();
+      for (const t of ph.toks) {
+        let m = 0, mi = -1;
+        qToks.forEach((q, i) => {
+          if (used.has(i)) return;
+          const v = wordMatch(q, t, prefix);
+          if (v > m) {
+            m = v;
+            mi = i;
+          }
+        });
+        if (mi >= 0) {
+          used.add(mi);
+          matched += m;
+        }
+      }
+      if (!matched) continue;
+      used.forEach((i) => union.add(i));
+      const covP = matched / ph.toks.length;
+      const covQ = matched / qToks.length;
+      if (!prefix && covP < 0.5) continue;
+      let s = covQ * 3 + covP * 2 + matched * 0.3;
+      if (used.has(0)) s += 0.6;
+      if (ph.raw === qNorm) s += 2;
+      else if (qNorm.includes(ph.raw) && ph.raw.length > 3) s += 0.5;
+      if (s > best) best = s;
+    }
+    return best ? { s: best, u: union.size / qToks.length } : null;
+  }
+  var RECIPE_CATS = /* @__PURE__ */ new Set(["basico", "verdura", "embutido", "lacteo", "huevo", "fruta", "pan"]);
+  function rank(text, pool, prefix = false, recipe = false) {
+    const qNorm = normalize(text);
+    const qToks = tokens(text);
+    if (!qToks.length) return [];
+    const out = [];
+    for (const f of pool) {
+      const r = scoreFood(f, qToks, qNorm, prefix);
+      if (r) out.push({ food: f, score: r.s + (f.custom ? 0.3 : 0) + (recipe && RECIPE_CATS.has(f.cat) ? 1.5 : 0), cov: r.u });
+    }
+    out.sort((a, b) => b.score - a.score);
+    return out;
+  }
+  function estimate(text) {
+    const toks = tokens(text);
+    for (const g of GENERIC_FOODS) {
+      if (!g.syn.length) continue;
+      if (g.syn.some((k) => toks.some((t) => t.startsWith(stem(k)) || stem(k).startsWith(t) && t.length > 3))) return g;
+    }
+    return GENERIC_FOODS.find((g) => g.id === "g-plato");
+  }
+  function capitalize(s) {
+    return s ? s[0].toUpperCase() + s.slice(1) : s;
+  }
+  function readQuantity(segment) {
+    const words = normalize(segment).split(" ").filter(Boolean);
+    let qty = null, unit = null, size = 1, vague = false;
+    const rest = [];
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i];
+      if (/^\d+(\.\d+)?$/.test(w) && (rest.length === 0 || words[i + 1] in UNITS)) {
+        qty = (qty ? qty : 0) + parseFloat(w);
+        continue;
+      }
+      if (w === "par" && (words[i + 1] === "de" || i === words.length - 1)) {
+        qty = 2;
+        continue;
+      }
+      if (w in NUM_WORDS && rest.length === 0) {
+        const v = NUM_WORDS[w];
+        if ((w === "medio" || w === "media") && qty) qty += 0.5;
+        else qty = qty && v < 1 ? qty * v : v;
+        if (words[i + 1] === "y" && (words[i + 2] === "medio" || words[i + 2] === "media")) {
+          qty += 0.5;
+          i += 2;
+        }
+        continue;
+      }
+      if (VAGUE.has(w) && rest.length === 0) {
+        vague = true;
+        continue;
+      }
+      const nxt = words[i + 1];
+      if (w in UNITS && !unit && (nxt ? nxt !== "con" : qty != null) && (rest.length === 0 || qty != null)) {
+        unit = { name: w, ...UNITS[w] };
+        if (words[i + 1] === "de" || words[i + 1] === "del") i++;
+        continue;
+      }
+      if (w in SIZES) {
+        size *= SIZES[w];
+        continue;
+      }
+      rest.push(w);
+    }
+    return { qty, unit, size, vague, text: rest.join(" ").trim() };
+  }
+  var ACCENTS = { punado: "pu\xF1ado", punados: "pu\xF1ados", racion: "raci\xF3n", raciones: "raciones", porcion: "porci\xF3n", porciones: "porciones", tazon: "taz\xF3n", bols: "boles" };
+  var accent = (w) => w.split(" ").map((x) => ACCENTS[x] || x).join(" ");
+  function gramsLabel(q) {
+    if (!q.unit) return null;
+    const qty = q.qty == null ? 1 : q.qty;
+    const unitWord = q.unit.name.replace(/^(\w+?)s?$/, (m, b) => qty === 1 ? b : m);
+    const singular = q.unit.name.replace(/(?<=[a-z]{3})(e?s)$/, "");
+    const plural = qty <= 1 ? singular : /s$/.test(q.unit.name) ? q.unit.name : `${unitWord}${/[aeiou]$/.test(unitWord) ? "s" : "es"}`;
+    if (q.unit.g) {
+      const n = Math.round(qty * q.unit.g * q.size);
+      const out = (txt) => accent(txt);
+      const isMl = /^(ml|mililitros|cl|l|litro|litros)$/.test(q.unit.name);
+      const metric = `${n} ${isMl ? "ml" : "g"}`;
+      if (/^(g|gr|grs|gramo|gramos|ml|mililitros|kg|kilo|kilos|cl|l|litro|litros)$/.test(q.unit.name)) return metric;
+      return out(`${fmtNum(qty)} ${plural} \xB7 ${metric}`);
+    }
+    if (q.qty == null) return null;
+    return accent(`${fmtNum(qty)} ${plural}`) + `${q.size !== 1 ? q.size > 1 ? qty > 1 ? " grandes" : " grande" : qty > 1 ? " peque\xF1os" : " peque\xF1o" : ""}`;
+  }
+  function computeMult(food, q) {
+    let qty = q.qty;
+    if (qty == null) qty = q.vague ? food.grams <= 60 && /unidad|pieza/.test(food.portion) ? 3 : 1 : 1;
+    let mult;
+    if (q.unit && q.unit.g) mult = qty * q.unit.g / food.grams;
+    else if (q.unit && q.unit.rac && RACION_UNITS[food.id]) mult = qty * q.unit.f * RACION_UNITS[food.id];
+    else if (q.unit && /^(plato|platos|racion|raciones|tapa|tapas)$/.test(q.unit.name) && /embutido|lacteo/.test(food.cat) && food.grams <= 60) {
+      mult = qty * (/^tapa/.test(q.unit.name) ? 50 : 100) / food.grams;
+    } else mult = qty * (q.unit ? q.unit.f : 1);
+    if (!q.unit && q.qty != null) {
+      const pm = /^(\d+)\s+(\S+)/.exec(food.portion);
+      const inParens = /\((\d+)\)/.exec(food.portion);
+      const noun = stem(normalize(q.text).split(" ")[0] || "");
+      if (inParens && +inParens[1] > 1) mult = qty / +inParens[1];
+      else if (pm && +pm[1] > 1) {
+        const pw = stem(normalize(pm[2]));
+        if (pw === noun || wordMatch(noun, pw) >= 0.75 || /^unidad/.test(pw)) mult = qty / +pm[1];
+      }
+    }
+    mult *= q.size;
+    if (!(mult > 0)) mult = 1;
+    return Math.max(0.01, Math.round(Math.min(mult, 40) * 100) / 100);
+  }
+  function pluralWord(w) {
+    if (/s$/.test(w)) return w;
+    if (/[aeiouáéíóú]$/i.test(w)) return `${w}s`;
+    if (/ón$/.test(w)) return w.replace(/ón$/, "ones");
+    if (/z$/.test(w)) return w.replace(/z$/, "ces");
+    return `${w}es`;
+  }
+  function singularWord(w) {
+    if (/ones$/.test(w)) return w.replace(/ones$/, "\xF3n");
+    if (/ces$/.test(w)) return w.replace(/ces$/, "z");
+    if (/[^aeiou]es$/.test(w) && !/(tes|des|bres)$/.test(w)) return w.replace(/es$/, "");
+    return w.replace(/s$/, "");
+  }
+  function qtyLabel(food, mult) {
+    if (Math.abs(mult - 1) < 0.01) return food.portion;
+    const m = /^(\d+(?:[.,]\d+)?)\s*(.*)$/.exec(food.portion);
+    if (m && /^(g|ml)(\s|$)/.test(m[2])) return `${Math.round(parseFloat(m[1]) * mult)} ${m[2]}`;
+    const unitText = m ? m[2] : food.portion;
+    const n = m ? parseFloat(m[1]) * mult : mult;
+    const [first, ...rest] = unitText.split(" ");
+    const word = n > 1 ? pluralWord(first) : singularWord(first);
+    return [fmtNum(n), word, ...rest].join(" ");
+  }
+  function fmtNum(n) {
+    const r = Math.round(n * 100) / 100;
+    if (Math.abs(r - 0.5) < 0.01) return "\xBD";
+    if (Math.abs(r - 0.25) < 0.01) return "\xBC";
+    if (Math.abs(r - 0.75) < 0.01) return "\xBE";
+    if (Math.abs(r - Math.round(r) - 0.5) < 0.01) return `${Math.floor(r)}\xBD`;
+    return String(r).replace(".", ",");
+  }
+  function describe(food, mult) {
+    return qtyLabel(food, mult);
+  }
+  function nutrients(food, mult) {
+    return {
+      kcal: Math.round(food.kcal * mult),
+      p: Math.round(food.p * mult * 10) / 10,
+      c: Math.round(food.c * mult * 10) / 10,
+      f: Math.round(food.f * mult * 10) / 10
+    };
+  }
+  var GLUE = /* @__PURE__ */ new Set(["de", "del", "a", "al", "en", "la", "el", "las", "los", "con", "y", "sin", "para"]);
+  function resolveSegment(seg, ctx2, depth = 0) {
+    let q = readQuantity(seg);
+    if ((!q.text || !tokens(q.text).length) && q.unit && !q.unit.g) q = { ...q, text: q.unit.name, unit: null };
+    if (!q.text || !tokens(q.text).length) return { onlyQty: q };
+    if (q.unit && !q.unit.g) {
+      const whole = `${q.unit.name} de ${q.text}`;
+      const top = rank(whole, ctx2.pool)[0];
+      if (top && top.score >= 7) q = { ...q, text: whole, unit: null };
+    }
+    const pool = ctx2.pool;
+    const key = normalize(q.text);
+    const learnedId = ctx2.learned && ctx2.learned[key];
+    let ranked = rank(q.text, pool, false, !!ctx2.recipe);
+    if (learnedId) {
+      const lf = pool.find((f) => f.id === learnedId);
+      if (lf) ranked = [{ food: lf, score: 99, cov: 1 }, ...ranked.filter((r) => r.food.id !== learnedId)];
+    }
+    const full = ranked.find((r) => r.cov >= 0.99 && r.score >= 3.5);
+    if (full && ranked[0] && ranked[0].cov < 0.99 && !learnedId) ranked = [full, ...ranked.filter((r) => r !== full)];
+    const best = ranked[0];
+    const qToks = tokens(q.text);
+    const strong = best && best.cov >= 0.9 && (best.score >= 4.2 || qToks.length <= 1 && best.score >= 3);
+    if (!strong && depth < 2 && !(best && best.cov >= 0.99)) {
+      const ws = normalize(q.text).split(" ").filter(Boolean);
+      for (let k = ws.length - 1; k >= 1 && ws.length <= 8; k--) {
+        if (GLUE.has(ws[k - 1]) || GLUE.has(ws[k])) continue;
+        const a = resolveSegment(ws.slice(0, k).join(" "), ctx2, depth + 1);
+        if (!a.food || a.estimated || !(a.cv >= 0.9 && a.sc >= 4.2) || k < 2) continue;
+        const b = resolveSegment(ws.slice(k).join(" "), ctx2, depth + 1);
+        const flat = [a, ...b.multi || [b]];
+        if (flat.every((x) => x.food && !x.estimated)) {
+          if (q.qty != null || q.unit) flat[0] = { ...flat[0], mult: computeMult(flat[0].food, q), q, gramsLabel: gramsLabel(q) };
+          return { multi: flat };
+        }
+      }
+    }
+    if (!strong && depth < 2 && / con /.test(` ${normalize(seg)} `)) {
+      const parts = normalize(seg).split(/\s+con\s+/).filter(Boolean);
+      for (let k = parts.length - 1; k >= 1; k--) {
+        const left = parts.slice(0, k).join(" con ");
+        const right = parts.slice(k).join(" con ");
+        const a = resolveSegment(left, ctx2, depth + 1);
+        const b = resolveSegment(right, ctx2, depth + 1);
+        const flat = [...a.multi || [a], ...b.multi || [b]];
+        if (flat.every((x) => x.food && !x.estimated)) return { multi: flat };
+      }
+    }
+    if (!strong && depth < 2) {
+      const ws = normalize(q.text).split(" ").filter(Boolean);
+      if (ws.length >= 2 && ws.length <= 6 && (!best || best.cov < 0.8)) {
+        for (let k = 1; k < ws.length; k++) {
+          if (GLUE.has(ws[k - 1]) || GLUE.has(ws[k])) continue;
+          const a = resolveSegment(ws.slice(0, k).join(" "), ctx2, depth + 1);
+          const b = resolveSegment(ws.slice(k).join(" "), ctx2, depth + 1);
+          const flat = [...a.multi || [a], ...b.multi || [b]];
+          if (flat.every((x) => x.food && !x.estimated && x.sc >= 6)) {
+            if (q.qty != null || q.unit) flat[0] = { ...flat[0], mult: computeMult(flat[0].food, q), q, gramsLabel: gramsLabel(q) };
+            return { multi: flat };
+          }
+        }
+      }
+    }
+    if (best && best.score >= 2.6) {
+      const alts = ranked.slice(1).filter((r) => r.score >= 3.6 && r.food.id !== best.food.id).slice(0, 4).map((r) => r.food);
+      return { text: seg.trim(), key, food: best.food, mult: computeMult(best.food, q), alts, estimated: false, q, gramsLabel: gramsLabel(q), sc: best.score, cv: best.cov };
+    }
+    const g = estimate(q.text);
+    const food = { ...g, id: `${g.id}`, name: capitalize(q.text), estimatedFrom: g.name };
+    return {
+      text: seg.trim(),
+      key,
+      food,
+      mult: computeMult(food, q),
+      estimated: true,
+      q,
+      alts: ranked.slice(0, 4).map((r) => r.food)
+    };
+  }
+  var yCache = null;
+  function yPhrases(pool) {
+    if (yCache && yCache.n === pool.length) return yCache.list;
+    const list = [];
+    for (const f of pool) for (const p of [f.name, ...f.syn || []]) {
+      const n = normalize(p);
+      if (/ y /.test(n)) list.push(n);
+    }
+    list.sort((a, b) => b.length - a.length);
+    yCache = { n: pool.length, list };
+    return list;
+  }
+  function parseMeal(text, ctx2 = {}) {
+    const pool = [...ctx2.custom || [], ...FOODS];
+    const c = { ...ctx2, pool };
+    const norm = normalize(String(text || "").replace(/[,;+\n]+/g, " | "));
+    if (!norm.replace(/\|/g, "").trim()) return [];
+    let prot = ` ${norm} `;
+    for (const ph of yPhrases(pool)) if (prot.includes(` ${ph} `)) prot = prot.split(` ${ph} `).join(` ${ph.replace(/ y /g, " __y__ ")} `);
+    const segs = prot.trim().replace(/\s+con\s+(?=(\d|un |una |unos |unas |dos |tres |cuatro |cinco |seis |media |medio |un par ))/g, " | ").split(SEPARATORS).map((s) => s.replace(/__y__/g, "y").trim()).filter(Boolean);
+    const items = [];
+    for (const seg of segs) {
+      const r = resolveSegment(seg, c);
+      if (r.onlyQty) {
+        const last = items[items.length - 1];
+        if (last && r.onlyQty.qty && r.onlyQty.qty <= 1 && !r.onlyQty.unit) {
+          last.mult = Math.min(40, Math.round((last.mult + r.onlyQty.qty * (last.mult >= 1 ? 1 : last.mult)) * 100) / 100);
+          last.gramsLabel = null;
+        }
+        continue;
+      }
+      if (r.multi) items.push(...r.multi);
+      else items.push(r);
+    }
+    const merged = items.filter((it, i) => {
+      const prev = items[i - 1];
+      if (!prev || it.q?.qty != null || it.q?.unit) return true;
+      const pn = normalize(prev.food.name);
+      return !(it.text && pn.includes(normalize(it.text)) && pn.split(" ").length > normalize(it.text).split(" ").length);
+    });
+    return merged.map((it) => ({ ...it, label: it.gramsLabel || describe(it.food, it.mult), ...nutrients(it.food, it.mult) }));
+  }
+  function search(query, ctx2 = {}, limit = 25) {
+    const pool = [...ctx2.custom || [], ...FOODS];
+    if (!normalize(query)) return [];
+    const exact = rank(query, pool, false);
+    const pre = rank(query, pool, true);
+    const seen = /* @__PURE__ */ new Set();
+    const out = [];
+    for (const r of [...exact, ...pre]) {
+      if (seen.has(r.food.id)) continue;
+      seen.add(r.food.id);
+      out.push(r.food);
+      if (out.length >= limit) break;
+    }
+    if (!out.length) {
+      const g = estimate(query);
+      out.push({ ...g, name: capitalize(normalize(query)), estimatedFrom: g.name, estimated: true });
+    }
+    return out;
+  }
+  function parseRecipe(text, servings, ctx2 = {}) {
+    const lines = String(text).split(/\n|;/).map((l) => l.trim()).filter(Boolean);
+    const items = [];
+    for (const l of lines) items.push(...parseMeal(l.replace(/,/g, " "), { ...ctx2, recipe: true }));
+    const tot = items.reduce((a, it) => ({ kcal: a.kcal + it.kcal, p: a.p + it.p, c: a.c + it.c, f: a.f + it.f }), { kcal: 0, p: 0, c: 0, f: 0 });
+    const n = Math.max(1, servings || 1);
+    return {
+      items,
+      total: tot,
+      perServing: { kcal: Math.round(tot.kcal / n), p: Math.round(tot.p / n * 10) / 10, c: Math.round(tot.c / n * 10) / 10, f: Math.round(tot.f / n * 10) / 10 }
+    };
+  }
+  function parseDish(text, ctx2 = {}) {
+    const pool = [...ctx2.custom || [], ...FOODS];
+    const r = resolveSegment(normalize(text), { ...ctx2, pool });
+    if (r.onlyQty) return null;
+    if (r.multi) {
+      const sum = r.multi.reduce((a, it) => {
+        const n = nutrients(it.food, it.mult);
+        return { kcal: a.kcal + n.kcal, p: a.p + n.p, c: a.c + n.c, f: a.f + n.f };
+      }, { kcal: 0, p: 0, c: 0, f: 0 });
+      const food = {
+        id: `combo-${normalize(text).replace(/ /g, "-")}`,
+        name: capitalize(text.trim()),
+        syn: [],
+        portion: "1 plato",
+        grams: 300,
+        kcal: sum.kcal,
+        p: sum.p,
+        c: sum.c,
+        f: sum.f,
+        cat: "plato",
+        combo: r.multi.map((m) => m.food.name).join(" + ")
+      };
+      return { text, food, mult: 1, alts: [], estimated: false, label: food.portion, ...nutrients(food, 1) };
+    }
+    return { ...r, label: describe(r.food, r.mult), ...nutrients(r.food, r.mult) };
+  }
+  function parseMenu(text, ctx2 = {}) {
+    return String(text).split("\n").map((l) => l.replace(/\d+([.,]\d+)?\s*(€|eur|euros)?/gi, " ").replace(/[.·…_-]{2,}/g, " ").replace(/\s+/g, " ").trim()).filter((l) => l.length > 2 && /[a-záéíóúñ]/i.test(l)).map((line) => {
+      const it = parseDish(line, ctx2);
+      return it ? { line, ...it } : null;
+    }).filter(Boolean);
+  }
+
+  // src/store.js
+  var KEY = "comidas.v1";
+  var DEFAULT = {
+    onboarded: false,
+    profile: null,
+    entries: [],
+    weights: [],
+    custom: [],
+    learned: {},
+    settings: { reminders: false },
+    premium: { active: false, trialStart: null, plan: null },
+    achievements: {}
+  };
+  var MEALS = [
+    { id: "desayuno", name: "Desayuno", icon: "\u2615" },
+    { id: "almuerzo", name: "Media ma\xF1ana", icon: "\u{1F96A}" },
+    { id: "comida", name: "Comida", icon: "\u{1F37D}\uFE0F" },
+    { id: "merienda", name: "Merienda", icon: "\u{1F34E}" },
+    { id: "cena", name: "Cena", icon: "\u{1F319}" }
+  ];
+  var DEFAULT_TIMES = { desayuno: 8 * 60 + 30, almuerzo: 11 * 60 + 30, comida: 14 * 60 + 30, merienda: 18 * 60, cena: 21 * 60 + 15 };
+  var state = load();
+  var listeners = /* @__PURE__ */ new Set();
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) return { ...structuredClone(DEFAULT), ...JSON.parse(raw) };
+    } catch (e) {
+    }
+    return structuredClone(DEFAULT);
+  }
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch (e) {
+      console.warn("No se pudo guardar", e);
+    }
+    listeners.forEach((fn) => fn(state));
+  }
+  function getState() {
+    return state;
+  }
+  function onChange(fn) {
+    listeners.add(fn);
+  }
+  function replaceState(next) {
+    state = { ...structuredClone(DEFAULT), ...next };
+    save();
+  }
+  function resetAll() {
+    state = structuredClone(DEFAULT);
+    save();
+  }
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+  function todayStr(d = /* @__PURE__ */ new Date()) {
+    const z = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
+  }
+  function addDays(dateStr, n) {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const dt = new Date(y, m - 1, d + n);
+    return todayStr(dt);
+  }
+  function dateObj(dateStr) {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+  function mealForTime(date = /* @__PURE__ */ new Date()) {
+    const m = date.getHours() * 60 + date.getMinutes();
+    if (m < 11 * 60) return "desayuno";
+    if (m < 13 * 60) return "almuerzo";
+    if (m < 17 * 60) return "comida";
+    if (m < 20 * 60 + 15) return "merienda";
+    return "cena";
+  }
+  var ACTIVITY = [
+    { id: "sedentario", name: "Poco activo", desc: "Trabajo sentado, casi sin ejercicio", f: 1.2 },
+    { id: "ligero", name: "Algo activo", desc: "Camino a diario o ejercicio 1\u20133 d\xEDas", f: 1.375 },
+    { id: "moderado", name: "Activo", desc: "Ejercicio 3\u20135 d\xEDas por semana", f: 1.55 },
+    { id: "alto", name: "Muy activo", desc: "Trabajo f\xEDsico o deporte casi a diario", f: 1.725 }
+  ];
+  function computeTarget(p) {
+    const w = +p.weight, h = +p.height, a = +p.age;
+    const bmr = 10 * w + 6.25 * h - 5 * a + (p.sex === "h" ? 5 : -161);
+    const act = ACTIVITY.find((x) => x.id === p.activity) || ACTIVITY[0];
+    const tdee = bmr * act.f;
+    const bmi = w / (h / 100) ** 2;
+    const notes = [];
+    let goal = p.goal;
+    if (a < 18 && goal !== "keep") {
+      goal = "keep";
+      notes.push("Por debajo de 18 a\xF1os no proponemos dietas para perder o ganar peso: el objetivo es mantener y comer variado. Si te preocupa tu peso, cons\xFAltalo con tu m\xE9dico.");
+    }
+    if (goal === "lose" && bmi < 18.5) {
+      goal = "keep";
+      notes.push("Con tu peso actual no te proponemos perder peso. Te dejamos un objetivo para mantenerlo.");
+    }
+    let kcal = tdee;
+    if (goal === "lose") kcal = tdee - Math.min(+p.pace || 0.5, 0.75) * 7700 / 7;
+    if (goal === "gain") kcal = tdee + (+p.pace >= 0.5 ? 400 : 250);
+    const floor = Math.max(bmr, p.sex === "h" ? 1500 : 1200);
+    if (kcal < floor) {
+      kcal = floor;
+      if (goal === "lose") notes.push("Hemos ajustado el objetivo para que no baje de un m\xEDnimo saludable. Perder\xE1s peso algo m\xE1s despacio, pero de forma m\xE1s segura.");
+    }
+    kcal = Math.round(kcal / 10) * 10;
+    const protPerKg = goal === "lose" ? 1.6 : goal === "gain" ? 1.6 : 1.2;
+    const prot = Math.round(Math.min(protPerKg * w, 2 * w, kcal * 0.35 / 4));
+    const fat = Math.round(kcal * 0.3 / 9);
+    const carbs = Math.max(0, Math.round((kcal - prot * 4 - fat * 9) / 4));
+    return { kcal, p: prot, c: carbs, f: fat, bmr: Math.round(bmr), tdee: Math.round(tdee), bmi: Math.round(bmi * 10) / 10, goal, notes };
+  }
+  function entriesFor(date) {
+    return state.entries.filter((e) => e.date === date);
+  }
+  function totals(list) {
+    return list.reduce((a, e) => ({ kcal: a.kcal + e.kcal, p: a.p + e.p, c: a.c + e.c, f: a.f + e.f }), { kcal: 0, p: 0, c: 0, f: 0 });
+  }
+  function habitSuggestions(meal, date, limit = 5) {
+    const from = addDays(date, -30);
+    const counts = /* @__PURE__ */ new Map();
+    for (const e of state.entries) {
+      if (e.meal !== meal || e.date < from || e.date > date) continue;
+      const k = `${e.food.id}|${e.mult}`;
+      const c = counts.get(k) || { n: 0, e };
+      c.n++;
+      c.e = e;
+      counts.set(k, c);
+    }
+    const already = new Set(entriesFor(date).filter((e) => e.meal === meal).map((e) => e.food.id));
+    return [...counts.values()].filter((c) => c.n >= 2 && !already.has(c.e.food.id)).sort((a, b) => b.n - a.n).slice(0, limit).map((c) => c.e);
+  }
+  function streak(date = todayStr()) {
+    const days = new Set(state.entries.map((e) => e.date));
+    let n = 0;
+    let d = days.has(date) ? date : addDays(date, -1);
+    while (days.has(d)) {
+      n++;
+      d = addDays(d, -1);
+    }
+    return n;
+  }
+  function typicalTimes() {
+    const from = addDays(todayStr(), -21);
+    const out = {};
+    for (const m of MEALS) {
+      const mins = state.entries.filter((e) => e.meal === m.id && e.date >= from && e.time).map((e) => {
+        const [h, mi] = e.time.split(":").map(Number);
+        return h * 60 + mi;
+      }).sort((a, b) => a - b);
+      out[m.id] = mins.length >= 3 ? mins[Math.floor(mins.length / 2)] : DEFAULT_TIMES[m.id];
+    }
+    return out;
+  }
+  function weekSummary(date = todayStr()) {
+    const target = state.profile?.target;
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = addDays(date, -i);
+      const list = entriesFor(d);
+      days.push({ date: d, list, ...totals(list) });
+    }
+    const logged = days.filter((d) => d.list.length);
+    const avg = (k) => logged.length ? logged.reduce((a, d) => a + d[k], 0) / logged.length : 0;
+    const all = logged.flatMap((d) => d.list);
+    const byFood = /* @__PURE__ */ new Map();
+    all.forEach((e) => byFood.set(e.food.name, (byFood.get(e.food.name) || 0) + 1));
+    const top = [...byFood.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n]) => n);
+    const drinks = all.filter((e) => e.food.cat === "bebida").reduce((a, e) => a + e.kcal, 0);
+    const totalK = all.reduce((a, e) => a + e.kcal, 0);
+    const lines = [];
+    let tip = null;
+    if (!logged.length) {
+      lines.push("A\xFAn no hay comidas apuntadas esta semana. Empieza diciendo lo que has comido: tarda unos segundos.");
+    } else {
+      lines.push(`Has apuntado ${logged.length} de 7 d\xEDas.`);
+      if (target) {
+        const a = Math.round(avg("kcal"));
+        const diff = a - target.kcal;
+        const rel = Math.abs(diff) < target.kcal * 0.07 ? "muy cerca de tu objetivo" : diff < 0 ? `${Math.abs(diff)} kcal por debajo de tu objetivo` : `${diff} kcal por encima de tu objetivo`;
+        lines.push(`De media, ${a.toLocaleString("es-ES")} kcal al d\xEDa: ${rel}.`);
+        const ap = avg("p");
+        if (ap < target.p * 0.8) tip = `La prote\xEDna se ha quedado en ${Math.round(ap)} g de media (objetivo ${target.p} g). Una idea f\xE1cil: a\xF1ade huevos, legumbres, yogur o pescado en la cena.`;
+        else if (diff > target.kcal * 0.15 && drinks > totalK * 0.12) tip = `Las bebidas han sumado ${drinks.toLocaleString("es-ES")} kcal esta semana. Cambiar alguna por agua, refresco zero o cerveza sin alcohol ayuda sin esfuerzo.`;
+        else if (logged.length < 4) tip = "Apunta aunque sea una comida al d\xEDa: con 4 o 5 d\xEDas apuntados el resumen ya es fiable.";
+        else if (Math.abs(diff) < target.kcal * 0.07) tip = "Vas muy bien. Mant\xE9n lo que est\xE1s haciendo.";
+      }
+      if (top.length) lines.push(`Lo que m\xE1s se repite: ${top.join(", ")}.`);
+      const est = all.filter((e) => e.food.estimated).length;
+      if (est > all.length * 0.25) lines.push(`${est} comidas son estimaciones; si las corriges, los n\xFAmeros ser\xE1n m\xE1s precisos.`);
+    }
+    return { days, lines, tip, avgKcal: Math.round(avg("kcal")), logged: logged.length };
+  }
+  var pastDays = () => {
+    const t = todayStr();
+    const by = /* @__PURE__ */ new Map();
+    for (const e of state.entries) if (e.date < t) {
+      const a = by.get(e.date) || [];
+      a.push(e);
+      by.set(e.date, a);
+    }
+    return [...by.values()];
+  };
+  var ACHIEVEMENTS = [
+    { id: "primer-paso", icon: "\u{1F331}", title: "Primer paso", desc: "Apunta tu primera comida.", test: (s) => s.entries.length >= 1 },
+    { id: "dia-completo", icon: "\u{1F37D}\uFE0F", title: "D\xEDa completo", desc: "Apunta 3 comidas distintas en un d\xEDa.", test: (s) => {
+      const by = /* @__PURE__ */ new Map();
+      s.entries.forEach((e) => {
+        const m = by.get(e.date) || /* @__PURE__ */ new Set();
+        m.add(e.meal);
+        by.set(e.date, m);
+      });
+      return [...by.values()].some((m) => m.size >= 3);
+    } },
+    { id: "racha-3", icon: "\u{1F525}", title: "Tres en raya", desc: "Apunta 3 d\xEDas seguidos.", test: () => streak() >= 3 },
+    { id: "racha-7", icon: "\u{1F3C5}", title: "Semana redonda", desc: "Apunta 7 d\xEDas seguidos.", test: () => streak() >= 7 },
+    { id: "racha-30", icon: "\u{1F3C6}", title: "Un mes de constancia", desc: "Apunta 30 d\xEDas seguidos.", test: () => streak() >= 30 },
+    { id: "en-objetivo", icon: "\u{1F3AF}", title: "En el blanco", desc: "Cierra un d\xEDa a menos de un 10 % de tu objetivo.", test: (s) => {
+      const k = s.profile?.target?.kcal;
+      if (!k) return false;
+      return pastDays().some((l) => l.length >= 2 && Math.abs(totals(l).kcal - k) <= k * 0.1);
+    } },
+    { id: "proteina", icon: "\u{1F4AA}", title: "Prote\xEDna a tope", desc: "Llega a tu objetivo de prote\xEDna en un d\xEDa.", test: (s) => {
+      const p = s.profile?.target?.p;
+      if (!p) return false;
+      const by = /* @__PURE__ */ new Map();
+      s.entries.forEach((e) => by.set(e.date, (by.get(e.date) || 0) + e.p));
+      return [...by.values()].some((v) => v >= p);
+    } },
+    { id: "chef", icon: "\u{1F469}\u200D\u{1F373}", title: "Chef de casa", desc: "Guarda tu primera receta.", test: (s) => s.custom.some((f) => f.recipe) },
+    { id: "escaner", icon: "\u{1F50E}", title: "Ojo de lince", desc: "Escanea tu primer producto.", test: (s) => s.custom.some((f) => f.barcode) },
+    { id: "foto", icon: "\u{1F4F8}", title: "Foodie", desc: "Apunta un plato con una foto.", test: (s) => s.entries.some((e) => e.src === "foto") },
+    { id: "cien", icon: "\u{1F4AF}", title: "Cien", desc: "Apunta 100 alimentos.", test: (s) => s.entries.length >= 100 },
+    { id: "constante", icon: "\u2696\uFE0F", title: "Constante", desc: "Registra tu peso 4 veces.", test: (s) => s.weights.length >= 4 }
+  ];
+  function checkAchievements() {
+    if (!state.achievements) state.achievements = {};
+    const fresh = [];
+    for (const a of ACHIEVEMENTS) {
+      if (state.achievements[a.id]) continue;
+      let ok = false;
+      try {
+        ok = a.test(state);
+      } catch {
+        ok = false;
+      }
+      if (ok) {
+        state.achievements[a.id] = todayStr();
+        fresh.push(a);
+      }
+    }
+    if (fresh.length) {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(state));
+      } catch {
+      }
+    }
+    return fresh;
+  }
+
+  // src/native.js
+  init_dist();
+
+  // node_modules/@capacitor-community/speech-recognition/dist/esm/index.js
+  init_dist();
+  var SpeechRecognition2 = registerPlugin("SpeechRecognition", {
+    web: () => Promise.resolve().then(() => (init_web2(), web_exports2)).then((m) => new m.SpeechRecognitionWeb())
+  });
+
+  // node_modules/@capacitor/local-notifications/dist/esm/index.js
+  init_dist();
+
+  // node_modules/@capacitor/local-notifications/dist/esm/definitions.js
+  var Weekday;
+  (function(Weekday2) {
+    Weekday2[Weekday2["Sunday"] = 1] = "Sunday";
+    Weekday2[Weekday2["Monday"] = 2] = "Monday";
+    Weekday2[Weekday2["Tuesday"] = 3] = "Tuesday";
+    Weekday2[Weekday2["Wednesday"] = 4] = "Wednesday";
+    Weekday2[Weekday2["Thursday"] = 5] = "Thursday";
+    Weekday2[Weekday2["Friday"] = 6] = "Friday";
+    Weekday2[Weekday2["Saturday"] = 7] = "Saturday";
+  })(Weekday || (Weekday = {}));
+
+  // node_modules/@capacitor/local-notifications/dist/esm/index.js
+  var LocalNotifications = registerPlugin("LocalNotifications", {
+    web: () => Promise.resolve().then(() => (init_web3(), web_exports3)).then((m) => new m.LocalNotificationsWeb())
+  });
+
+  // node_modules/@capacitor-mlkit/barcode-scanning/dist/esm/index.js
+  init_dist();
+  init_definitions();
+  var BarcodeScanner = registerPlugin("BarcodeScanner", {
+    web: () => Promise.resolve().then(() => (init_web4(), web_exports4)).then((m) => new m.BarcodeScannerWeb())
+  });
+
+  // node_modules/@capacitor/haptics/dist/esm/index.js
+  init_dist();
+  init_definitions2();
+  var Haptics = registerPlugin("Haptics", {
+    web: () => Promise.resolve().then(() => (init_web5(), web_exports5)).then((m) => new m.HapticsWeb())
+  });
+
+  // src/native.js
+  var isNative = Capacitor.isNativePlatform();
+  async function voiceAvailable() {
+    if (isNative) {
+      try {
+        return (await SpeechRecognition2.available()).available;
+      } catch {
+        return false;
+      }
+    }
+    return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  }
+  async function listen() {
+    if (isNative) {
+      let perm = await SpeechRecognition2.checkPermissions();
+      if (perm.speechRecognition !== "granted") perm = await SpeechRecognition2.requestPermissions();
+      if (perm.speechRecognition !== "granted") throw new Error("permiso");
+      const r = await SpeechRecognition2.start({
+        language: "es-ES",
+        maxResults: 1,
+        partialResults: false,
+        popup: true,
+        prompt: "Di lo que has comido"
+      });
+      return r.matches && r.matches[0] ? r.matches[0] : null;
+    }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) throw new Error("sin-voz");
+    return new Promise((resolve, reject) => {
+      const rec = new SR();
+      rec.lang = "es-ES";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      let done = false;
+      rec.onresult = (ev) => {
+        done = true;
+        resolve(ev.results[0][0].transcript);
+      };
+      rec.onerror = (ev) => {
+        if (!done) {
+          done = true;
+          ev.error === "no-speech" || ev.error === "aborted" ? resolve(null) : reject(new Error(ev.error));
+        }
+      };
+      rec.onend = () => {
+        if (!done) resolve(null);
+      };
+      rec.start();
+    });
+  }
+  var REMINDER_IDS = { desayuno: 101, almuerzo: 102, comida: 103, merienda: 104, cena: 105 };
+  var REMINDER_TEXT = {
+    desayuno: "\xBFQu\xE9 has desayunado? Dilo en voz alta y listo.",
+    comida: "\xBFApuntas la comida? Te lleva cinco segundos.",
+    cena: "\xBFQu\xE9 has cenado? Una frase y queda apuntado."
+  };
+  async function setReminders(enabled, times) {
+    if (!isNative) return { ok: false, reason: "web" };
+    try {
+      const pending = await LocalNotifications.getPending();
+      if (pending.notifications.length) await LocalNotifications.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
+      if (!enabled) return { ok: true };
+      let perm = await LocalNotifications.checkPermissions();
+      if (perm.display !== "granted") perm = await LocalNotifications.requestPermissions();
+      if (perm.display !== "granted") return { ok: false, reason: "permiso" };
+      const notifications = Object.keys(REMINDER_TEXT).map((meal) => {
+        const t = (times[meal] || 0) + 45;
+        return {
+          id: REMINDER_IDS[meal],
+          title: "Comidas",
+          body: REMINDER_TEXT[meal],
+          schedule: { on: { hour: Math.floor(t / 60) % 24, minute: t % 60 }, allowWhileIdle: false },
+          extra: { meal }
+        };
+      });
+      await LocalNotifications.schedule({ notifications });
+      return { ok: true };
+    } catch (e) {
+      console.warn(e);
+      return { ok: false, reason: "error" };
+    }
+  }
+  async function scanBarcode() {
+    if (!isNative) return { manual: true };
+    const { supported } = await BarcodeScanner.isSupported();
+    if (!supported) return { manual: true };
+    let perm = await BarcodeScanner.checkPermissions();
+    if (perm.camera !== "granted") perm = await BarcodeScanner.requestPermissions();
+    if (perm.camera !== "granted") throw new Error("permiso");
+    const { barcodes } = await BarcodeScanner.scan({
+      formats: [BarcodeFormat.Ean13, BarcodeFormat.Ean8, BarcodeFormat.UpcA, BarcodeFormat.UpcE]
+    });
+    return { code: barcodes[0]?.rawValue || null };
+  }
+  async function lookupProduct(code) {
+    const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_es,brands,nutriments,serving_size,serving_quantity,quantity`;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 12e3);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (data.status !== 1 || !data.product) return null;
+      const p = data.product;
+      const n = p.nutriments || {};
+      const serving = parseFloat(p.serving_quantity) || 0;
+      const per100 = {
+        kcal: n["energy-kcal_100g"] ?? (n["energy_100g"] ? n["energy_100g"] / 4.184 : null),
+        p: n.proteins_100g,
+        c: n.carbohydrates_100g,
+        f: n.fat_100g
+      };
+      if (per100.kcal == null) return null;
+      const grams = serving > 0 && serving < 2e3 ? serving : 100;
+      const k = grams / 100;
+      const name = [p.product_name_es || p.product_name || "Producto", p.brands ? `(${String(p.brands).split(",")[0].trim()})` : ""].join(" ").trim();
+      return {
+        id: `off-${code}`,
+        name,
+        syn: [],
+        barcode: code,
+        portion: serving > 0 && serving < 2e3 ? `1 raci\xF3n (${Math.round(grams)} g)` : "100 g",
+        grams,
+        kcal: Math.round(per100.kcal * k),
+        p: round1((per100.p || 0) * k),
+        c: round1((per100.c || 0) * k),
+        f: round1((per100.f || 0) * k),
+        cat: "producto",
+        custom: true,
+        source: "Open Food Facts"
+      };
+    } catch (e) {
+      return { error: true };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  function round1(n) {
+    return Math.round(n * 10) / 10;
+  }
+  async function tap(strong = false) {
+    if (!isNative) {
+      if (navigator.vibrate) navigator.vibrate(strong ? 20 : 8);
+      return;
+    }
+    try {
+      await Haptics.impact({ style: strong ? ImpactStyle.Medium : ImpactStyle.Light });
+    } catch {
+    }
+  }
+
+  // src/config.js
+  var APP_NAME = "Control Fitness";
+  var AI_URL = "";
+  var AI_APP_KEY = "";
+  var SUBSCRIPTION_ID = "premium";
+  var PLANS = [
+    { id: "anual", label: "Anual", price: "24,99 \u20AC", perMonth: "2,08 \u20AC al mes", badge: "Ahorra un 48 %" },
+    { id: "mensual", label: "Mensual", price: "3,99 \u20AC", perMonth: "al mes" }
+  ];
+  var TRIAL_DAYS = 7;
+  var PRIVACY_URL = "";
+
+  // src/ai.js
+  function aiConfig() {
+    const s = getState().settings || {};
+    return { url: (s.aiUrl || AI_URL || "").replace(/\/+$/, ""), key: s.aiKey || AI_APP_KEY || "" };
+  }
+  var aiReady = () => !!aiConfig().url;
+  function deviceId() {
+    const st = getState();
+    if (!st.settings.deviceId) st.settings.deviceId = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    return st.settings.deviceId;
+  }
+  async function call(path, body, timeout = 2e4) {
+    const { url, key } = aiConfig();
+    if (!url) throw new Error("sin-servidor");
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), timeout);
+    try {
+      const r = await fetch(url + path, {
+        method: "POST",
+        signal: ctrl.signal,
+        headers: { "Content-Type": "application/json", "X-App-Key": key, "X-Device": deviceId() },
+        body: JSON.stringify(body)
+      });
+      if (r.status === 429) throw new Error("limite");
+      if (!r.ok) throw new Error(`http-${r.status}`);
+      const data = await r.json();
+      return Array.isArray(data.items) ? data.items : [];
+    } catch (e) {
+      throw new Error(e.name === "AbortError" ? "tiempo" : e.message);
+    } finally {
+      clearTimeout(t);
+    }
+  }
+  function toItems(aiItems, ctx2) {
+    return aiItems.map((it) => {
+      const food = {
+        id: `ai-${normalize(it.name).replace(/ /g, "-")}`,
+        name: it.name,
+        syn: [],
+        portion: it.portion || "1 raci\xF3n",
+        grams: it.grams || 100,
+        kcal: it.kcal,
+        p: it.p,
+        c: it.c,
+        f: it.f,
+        cat: "ia",
+        ai: true
+      };
+      const alts = search(it.name, ctx2, 5).filter((f) => !f.estimated).slice(0, 3);
+      return {
+        text: it.name,
+        key: normalize(it.name),
+        food,
+        mult: 1,
+        alts,
+        estimated: false,
+        ai: true,
+        lowConfidence: it.confidence != null && it.confidence < 0.6,
+        label: food.portion,
+        kcal: it.kcal,
+        p: it.p,
+        c: it.c,
+        f: it.f
+      };
+    });
+  }
+  var aiParse = (text) => call("/api/parse", { text });
+  var aiPhoto = (image, mime, note) => call("/api/photo", { image, mime, note }, 35e3);
+  async function aiHealth() {
+    const { url } = aiConfig();
+    if (!url) return null;
+    try {
+      const r = await fetch(`${url}/health`);
+      return r.ok ? await r.json() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // node_modules/@capacitor/camera/dist/esm/index.js
+  init_dist();
+
+  // node_modules/@capacitor/camera/dist/esm/web.js
+  init_dist();
+
+  // node_modules/@capacitor/camera/dist/esm/definitions.js
+  var CameraSource;
+  (function(CameraSource2) {
+    CameraSource2["Prompt"] = "PROMPT";
+    CameraSource2["Camera"] = "CAMERA";
+    CameraSource2["Photos"] = "PHOTOS";
+  })(CameraSource || (CameraSource = {}));
+  var CameraDirection;
+  (function(CameraDirection2) {
+    CameraDirection2["Rear"] = "REAR";
+    CameraDirection2["Front"] = "FRONT";
+  })(CameraDirection || (CameraDirection = {}));
+  var CameraResultType;
+  (function(CameraResultType2) {
+    CameraResultType2["Uri"] = "uri";
+    CameraResultType2["Base64"] = "base64";
+    CameraResultType2["DataUrl"] = "dataUrl";
+  })(CameraResultType || (CameraResultType = {}));
+  var MediaType;
+  (function(MediaType2) {
+    MediaType2[MediaType2["Photo"] = 0] = "Photo";
+    MediaType2[MediaType2["Video"] = 1] = "Video";
+  })(MediaType || (MediaType = {}));
+  var MediaTypeSelection;
+  (function(MediaTypeSelection2) {
+    MediaTypeSelection2[MediaTypeSelection2["Photo"] = 0] = "Photo";
+    MediaTypeSelection2[MediaTypeSelection2["Video"] = 1] = "Video";
+    MediaTypeSelection2[MediaTypeSelection2["All"] = 2] = "All";
+  })(MediaTypeSelection || (MediaTypeSelection = {}));
+  var EncodingType;
+  (function(EncodingType2) {
+    EncodingType2[EncodingType2["JPEG"] = 0] = "JPEG";
+    EncodingType2[EncodingType2["PNG"] = 1] = "PNG";
+  })(EncodingType || (EncodingType = {}));
+  var CameraErrorCode;
+  (function(CameraErrorCode2) {
+    CameraErrorCode2["CameraPermissionDenied"] = "OS-PLUG-CAMR-0003";
+    CameraErrorCode2["GalleryPermissionDenied"] = "OS-PLUG-CAMR-0005";
+    CameraErrorCode2["NoCameraAvailable"] = "OS-PLUG-CAMR-0007";
+    CameraErrorCode2["TakePhotoCancelled"] = "OS-PLUG-CAMR-0006";
+    CameraErrorCode2["TakePhotoFailed"] = "OS-PLUG-CAMR-0010";
+    CameraErrorCode2["TakePhotoInvalidArguments"] = "OS-PLUG-CAMR-0014";
+    CameraErrorCode2["InvalidImageData"] = "OS-PLUG-CAMR-0008";
+    CameraErrorCode2["EditPhotoFailed"] = "OS-PLUG-CAMR-0009";
+    CameraErrorCode2["EditPhotoCancelled"] = "OS-PLUG-CAMR-0013";
+    CameraErrorCode2["EditPhotoEmptyUri"] = "OS-PLUG-CAMR-0024";
+    CameraErrorCode2["ImageNotFound"] = "OS-PLUG-CAMR-0011";
+    CameraErrorCode2["ProcessImageFailed"] = "OS-PLUG-CAMR-0012";
+    CameraErrorCode2["ChooseMediaFailed"] = "OS-PLUG-CAMR-0018";
+    CameraErrorCode2["ChooseMediaCancelled"] = "OS-PLUG-CAMR-0020";
+    CameraErrorCode2["MediaPathError"] = "OS-PLUG-CAMR-0021";
+    CameraErrorCode2["FetchImageFromUriFailed"] = "OS-PLUG-CAMR-0028";
+    CameraErrorCode2["RecordVideoFailed"] = "OS-PLUG-CAMR-0016";
+    CameraErrorCode2["RecordVideoCancelled"] = "OS-PLUG-CAMR-0017";
+    CameraErrorCode2["VideoNotFound"] = "OS-PLUG-CAMR-0025";
+    CameraErrorCode2["PlayVideoFailed"] = "OS-PLUG-CAMR-0023";
+    CameraErrorCode2["EncodeResultFailed"] = "OS-PLUG-CAMR-0019";
+    CameraErrorCode2["FileNotFound"] = "OS-PLUG-CAMR-0027";
+    CameraErrorCode2["InvalidArgument"] = "OS-PLUG-CAMR-0031";
+    CameraErrorCode2["GeneralError"] = "OS-PLUG-CAMR-0026";
+  })(CameraErrorCode || (CameraErrorCode = {}));
+
+  // node_modules/@capacitor/camera/dist/esm/web.js
+  var CameraWeb = class extends WebPlugin {
+    async takePhoto(options) {
+      return new Promise(async (resolve, reject) => {
+        if (options.webUseInput) {
+          this.takePhotoCameraInputExperience(options, resolve, reject);
+        } else {
+          this.takePhotoCameraExperience(options, resolve, reject);
+        }
+      });
+    }
+    async recordVideo(_options) {
+      throw this.unimplemented("recordVideo is not implemented on Web.");
+    }
+    async playVideo(_options) {
+      throw this.unimplemented("playVideo is not implemented on Web.");
+    }
+    async chooseFromGallery(options) {
+      return new Promise(async (resolve, reject) => {
+        this.galleryInputExperience(options, resolve, reject);
+      });
+    }
+    async editPhoto(_options) {
+      throw this.unimplemented("editPhoto is not implemented on Web.");
+    }
+    async editURIPhoto(_options) {
+      throw this.unimplemented("editURIPhoto is not implemented on Web.");
+    }
+    async getPhoto(options) {
+      return new Promise(async (resolve, reject) => {
+        if (options.webUseInput || options.source === CameraSource.Photos) {
+          this.fileInputExperience(options, resolve, reject);
+        } else if (options.source === CameraSource.Prompt) {
+          let actionSheet = document.querySelector("pwa-action-sheet");
+          if (!actionSheet) {
+            actionSheet = document.createElement("pwa-action-sheet");
+            document.body.appendChild(actionSheet);
+          }
+          actionSheet.header = options.promptLabelHeader || "Photo";
+          actionSheet.cancelable = false;
+          actionSheet.options = [
+            { title: options.promptLabelPhoto || "From Photos" },
+            { title: options.promptLabelPicture || "Take Picture" }
+          ];
+          actionSheet.addEventListener("onSelection", async (e) => {
+            const selection = e.detail;
+            if (selection === 0) {
+              this.fileInputExperience(options, resolve, reject);
+            } else {
+              this.cameraExperience(options, resolve, reject);
+            }
+          });
+        } else {
+          this.cameraExperience(options, resolve, reject);
+        }
+      });
+    }
+    async pickImages(_options) {
+      return new Promise(async (resolve, reject) => {
+        this.multipleFileInputExperience(resolve, reject);
+      });
+    }
+    async cameraExperience(options, resolve, reject) {
+      await this._setupPWACameraModal(options.direction, (photo) => this._getCameraPhoto(photo, options), () => this.fileInputExperience(options, resolve, reject), resolve, reject);
+    }
+    fileInputExperience(options, resolve, reject) {
+      let input = document.querySelector("#_capacitor-camera-input");
+      const cleanup = () => {
+        var _a;
+        (_a = input.parentNode) === null || _a === void 0 ? void 0 : _a.removeChild(input);
+      };
+      if (!input) {
+        input = document.createElement("input");
+        input.id = "_capacitor-camera-input";
+        input.type = "file";
+        input.hidden = true;
+        document.body.appendChild(input);
+        input.addEventListener("change", (_e) => {
+          const file = input.files[0];
+          let format = "jpeg";
+          if (file.type === "image/png") {
+            format = "png";
+          } else if (file.type === "image/gif") {
+            format = "gif";
+          }
+          if (options.resultType === "dataUrl" || options.resultType === "base64") {
+            const reader = new FileReader();
+            reader.addEventListener("load", () => {
+              if (options.resultType === "dataUrl") {
+                resolve({
+                  dataUrl: reader.result,
+                  format
+                });
+              } else if (options.resultType === "base64") {
+                const b64 = reader.result.split(",")[1];
+                resolve({
+                  base64String: b64,
+                  format
+                });
+              }
+              cleanup();
+            });
+            reader.readAsDataURL(file);
+          } else {
+            resolve({
+              webPath: URL.createObjectURL(file),
+              format
+            });
+            cleanup();
+          }
+        });
+        input.addEventListener("cancel", (_e) => {
+          reject(new CapacitorException("User cancelled photos app"));
+          cleanup();
+        });
+      }
+      input.accept = "image/*";
+      input.capture = true;
+      if (options.source === CameraSource.Photos || options.source === CameraSource.Prompt) {
+        input.removeAttribute("capture");
+      } else if (options.direction === CameraDirection.Front) {
+        input.capture = "user";
+      } else if (options.direction === CameraDirection.Rear) {
+        input.capture = "environment";
+      }
+      input.click();
+    }
+    multipleFileInputExperience(resolve, reject) {
+      let input = document.querySelector("#_capacitor-camera-input-multiple");
+      const cleanup = () => {
+        var _a;
+        (_a = input.parentNode) === null || _a === void 0 ? void 0 : _a.removeChild(input);
+      };
+      if (!input) {
+        input = document.createElement("input");
+        input.id = "_capacitor-camera-input-multiple";
+        input.type = "file";
+        input.hidden = true;
+        input.multiple = true;
+        document.body.appendChild(input);
+        input.addEventListener("change", (_e) => {
+          const photos = [];
+          for (let i = 0; i < input.files.length; i++) {
+            const file = input.files[i];
+            let format = "jpeg";
+            if (file.type === "image/png") {
+              format = "png";
+            } else if (file.type === "image/gif") {
+              format = "gif";
+            }
+            photos.push({
+              webPath: URL.createObjectURL(file),
+              format
+            });
+          }
+          resolve({ photos });
+          cleanup();
+        });
+        input.addEventListener("cancel", (_e) => {
+          reject(new CapacitorException("User cancelled photos app"));
+          cleanup();
+        });
+      }
+      input.accept = "image/*";
+      input.click();
+    }
+    _getCameraPhoto(photo, options) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        const format = this._getFileFormat(photo);
+        if (options.resultType === "uri") {
+          resolve({
+            webPath: URL.createObjectURL(photo),
+            format,
+            saved: false
+          });
+        } else {
+          reader.readAsDataURL(photo);
+          reader.onloadend = () => {
+            const r = reader.result;
+            if (options.resultType === "dataUrl") {
+              resolve({
+                dataUrl: r,
+                format,
+                saved: false
+              });
+            } else {
+              resolve({
+                base64String: r.split(",")[1],
+                format,
+                saved: false
+              });
+            }
+          };
+          reader.onerror = (e) => {
+            reject(e);
+          };
+        }
+      });
+    }
+    async takePhotoCameraExperience(options, resolve, reject) {
+      await this._setupPWACameraModal(options.cameraDirection, (photo) => {
+        var _a;
+        return this._buildPhotoMediaResult(photo, (_a = options.includeMetadata) !== null && _a !== void 0 ? _a : false);
+      }, () => this.takePhotoCameraInputExperience(options, resolve, reject), resolve, reject);
+    }
+    takePhotoCameraInputExperience(options, resolve, reject) {
+      const input = this._createFileInput("_capacitor-camera-input-takephoto");
+      const cleanup = () => {
+        var _a;
+        (_a = input.parentNode) === null || _a === void 0 ? void 0 : _a.removeChild(input);
+      };
+      input.onchange = async (_e) => {
+        var _a;
+        if (!this._validateFileInput(input, reject, cleanup)) {
+          return;
+        }
+        const file = input.files[0];
+        resolve(await this._buildPhotoMediaResult(file, (_a = options.includeMetadata) !== null && _a !== void 0 ? _a : false));
+        cleanup();
+      };
+      input.oncancel = () => {
+        reject(new CapacitorException("User cancelled photos app"));
+        cleanup();
+      };
+      input.accept = "image/*";
+      if (options.cameraDirection === CameraDirection.Front) {
+        input.capture = "user";
+      } else {
+        input.capture = "environment";
+      }
+      input.click();
+    }
+    galleryInputExperience(options, resolve, reject) {
+      var _a, _b;
+      const input = this._createFileInput("_capacitor-camera-input-gallery");
+      input.multiple = (_a = options.allowMultipleSelection) !== null && _a !== void 0 ? _a : false;
+      const cleanup = () => {
+        var _a2;
+        (_a2 = input.parentNode) === null || _a2 === void 0 ? void 0 : _a2.removeChild(input);
+      };
+      input.onchange = async (_e) => {
+        var _a2;
+        if (!this._validateFileInput(input, reject, cleanup)) {
+          return;
+        }
+        const results = [];
+        for (let i = 0; i < input.files.length; i++) {
+          const file = input.files[i];
+          if (file.type.startsWith("image/")) {
+            results.push(await this._buildPhotoMediaResult(file, (_a2 = options.includeMetadata) !== null && _a2 !== void 0 ? _a2 : false));
+          } else if (file.type.startsWith("video/")) {
+            const format = this._getFileFormat(file);
+            let thumbnail;
+            let resolution;
+            let duration;
+            try {
+              const videoInfo = await this._getVideoMetadata(file);
+              thumbnail = videoInfo.thumbnail;
+              if (options.includeMetadata) {
+                resolution = videoInfo.resolution;
+                duration = videoInfo.duration;
+              }
+            } catch (e) {
+              console.warn("Failed to get video metadata:", e);
+            }
+            const result = {
+              type: MediaType.Video,
+              thumbnail,
+              webPath: URL.createObjectURL(file),
+              saved: false
+            };
+            if (options.includeMetadata) {
+              result.metadata = {
+                format,
+                resolution,
+                size: file.size,
+                creationDate: new Date(file.lastModified).toISOString(),
+                duration
+              };
+            }
+            results.push(result);
+          }
+        }
+        resolve({ results });
+        cleanup();
+      };
+      input.oncancel = () => {
+        reject(new CapacitorException("User cancelled photos app"));
+        cleanup();
+      };
+      const mediaType = (_b = options.mediaType) !== null && _b !== void 0 ? _b : MediaTypeSelection.Photo;
+      if (mediaType === MediaTypeSelection.Photo) {
+        input.accept = "image/*";
+      } else if (mediaType === MediaTypeSelection.Video) {
+        input.accept = "video/*";
+      } else {
+        input.accept = "image/*,video/*";
+      }
+      input.click();
+    }
+    _getFileFormat(file) {
+      if (file.type === "image/png") {
+        return "png";
+      } else if (file.type === "image/gif") {
+        return "gif";
+      } else if (file.type.startsWith("video/")) {
+        return file.type.split("/")[1];
+      } else if (file.type.startsWith("image/")) {
+        return "jpeg";
+      }
+      return file.type.split("/")[1] || "jpeg";
+    }
+    async _buildPhotoMediaResult(file, includeMetadata) {
+      const format = this._getFileFormat(file);
+      const thumbnail = await this._getBase64FromFile(file);
+      const result = {
+        type: MediaType.Photo,
+        thumbnail,
+        webPath: URL.createObjectURL(file),
+        saved: false
+      };
+      if (includeMetadata) {
+        const resolution = await this._getImageResolution(file);
+        result.metadata = {
+          format,
+          resolution,
+          size: file.size,
+          creationDate: "lastModified" in file ? new Date(file.lastModified).toISOString() : (/* @__PURE__ */ new Date()).toISOString()
+        };
+      }
+      return result;
+    }
+    _validateFileInput(input, reject, cleanup) {
+      if (!input.files || input.files.length === 0) {
+        const message = input.multiple ? "No files selected" : "No file selected";
+        reject(new CapacitorException(message));
+        cleanup();
+        return false;
+      }
+      return true;
+    }
+    async _setupPWACameraModal(cameraDirection, onPhotoCallback, fallbackCallback, resolve, reject) {
+      if (customElements.get("pwa-camera-modal")) {
+        const cameraModal = document.createElement("pwa-camera-modal");
+        cameraModal.facingMode = cameraDirection === CameraDirection.Front ? "user" : "environment";
+        document.body.appendChild(cameraModal);
+        try {
+          await cameraModal.componentOnReady();
+          cameraModal.addEventListener("onPhoto", async (e) => {
+            const photo = e.detail;
+            if (photo === null) {
+              reject(new CapacitorException("User cancelled photos app"));
+            } else if (photo instanceof Error) {
+              reject(photo);
+            } else {
+              resolve(await onPhotoCallback(photo));
+            }
+            cameraModal.dismiss();
+            document.body.removeChild(cameraModal);
+          });
+          cameraModal.present();
+        } catch (_a) {
+          fallbackCallback();
+        }
+      } else {
+        console.error(`Unable to load PWA Element 'pwa-camera-modal'. See the docs: https://capacitorjs.com/docs/web/pwa-elements.`);
+        fallbackCallback();
+      }
+    }
+    _createFileInput(id) {
+      let input = document.querySelector(`#${id}`);
+      if (!input) {
+        input = document.createElement("input");
+        input.id = id;
+        input.type = "file";
+        input.hidden = true;
+        document.body.appendChild(input);
+      }
+      return input;
+    }
+    async _getImageResolution(image) {
+      try {
+        const bitmap = await createImageBitmap(image);
+        const resolution = `${bitmap.width}x${bitmap.height}`;
+        bitmap.close();
+        return resolution;
+      } catch (e) {
+        console.warn("Failed to get image resolution:", e);
+        return void 0;
+      }
+    }
+    _getBase64FromFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const dataUrl = reader.result;
+          const base64 = dataUrl.split(",")[1];
+          resolve(base64);
+        };
+        reader.onerror = (e) => {
+          reject(e);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    _getVideoMetadata(videoFile) {
+      return new Promise((resolve) => {
+        const video = document.createElement("video");
+        video.preload = "metadata";
+        video.muted = true;
+        video.onloadedmetadata = () => {
+          const seekTime = Math.min(1, video.duration * 0.1);
+          video.currentTime = seekTime;
+        };
+        video.onseeked = () => {
+          const result = {
+            resolution: `${video.videoWidth}x${video.videoHeight}`,
+            duration: video.duration
+          };
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx2 = canvas.getContext("2d");
+            if (ctx2) {
+              ctx2.drawImage(video, 0, 0, canvas.width, canvas.height);
+              result.thumbnail = canvas.toDataURL("image/jpeg", 0.8).split(",")[1];
+            }
+          } catch (e) {
+            console.warn("Failed to generate video thumbnail:", e);
+          }
+          URL.revokeObjectURL(video.src);
+          resolve(result);
+        };
+        video.onerror = () => {
+          URL.revokeObjectURL(video.src);
+          resolve({});
+        };
+        video.src = URL.createObjectURL(videoFile);
+      });
+    }
+    async checkPermissions() {
+      if (typeof navigator === "undefined" || !navigator.permissions) {
+        throw this.unavailable("Permissions API not available in this browser");
+      }
+      try {
+        const permission = await window.navigator.permissions.query({
+          name: "camera"
+        });
+        return {
+          camera: permission.state,
+          photos: "granted"
+        };
+      } catch (_a) {
+        throw this.unavailable("Camera permissions are not available in this browser");
+      }
+    }
+    async requestPermissions() {
+      throw this.unimplemented("Not implemented on web.");
+    }
+    async pickLimitedLibraryPhotos() {
+      throw this.unavailable("Not implemented on web.");
+    }
+    async getLimitedLibraryPhotos() {
+      throw this.unavailable("Not implemented on web.");
+    }
+  };
+  var Camera = new CameraWeb();
+
+  // node_modules/@capacitor/camera/dist/esm/index.js
+  var Camera2 = registerPlugin("Camera", {
+    web: () => new CameraWeb()
+  });
+
+  // src/photo.js
+  async function shrink(src, max = 1024, quality = 0.75) {
+    const img = new Image();
+    img.decoding = "async";
+    await new Promise((ok, ko) => {
+      img.onload = ok;
+      img.onerror = () => ko(new Error("imagen"));
+      img.src = src;
+    });
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+    const cv = document.createElement("canvas");
+    cv.width = w;
+    cv.height = h;
+    cv.getContext("2d").drawImage(img, 0, 0, w, h);
+    const dataUrl = cv.toDataURL("image/jpeg", quality);
+    return { dataUrl, base64: dataUrl.split(",")[1], mime: "image/jpeg" };
+  }
+  function pickFile(capture) {
+    return new Promise((resolve) => {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = "image/*";
+      if (capture) input.setAttribute("capture", "environment");
+      input.onchange = () => {
+        const f = input.files && input.files[0];
+        if (!f) return resolve(null);
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => resolve(null);
+        r.readAsDataURL(f);
+      };
+      input.click();
+    });
+  }
+  async function getFoodPhoto(source) {
+    let src = null;
+    if (isNative) {
+      try {
+        if (source === "camera") {
+          const r = await Camera2.takePhoto({ quality: 70, targetWidth: 1280, targetHeight: 1280, correctOrientation: true, editable: "no" });
+          src = r.webPath || r.uri;
+        } else {
+          const r = await Camera2.chooseFromGallery({ quality: 70, targetWidth: 1280, targetHeight: 1280, correctOrientation: true, limit: 1 });
+          src = r.results?.[0]?.webPath || r.results?.[0]?.uri;
+        }
+      } catch (e) {
+        if (/cancel/i.test(e.message || "")) return null;
+        throw e;
+      }
+    } else {
+      src = await pickFile(source === "camera");
+    }
+    if (!src) return null;
+    return shrink(src);
+  }
+
+  // node_modules/@capgo/native-purchases/dist/esm/index.js
+  init_dist();
+
+  // node_modules/@capgo/native-purchases/dist/esm/definitions.js
+  var ATTRIBUTION_NETWORK;
+  (function(ATTRIBUTION_NETWORK2) {
+    ATTRIBUTION_NETWORK2[ATTRIBUTION_NETWORK2["APPLE_SEARCH_ADS"] = 0] = "APPLE_SEARCH_ADS";
+    ATTRIBUTION_NETWORK2[ATTRIBUTION_NETWORK2["ADJUST"] = 1] = "ADJUST";
+    ATTRIBUTION_NETWORK2[ATTRIBUTION_NETWORK2["APPSFLYER"] = 2] = "APPSFLYER";
+    ATTRIBUTION_NETWORK2[ATTRIBUTION_NETWORK2["BRANCH"] = 3] = "BRANCH";
+    ATTRIBUTION_NETWORK2[ATTRIBUTION_NETWORK2["TENJIN"] = 4] = "TENJIN";
+    ATTRIBUTION_NETWORK2[ATTRIBUTION_NETWORK2["FACEBOOK"] = 5] = "FACEBOOK";
+  })(ATTRIBUTION_NETWORK || (ATTRIBUTION_NETWORK = {}));
+  var PURCHASE_TYPE;
+  (function(PURCHASE_TYPE2) {
+    PURCHASE_TYPE2["INAPP"] = "inapp";
+    PURCHASE_TYPE2["SUBS"] = "subs";
+  })(PURCHASE_TYPE || (PURCHASE_TYPE = {}));
+  var BILLING_FEATURE;
+  (function(BILLING_FEATURE2) {
+    BILLING_FEATURE2[BILLING_FEATURE2["SUBSCRIPTIONS"] = 0] = "SUBSCRIPTIONS";
+    BILLING_FEATURE2[BILLING_FEATURE2["SUBSCRIPTIONS_UPDATE"] = 1] = "SUBSCRIPTIONS_UPDATE";
+    BILLING_FEATURE2[BILLING_FEATURE2["IN_APP_ITEMS_ON_VR"] = 2] = "IN_APP_ITEMS_ON_VR";
+    BILLING_FEATURE2[BILLING_FEATURE2["SUBSCRIPTIONS_ON_VR"] = 3] = "SUBSCRIPTIONS_ON_VR";
+    BILLING_FEATURE2[BILLING_FEATURE2["PRICE_CHANGE_CONFIRMATION"] = 4] = "PRICE_CHANGE_CONFIRMATION";
+  })(BILLING_FEATURE || (BILLING_FEATURE = {}));
+  var PRORATION_MODE;
+  (function(PRORATION_MODE2) {
+    PRORATION_MODE2[PRORATION_MODE2["UNKNOWN_SUBSCRIPTION_UPGRADE_DOWNGRADE_POLICY"] = 0] = "UNKNOWN_SUBSCRIPTION_UPGRADE_DOWNGRADE_POLICY";
+    PRORATION_MODE2[PRORATION_MODE2["IMMEDIATE_WITH_TIME_PRORATION"] = 1] = "IMMEDIATE_WITH_TIME_PRORATION";
+    PRORATION_MODE2[PRORATION_MODE2["IMMEDIATE_AND_CHARGE_PRORATED_PRICE"] = 2] = "IMMEDIATE_AND_CHARGE_PRORATED_PRICE";
+    PRORATION_MODE2[PRORATION_MODE2["IMMEDIATE_WITHOUT_PRORATION"] = 3] = "IMMEDIATE_WITHOUT_PRORATION";
+    PRORATION_MODE2[PRORATION_MODE2["DEFERRED"] = 4] = "DEFERRED";
+  })(PRORATION_MODE || (PRORATION_MODE = {}));
+  var PACKAGE_TYPE;
+  (function(PACKAGE_TYPE2) {
+    PACKAGE_TYPE2["UNKNOWN"] = "UNKNOWN";
+    PACKAGE_TYPE2["CUSTOM"] = "CUSTOM";
+    PACKAGE_TYPE2["LIFETIME"] = "LIFETIME";
+    PACKAGE_TYPE2["ANNUAL"] = "ANNUAL";
+    PACKAGE_TYPE2["SIX_MONTH"] = "SIX_MONTH";
+    PACKAGE_TYPE2["THREE_MONTH"] = "THREE_MONTH";
+    PACKAGE_TYPE2["TWO_MONTH"] = "TWO_MONTH";
+    PACKAGE_TYPE2["MONTHLY"] = "MONTHLY";
+    PACKAGE_TYPE2["WEEKLY"] = "WEEKLY";
+  })(PACKAGE_TYPE || (PACKAGE_TYPE = {}));
+  var INTRO_ELIGIBILITY_STATUS;
+  (function(INTRO_ELIGIBILITY_STATUS2) {
+    INTRO_ELIGIBILITY_STATUS2[INTRO_ELIGIBILITY_STATUS2["INTRO_ELIGIBILITY_STATUS_UNKNOWN"] = 0] = "INTRO_ELIGIBILITY_STATUS_UNKNOWN";
+    INTRO_ELIGIBILITY_STATUS2[INTRO_ELIGIBILITY_STATUS2["INTRO_ELIGIBILITY_STATUS_INELIGIBLE"] = 1] = "INTRO_ELIGIBILITY_STATUS_INELIGIBLE";
+    INTRO_ELIGIBILITY_STATUS2[INTRO_ELIGIBILITY_STATUS2["INTRO_ELIGIBILITY_STATUS_ELIGIBLE"] = 2] = "INTRO_ELIGIBILITY_STATUS_ELIGIBLE";
+  })(INTRO_ELIGIBILITY_STATUS || (INTRO_ELIGIBILITY_STATUS = {}));
+
+  // node_modules/@capgo/native-purchases/dist/esm/index.js
+  var NativePurchases = registerPlugin("NativePurchases", {
+    web: () => Promise.resolve().then(() => (init_web6(), web_exports6)).then((m) => new m.NativePurchasesWeb())
+  });
+
+  // src/premium.js
+  var DAY = 864e5;
+  function prem() {
+    const st = getState();
+    if (!st.premium) st.premium = { active: false, trialStart: null, plan: null };
+    return st.premium;
+  }
+  function trialDaysLeft() {
+    const p = prem();
+    if (!p.trialStart) return null;
+    return Math.max(0, Math.ceil((p.trialStart + TRIAL_DAYS * DAY - Date.now()) / DAY));
+  }
+  function isPremium() {
+    const p = prem();
+    if (p.active) return true;
+    const left = trialDaysLeft();
+    return left != null && left > 0;
+  }
+  function premiumStatus() {
+    const p = prem();
+    if (p.active) return { kind: "active", plan: p.plan };
+    const left = trialDaysLeft();
+    if (left > 0) return { kind: "trial", left };
+    if (left === 0) return { kind: "expired" };
+    return { kind: "free" };
+  }
+  var billing = null;
+  async function billingSupported() {
+    if (!isNative) return false;
+    if (billing != null) return billing;
+    try {
+      billing = (await NativePurchases.isBillingSupported()).isBillingSupported;
+    } catch {
+      billing = false;
+    }
+    return billing;
+  }
+  async function loadPlans() {
+    if (!await billingSupported()) return PLANS.map((p) => ({ ...p }));
+    try {
+      const { products } = await NativePurchases.getProducts({ productIdentifiers: [SUBSCRIPTION_ID], productType: PURCHASE_TYPE.SUBS });
+      return PLANS.map((p) => {
+        const prod = products.find((x) => x.planIdentifier === p.id) || null;
+        return prod ? { ...p, price: prod.priceString, product: prod } : { ...p };
+      });
+    } catch {
+      return PLANS.map((p) => ({ ...p }));
+    }
+  }
+  async function buy(plan) {
+    if (!await billingSupported()) throw new Error("sin-facturacion");
+    const opts = { productIdentifier: SUBSCRIPTION_ID, planIdentifier: plan.id, productType: PURCHASE_TYPE.SUBS };
+    if (plan.product?.offerToken) opts.offerToken = plan.product.offerToken;
+    await NativePurchases.purchaseProduct(opts);
+    await refresh();
+    return isPremium();
+  }
+  async function refresh() {
+    if (!await billingSupported()) return;
+    try {
+      const { purchases } = await NativePurchases.getPurchases({ productType: PURCHASE_TYPE.SUBS });
+      const live = purchases.find((t) => t.productIdentifier === SUBSCRIPTION_ID && (t.isActive || ["subscribed", "inGracePeriod"].includes(t.subscriptionState) || t.purchaseState === "PURCHASED" || t.purchaseState === "1"));
+      const p = prem();
+      p.active = !!live;
+      p.plan = live?.planIdentifier || p.plan;
+      p.checkedAt = Date.now();
+      save();
+    } catch {
+    }
+  }
+  async function restore() {
+    if (!await billingSupported()) return false;
+    try {
+      await NativePurchases.restorePurchases();
+    } catch {
+    }
+    await refresh();
+    return isPremium();
+  }
+  async function manage() {
+    if (await billingSupported()) {
+      try {
+        await NativePurchases.manageSubscriptions();
+      } catch {
+      }
+    }
+  }
+  function startLocalTrial() {
+    const p = prem();
+    if (p.trialStart) return false;
+    p.trialStart = Date.now();
+    save();
+    return true;
+  }
+
+  // src/icons.js
+  var P = {
+    home: '<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+    camera: '<path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    left: '<path d="m14.5 6-6 6 6 6"/>',
+    right: '<path d="m9.5 6 6 6-6 6"/>',
+    close: '<path d="m6 6 12 12M18 6 6 18"/>',
+    barcode: '<path d="M4 5v14M7 5v14M10.5 5v14M14 5v14M16.5 5v14M20 5v14"/>',
+    pot: '<path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 10h2M20 10h2M9 6.5c0-1 1-1 1-2M13 6.5c0-1 1-1 1-2"/>',
+    menu: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>',
+    pencil: '<path d="M15.5 4.5 19.5 8.5 9 19H5v-4z"/>',
+    spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    gallery: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+    repeat: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/>',
+    crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+    // comidas
+    desayuno: '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M7 3.5c0 1.2 1 1.3 1 2.5M11 3.5c0 1.2 1 1.3 1 2.5"/>',
+    almuerzo: '<path d="M3 11.5c0-3 4-5.5 9-5.5s9 2.5 9 5.5zM3 14.5h18M4 17.5h16a0 0 0 0 1 0 0 2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>',
+    comida: '<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="3.5"/><path d="M2.5 4v5a1.5 1.5 0 0 0 3 0V4M4 9v11M21.5 4c-1.6 0-2.5 2-2.5 5h2.5v11"/>',
+    merienda: '<path d="M12 7.5c-1.5-1-4.5-1.2-6 .8-1.7 2.3-.5 6.6 1.5 9.2 1.3 1.7 2.6 2 4.5 1.2 1.9.8 3.2.5 4.5-1.2 2-2.6 3.2-6.9 1.5-9.2-1.5-2-4.5-1.8-6-.8zM12 7.5c0-2 1-3.5 3-4"/>',
+    cena: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>'
+  };
+  function icon(name, cls = "") {
+    return `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ""}</svg>`;
+  }
+  function plateArt(cls = "") {
+    return `<svg class="${cls}" viewBox="0 0 240 180" aria-hidden="true">
+    <ellipse cx="120" cy="160" rx="92" ry="10" fill="var(--shadow-c)"/>
+    <circle cx="120" cy="92" r="78" fill="var(--plate)"/>
+    <circle cx="120" cy="92" r="60" fill="var(--plate-in)"/>
+    <path d="M80 70c10-14 30-16 44-6-6 16-26 22-44 6z" fill="#7FA046"/>
+    <path d="M82 70c14 0 28-2 40-6" stroke="#5D7A2E" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="146" cy="82" r="20" fill="#E0522F"/>
+    <circle cx="146" cy="82" r="13" fill="#F07050"/>
+    <path d="M141 64c3-4 8-4 11 0-3 3-8 3-11 0z" fill="#5D7A2E"/>
+    <ellipse cx="104" cy="112" rx="8" ry="6" fill="#3E4A2A"/>
+    <ellipse cx="120" cy="120" rx="8" ry="6" fill="#56662F"/>
+    <ellipse cx="96" cy="96" rx="7" ry="5.5" fill="#3E4A2A"/>
+    <path d="M136 108h34a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6h-34a6 6 0 0 1-6-6v-8a6 6 0 0 1 6-6z" fill="#E7B66A" transform="rotate(-12 153 118)"/>
+    <path d="M140 112h26" stroke="#C99448" stroke-width="2.5" stroke-linecap="round" transform="rotate(-12 153 118)"/>
+    <circle cx="190" cy="40" r="5" fill="#F2B544"/><circle cx="48" cy="52" r="3.5" fill="#E98A4D"/><circle cx="206" cy="128" r="3" fill="#8DA65A"/>
+  </svg>`;
+  }
+  function premiumArt() {
+    return `<svg class="prem-art" viewBox="0 0 320 120" aria-hidden="true">
+    <circle cx="70" cy="70" r="46" fill="rgba(255,255,255,.14)"/><circle cx="255" cy="40" r="28" fill="rgba(255,255,255,.12)"/>
+    <rect x="128" y="22" width="64" height="80" rx="12" fill="#fff"/>
+    <rect x="136" y="30" width="48" height="40" rx="6" fill="#F3EEE4"/>
+    <circle cx="160" cy="50" r="12" fill="#E0522F"/><ellipse cx="150" cy="58" rx="5" ry="3.5" fill="#5D7A2E"/>
+    <rect x="136" y="76" width="34" height="5" rx="2.5" fill="#D4572B"/><rect x="136" y="86" width="24" height="5" rx="2.5" fill="#C9C1B2"/>
+    <path d="M214 70l3.6 10.4L228 84l-10.4 3.6L214 98l-3.6-10.4L200 84l10.4-3.6z" fill="#FFD27A"/>
+    <path d="M98 30l2.2 6.3L106.5 38.5l-6.3 2.2L98 47l-2.2-6.3L89.5 38.5l6.3-2.2z" fill="#FFD27A"/>
+  </svg>`;
+  }
+
+  // src/main.js
+  var $root = document.getElementById("app");
+  var $sheet = document.getElementById("sheet");
+  var $toast = document.getElementById("toast");
+  var $fx = document.getElementById("fx");
+  var ui = {
+    tab: "hoy",
+    date: todayStr(),
+    sheet: null,
+    searchQ: "",
+    composer: "",
+    forcedMeal: null,
+    busy: false,
+    thinking: false,
+    step: 0,
+    lastKcal: null,
+    confirmReset: false
+  };
+  var esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var n0 = (n) => Math.round(n).toLocaleString("es-ES");
+  var ctx = () => ({ custom: getState().custom, learned: getState().learned });
+  var mealName = (id) => MEALS.find((m) => m.id === id)?.name || id;
+  var nowTime = () => {
+    const d = /* @__PURE__ */ new Date();
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  };
+  var defaultMeal = () => ui.forcedMeal || (ui.date === todayStr() ? mealForTime() : "comida");
+  var PORTIONS = [0.5, 0.75, 1, 1.5, 2, 3];
+  var CAT_ICON = {
+    bebida: "\u{1F964}",
+    desayuno: "\u{1F950}",
+    pan: "\u{1F956}",
+    bolleria: "\u{1F950}",
+    lacteo: "\u{1F95B}",
+    embutido: "\u{1F953}",
+    huevo: "\u{1F373}",
+    basico: "\u{1FAD2}",
+    bocadillo: "\u{1F96A}",
+    plato: "\u{1F372}",
+    arroz: "\u{1F958}",
+    cuchara: "\u{1F372}",
+    pasta: "\u{1F35D}",
+    verdura: "\u{1F957}",
+    carne: "\u{1F356}",
+    pescado: "\u{1F41F}",
+    tapa: "\u{1F364}",
+    snack: "\u{1F95C}",
+    rapida: "\u{1F354}",
+    fruta: "\u{1F34E}",
+    postre: "\u{1F36E}",
+    dulce: "\u{1F36B}",
+    receta: "\u{1F469}\u200D\u{1F373}",
+    producto: "\u{1F3F7}\uFE0F",
+    propio: "\u270F\uFE0F",
+    ia: "\u2728"
+  };
+  var DRINK_ICONS = [
+    [/caf|cortado|t[eé] |infusi|chocolate|cacao|colacao/i, "\u2615"],
+    [/leche|batido|horchata|yogur l/i, "\u{1F95B}"],
+    [/cerveza|caña|tercio/i, "\u{1F37A}"],
+    [/vino|tinto|vermut|cava/i, "\u{1F377}"],
+    [/gin|cubata|copa/i, "\u{1F378}"],
+    [/zumo|néctar/i, "\u{1F9C3}"],
+    [/agua/i, "\u{1F4A7}"]
+  ];
+  var FOOD_ICONS = [
+    [/gamba|langostino|marisco|carabinero/i, "\u{1F990}"],
+    [/mejill|almeja|berberecho|navaja|ostra|vieira/i, "\u{1F9AA}"],
+    [/pulpo|calamar|sepia|chipir|choco/i, "\u{1F991}"],
+    [/judías|alubias|lentejas|garbanzos|fabada|potaje|cocido/i, "\u{1F372}"],
+    [/huevo|tortilla francesa|revuelto/i, "\u{1F373}"],
+    [/pizza/i, "\u{1F355}"],
+    [/hamburguesa/i, "\u{1F354}"],
+    [/sushi/i, "\u{1F363}"],
+    [/pollo|alitas|nuggets/i, "\u{1F357}"],
+    [/helado/i, "\u{1F368}"],
+    [/queso/i, "\u{1F9C0}"],
+    [/pan |tostada|baguette/i, "\u{1F35E}"],
+    [/ensalada/i, "\u{1F957}"],
+    [/plátano/i, "\u{1F34C}"],
+    [/naranja|mandarina/i, "\u{1F34A}"],
+    [/fresa|frutos rojos/i, "\u{1F353}"],
+    [/sandía|melón/i, "\u{1F349}"],
+    [/uva/i, "\u{1F347}"],
+    [/aguacate/i, "\u{1F951}"],
+    [/tomate$/i, "\u{1F345}"]
+  ];
+  var catIcon = (f) => {
+    const name = `${f?.name || ""} `;
+    if (f?.cat === "bebida") {
+      const hit = DRINK_ICONS.find(([re]) => re.test(name));
+      if (hit) return hit[1];
+    } else {
+      const hit = FOOD_ICONS.find(([re]) => re.test(name));
+      if (hit) return hit[1];
+    }
+    return CAT_ICON[f?.cat] || "\u{1F37D}\uFE0F";
+  };
+  function greeting() {
+    const h = (/* @__PURE__ */ new Date()).getHours();
+    const name = getState().profile?.name;
+    const g = h < 6 ? "Buenas noches" : h < 13 ? "Buenos d\xEDas" : h < 21 ? "Buenas tardes" : "Buenas noches";
+    return name ? `${g}, ${name}` : g;
+  }
+  function dateLabel(d) {
+    const t = todayStr();
+    const long = dateObj(d).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+    if (d === t) return `Hoy \xB7 ${long}`;
+    if (d === addDays(t, -1)) return `Ayer \xB7 ${long}`;
+    return long;
+  }
+  var toastTimer;
+  function toast(msg, undo) {
+    clearTimeout(toastTimer);
+    $toast.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button data-act="undo">Deshacer</button>' : ""}`;
+    $toast.classList.add("show");
+    toast.undo = undo || null;
+    toastTimer = setTimeout(() => $toast.classList.remove("show"), undo ? 5e3 : 2800);
+  }
+  function confetti() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const colors = ["#D4572B", "#F2B544", "#8DA65A", "#E98A4D", "#5D7A2E", "#F07050"];
+    $fx.innerHTML = Array.from({ length: 60 }, (_, i) => {
+      const x = Math.random() * 100, d = 1.6 + Math.random() * 1.4, delay = Math.random() * 0.4, r = Math.random() * 360, s = 6 + Math.random() * 6;
+      return `<i style="left:${x}%;width:${s}px;height:${s * 0.45}px;background:${colors[i % colors.length]};animation-duration:${d}s;animation-delay:${delay}s;transform:rotate(${r}deg)"></i>`;
+    }).join("");
+    setTimeout(() => {
+      $fx.innerHTML = "";
+    }, 3500);
+  }
+  function celebrate() {
+    const fresh = checkAchievements();
+    if (!fresh.length) return;
+    confetti();
+    tap(true);
+    const a = fresh[0];
+    openSheet({ type: "achievement", a, more: fresh.length - 1 });
+  }
+  function entryFromItem(item, meal, date, src) {
+    const f = item.food;
+    const food = { id: f.id, name: f.name, portion: f.portion, grams: f.grams, kcal: f.kcal, p: f.p, c: f.c, f: f.f, cat: f.cat };
+    if (item.estimated || f.estimated) food.estimated = true;
+    if (f.estimatedFrom) food.estimatedFrom = f.estimatedFrom;
+    if (f.ai) food.ai = true;
+    const e = {
+      id: uid(),
+      date,
+      meal,
+      time: date === todayStr() ? nowTime() : null,
+      ts: Date.now(),
+      food,
+      mult: item.mult,
+      label: item.label || describe(f, item.mult),
+      ...nutrients(f, item.mult)
+    };
+    if (src) e.src = src;
+    return e;
+  }
+  function addEntries(items, meal, date = ui.date, src) {
+    const st = getState();
+    const added = items.map((it) => entryFromItem(it, meal, date, src));
+    st.entries.push(...added);
+    save();
+    tap(true);
+    const kcal = added.reduce((a, e) => a + e.kcal, 0);
+    toast(`${added.length === 1 ? added[0].food.name : `${added.length} alimentos`} \xB7 ${n0(kcal)} kcal en ${mealName(meal).toLowerCase()}`, () => {
+      const ids = new Set(added.map((e) => e.id));
+      st.entries = st.entries.filter((e) => !ids.has(e.id));
+      save();
+    });
+    ui.flash = new Set(added.map((e) => e.id));
+    setTimeout(celebrate, 450);
+  }
+  var goalLabel = { lose: "Perder peso", keep: "Mantenerme", gain: "Ganar peso" };
+  function profileForm(p = {}, inSheet = false) {
+    const v = { sex: "h", age: "", height: "", weight: "", activity: "ligero", goal: "lose", pace: 0.5, name: "", ...p };
+    const preview = validProfile(v) ? computeTarget(v) : null;
+    return `
+  <form class="pform ${inSheet ? "all" : ""}" data-form="profile" data-insheet="${inSheet ? 1 : 0}" data-step="${inSheet ? "all" : ui.step}">
+    <section class="step" data-s="1">
+      <h2 class="step-h">Cu\xE9ntanos un poco de ti</h2>
+      <label class="fl">\xBFC\xF3mo te llamas? <small>(opcional)</small><input name="name" value="${esc(v.name)}" autocomplete="given-name" maxlength="30" placeholder="Tu nombre"></label>
+      <div class="fl">Sexo
+        <div class="seg">${[["h", "Hombre"], ["m", "Mujer"]].map(([k, t]) => `<label><input type="radio" name="sex" value="${k}" ${v.sex === k ? "checked" : ""}><span>${t}</span></label>`).join("")}</div>
+        <small>Solo para calcular tu gasto de energ\xEDa.</small>
+      </div>
+      <div class="row3">
+        <label class="fl">Edad<input name="age" type="number" inputmode="numeric" min="14" max="100" value="${esc(v.age)}" required></label>
+        <label class="fl">Altura <small>cm</small><input name="height" type="number" inputmode="numeric" min="120" max="230" value="${esc(v.height)}" required></label>
+        <label class="fl">Peso <small>kg</small><input name="weight" type="text" inputmode="decimal" pattern="[0-9]{2,3}([.,][0-9])?" value="${esc(String(v.weight).replace(".", ","))}" required></label>
+      </div>
+    </section>
+    <section class="step" data-s="2">
+      <h2 class="step-h">\xBFCu\xE1nto te mueves?</h2>
+      <div class="cards">${ACTIVITY.map((a, i) => `<label class="card-radio"><input type="radio" name="activity" value="${a.id}" ${v.activity === a.id ? "checked" : ""}><span><b>${["\u{1F6CB}\uFE0F", "\u{1F6B6}", "\u{1F3C3}", "\u{1F3CB}\uFE0F"][i]} ${a.name}</b><small>${a.desc}</small></span></label>`).join("")}</div>
+    </section>
+    <section class="step" data-s="3">
+      <h2 class="step-h">\xBFCu\xE1l es tu objetivo?</h2>
+      <div class="seg">${["lose", "keep", "gain"].map((k) => `<label><input type="radio" name="goal" value="${k}" ${v.goal === k ? "checked" : ""}><span>${goalLabel[k]}</span></label>`).join("")}</div>
+      <div class="fl pace" ${v.goal === "keep" ? "hidden" : ""}>Ritmo
+        <div class="seg">${[[0.25, "Suave"], [0.5, "Normal"], [0.75, "R\xE1pido"]].map(([k, t]) => `<label><input type="radio" name="pace" value="${k}" ${+v.pace === k ? "checked" : ""}><span>${t}<small>${String(k).replace(".", ",")} kg/sem</small></span></label>`).join("")}</div>
+      </div>
+      <div class="preview-slot">${previewHtml(preview)}</div>
+      <p class="fine">Son estimaciones orientativas. Si tienes una enfermedad, est\xE1s embarazada o tomas medicaci\xF3n que afecte al peso, consulta antes con un profesional sanitario.</p>
+    </section>
+    ${inSheet ? '<button class="btn primary wide" type="submit">Guardar cambios</button>' : `
+    <div class="step-nav">
+      <button class="btn ghost" type="button" data-act="step" data-d="-1">Atr\xE1s</button>
+      <button class="btn primary" type="${ui.step === 3 ? "submit" : "button"}" data-act="${ui.step === 3 ? "" : "step"}" data-d="1">${ui.step === 3 ? "Empezar" : "Siguiente"}</button>
+    </div>`}
+  </form>`;
+  }
+  function previewHtml(preview) {
+    if (!preview) return '<p class="hint">Rellena edad, altura y peso para ver tu objetivo.</p>';
+    return `<div class="preview">
+    <div class="pv-top"><span>Tu objetivo diario</span><b>${n0(preview.kcal)}<small> kcal</small></b></div>
+    <div class="pv-macros">
+      <div><i class="dot pr"></i>Prote\xEDna<b>${preview.p} g</b></div>
+      <div><i class="dot hc"></i>Hidratos<b>${preview.c} g</b></div>
+      <div><i class="dot gr"></i>Grasa<b>${preview.f} g</b></div>
+    </div>
+    ${preview.notes.map((x) => `<p class="note">${esc(x)}</p>`).join("")}
+  </div>`;
+  }
+  function validProfile(v) {
+    return +v.age >= 14 && +v.age <= 100 && +v.height >= 120 && +v.height <= 230 && +v.weight >= 35 && +v.weight <= 300;
+  }
+  function readProfileForm(form) {
+    const v = Object.fromEntries(new FormData(form).entries());
+    if (v.weight != null) v.weight = String(v.weight).replace(",", ".").trim();
+    if (!v.pace) v.pace = 0.5;
+    return v;
+  }
+  function updateProfilePreview(form) {
+    const v = readProfileForm(form);
+    const ok = validProfile(v);
+    form.querySelector(".preview-slot").innerHTML = previewHtml(ok ? computeTarget(v) : null);
+    const sub = form.querySelector("button[type=submit]");
+    if (sub) sub.disabled = !ok;
+    form.querySelector(".pace").hidden = v.goal === "keep";
+  }
+  function renderOnboarding() {
+    if (ui.step === 0) {
+      $root.innerHTML = `
+    <div class="welcome">
+      <div class="w-art">${plateArt("plate")}</div>
+      <div class="w-text">
+        <div class="brand">${esc(APP_NAME)}</div>
+        <h1>Apunta lo que comes en cinco segundos</h1>
+        <p>Dilo como en un bar: <em>\xABun caf\xE9 con leche y una tostada con tomate\xBB</em>. La app lo entiende y calcula el resto.</p>
+        <ul class="w-points">
+          <li>${icon("mic")} Por voz, por texto o con una foto</li>
+          <li>${icon("check")} Comida espa\xF1ola de verdad: tapas, bocatas, men\xFA del d\xEDa</li>
+          <li>${icon("spark")} Corriges con un toque y aprende de ti</li>
+        </ul>
+        <button class="btn primary wide big" data-act="step" data-d="1">Empezar</button>
+      </div>
+    </div>`;
+      return;
+    }
+    const draft = ui.draft || getState().profile || {};
+    $root.innerHTML = `
+  <div class="onboard">
+    <div class="progress"><i style="width:${ui.step / 3 * 100}%"></i></div>
+    <div class="step-count">Paso ${ui.step} de 3</div>
+    ${profileForm(draft)}
+  </div>`;
+    const first = $root.querySelector(`.step[data-s="${ui.step}"] input:not([type=radio])`);
+    if (first && !first.value) setTimeout(() => first.focus(), 50);
+  }
+  function ring(pct) {
+    const r = 54, c = 2 * Math.PI * r;
+    const p = Math.max(0, Math.min(1, pct));
+    return `<svg viewBox="0 0 128 128" class="ring ${pct > 1.05 ? "over" : ""}" aria-hidden="true">
+    <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD27A"/><stop offset="1" stop-color="#F2B544"/></linearGradient></defs>
+    <circle cx="64" cy="64" r="${r}" class="track"/>
+    <circle cx="64" cy="64" r="${r}" class="bar" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}" transform="rotate(-90 64 64)"/>
+  </svg>`;
+  }
+  function macroBar(label, val, target, cls) {
+    const pct = target ? Math.min(100, val / target * 100) : 0;
+    return `<div class="mb ${cls}"><div class="mb-top"><span>${label}</span><span>${Math.round(val)}<small>/${target} g</small></span></div><div class="mb-track"><i style="width:${pct}%"></i></div></div>`;
+  }
+  function renderHoy() {
+    const st = getState();
+    const tg = st.profile.target;
+    const list = entriesFor(ui.date);
+    const t = totals(list);
+    const left = tg.kcal - t.kcal;
+    const curMeal = defaultMeal();
+    const sugg = habitSuggestions(curMeal, ui.date);
+    const s = streak();
+    const ps = premiumStatus();
+    return `
+  <header class="hello">
+    <div>
+      <h1>${esc(greeting())}</h1>
+      <div class="dnav">
+        <button class="icon-btn" data-act="day" data-d="-1" aria-label="D\xEDa anterior">${icon("left")}</button>
+        <span class="dl">${esc(dateLabel(ui.date))}</span>
+        <button class="icon-btn" data-act="day" data-d="1" aria-label="D\xEDa siguiente" ${ui.date >= todayStr() ? "disabled" : ""}>${icon("right")}</button>
+      </div>
+    </div>
+    <div class="pills">
+      ${s > 0 ? `<span class="pill fire" title="D\xEDas seguidos apuntando">\u{1F525} ${s}</span>` : ""}
+      ${ps.kind === "active" || ps.kind === "trial" ? `<span class="pill gold">${icon("crown")} ${ps.kind === "trial" ? `${ps.left} d` : "Premium"}</span>` : `<button class="pill gold" data-act="paywall">${icon("crown")} Premium</button>`}
+    </div>
+  </header>
+  <section class="summary">
+    <div class="ring-wrap">${ring(t.kcal / tg.kcal)}
+      <div class="ring-text"><b data-count="${Math.round(Math.abs(left))}">${n0(Math.abs(left))}</b><span>${left >= 0 ? "kcal disponibles" : "kcal de m\xE1s"}</span></div>
+    </div>
+    <div class="sum-side">
+      <div class="kv"><span>Comido</span><b>${n0(t.kcal)}</b></div>
+      <div class="kv"><span>Objetivo</span><b>${n0(tg.kcal)}</b></div>
+      <div class="kv"><span>${left >= 0 ? "Te quedan" : "Te has pasado"}</span><b>${n0(Math.abs(left))}</b></div>
+    </div>
+    <div class="macros">${macroBar("Prote\xEDna", t.p, tg.p, "pr")}${macroBar("Hidratos", t.c, tg.c, "hc")}${macroBar("Grasa", t.f, tg.f, "gr")}</div>
+  </section>
+  ${sugg.length ? `<section class="sugg">
+    <div class="sec-h">Lo de siempre en ${esc(mealName(curMeal).toLowerCase())}</div>
+    <div class="chips scroll">${sugg.map((e) => `<button class="chip add" data-act="habit" data-id="${e.id}">${icon("plus")} ${esc(e.food.name)} <small>${e.kcal}</small></button>`).join("")}</div>
+  </section>` : ""}
+  ${list.length === 0 && ui.date === todayStr() ? `<section class="empty">
+    ${plateArt("plate small")}
+    <h3>\xBFQu\xE9 has comido hoy?</h3>
+    <p>Pulsa el micr\xF3fono y dilo como te salga. O prueba con un ejemplo:</p>
+    <div class="chips center">${["Un caf\xE9 con leche y una tostada con tomate", "Lentejas, pan y un yogur", "Una ca\xF1a y una raci\xF3n de bravas"].map((x) => `<button class="chip ex" data-act="example" data-t="${esc(x)}">\xAB${esc(x)}\xBB</button>`).join("")}</div>
+  </section>` : ""}
+  <section class="meals">${MEALS.map((m) => renderMeal(m, list.filter((e) => e.meal === m.id))).join("")}</section>`;
+  }
+  function renderMeal(m, list) {
+    const t = totals(list);
+    const y = entriesFor(addDays(ui.date, -1)).filter((e) => e.meal === m.id);
+    return `<div class="meal m-${m.id}">
+    <div class="meal-h">
+      <span class="mi">${icon(m.id)}</span>
+      <div class="mt"><b>${m.name}</b>${list.length ? `<small>${n0(t.kcal)} kcal \xB7 P ${Math.round(t.p)} \xB7 HC ${Math.round(t.c)} \xB7 G ${Math.round(t.f)}</small>` : "<small>Sin apuntar</small>"}</div>
+      <button class="icon-btn soft" data-act="meal-add" data-meal="${m.id}" aria-label="A\xF1adir a ${m.name}">${icon("plus")}</button>
+    </div>
+    ${list.map((e) => `<button class="entry ${ui.flash?.has(e.id) ? "flash" : ""}" data-act="edit" data-id="${e.id}">
+        <span class="ce">${catIcon(e.food)}</span>
+        <span class="en">${esc(e.food.name)}${e.food.estimated ? ' <i class="badge">\u2248 estimado</i>' : ""}${e.food.ai ? ' <i class="badge ai">\u2728 IA</i>' : ""}</span>
+        <span class="el">${esc(e.label)}</span>
+        <span class="ek">${n0(e.kcal)}</span>
+      </button>`).join("")}
+    ${!list.length && y.length ? `<button class="repeat" data-act="repeat" data-meal="${m.id}">${icon("repeat")} Repetir lo de ayer \xB7 ${n0(totals(y).kcal)} kcal</button>` : ""}
+  </div>`;
+  }
+  function renderBuscar() {
+    const q = ui.searchQ;
+    const res = q ? search(q, ctx()) : [];
+    const custom = getState().custom;
+    return `
+  <header class="page-h"><h1>Buscar y a\xF1adir</h1></header>
+  <div class="searchbar">${icon("search")}<input id="q" type="search" placeholder="Croquetas, bocata de lomo, k\xE9fir\u2026" value="${esc(q)}" autocomplete="off"></div>
+  ${!q ? `<div class="tools">
+    <button class="tool t1" data-act="photo">${icon("camera")}<b>Foto del plato</b><small>La IA lo reconoce</small>${isPremium() ? "" : '<i class="lock">Premium</i>'}</button>
+    <button class="tool t2" data-act="scan">${icon("barcode")}<b>C\xF3digo de barras</b><small>Gratis y sin anuncios</small></button>
+    <button class="tool t3" data-act="recipe">${icon("pot")}<b>Receta casera</b><small>Calcula cada raci\xF3n</small></button>
+    <button class="tool t4" data-act="menu">${icon("menu")}<b>Carta del restaurante</b><small>\xBFQu\xE9 es m\xE1s ligero?</small></button>
+  </div>
+  <button class="linkish" data-act="newfood">${icon("pencil")} Crear un alimento a mano</button>
+  ${custom.length ? `<div class="sec-h">Mis comidas, recetas y productos</div>${custom.slice().reverse().map(foodRow).join("")}` : ""}` : res.map(foodRow).join("")}`;
+  }
+  function foodRow(f) {
+    const tag = f.estimated ? '<i class="badge">\u2248 estimado</i>' : f.recipe ? '<i class="badge rec">receta</i>' : f.barcode ? '<i class="badge rec">producto</i>' : "";
+    return `<div class="frow">
+    <span class="ce">${catIcon(f)}</span>
+    <button class="fmain" data-act="pick" data-food="${esc(f.id)}" data-name="${esc(f.name)}">
+      <span class="en">${esc(f.name)} ${tag}</span><span class="el">${esc(f.portion)} \xB7 P ${fmtNum(f.p)} \xB7 HC ${fmtNum(f.c)} \xB7 G ${fmtNum(f.f)}</span>
+    </button>
+    <span class="ek">${n0(f.kcal)}</span>
+    <button class="icon-btn add" data-act="quick" data-food="${esc(f.id)}" data-name="${esc(f.name)}" aria-label="A\xF1adir ${esc(f.name)}">${icon("plus")}</button>
+  </div>`;
+  }
+  function findFood(id, name) {
+    const all = [...getState().custom, ...search(name || id, ctx(), 60)];
+    return all.find((f) => f.id === id) || search(name || "", ctx(), 1)[0];
+  }
+  function renderProgreso() {
+    const st = getState();
+    const ws = weekSummary();
+    const tg = st.profile.target;
+    const max = Math.max(tg.kcal * 1.3, ...ws.days.map((d) => d.kcal));
+    const got = st.achievements || {};
+    const weights = st.weights.slice(-30);
+    return `
+  <header class="page-h"><h1>Tu semana</h1></header>
+  <section class="card">
+    <div class="bars">${ws.days.map((d) => {
+      const h = Math.round(d.kcal / max * 100);
+      const cls = !d.kcal ? "none" : d.kcal > tg.kcal * 1.1 ? "hi" : "ok";
+      const lbl = dateObj(d.date).toLocaleDateString("es-ES", { weekday: "short" }).replace(".", "");
+      return `<div class="bar-col ${d.date === todayStr() ? "today" : ""}"><div class="bt"><span class="bv">${d.kcal ? n0(d.kcal) : ""}</span><i class="${cls}" style="height:${Math.max(h, d.kcal ? 3 : 0)}%"></i></div><span class="bl">${lbl}</span></div>`;
+    }).join("")}<div class="goal-line" style="bottom:calc(22px + (100% - 22px) * ${(tg.kcal / max).toFixed(3)})"><span>Objetivo ${n0(tg.kcal)}</span></div></div>
+    ${ws.lines.map((l) => `<p>${esc(l)}</p>`).join("")}
+    ${ws.tip ? `<p class="tip">\u{1F4A1} ${esc(ws.tip)}</p>` : ""}
+  </section>
+  <section class="card">
+    <div class="card-h"><h3>Logros</h3><small>${Object.keys(got).length} de ${ACHIEVEMENTS.length}</small></div>
+    <div class="badges">${ACHIEVEMENTS.map((a) => `<button class="badge-c ${got[a.id] ? "got" : ""}" data-act="ach" data-id="${a.id}"><span class="bi">${a.icon}</span><span class="bn">${esc(a.title)}</span></button>`).join("")}</div>
+  </section>
+  <section class="card">
+    <h3>Peso</h3>
+    <form class="weight-form" data-form="weight">
+      <input name="kg" type="text" inputmode="decimal" pattern="[0-9]{2,3}([.,][0-9]{1,2})?" placeholder="Peso de hoy (kg)" required>
+      <button class="btn primary" type="submit">Guardar</button>
+    </form>
+    ${weights.length >= 2 ? weightChart(weights) : `<p class="hint">${weights.length ? `\xDAltimo registro: ${fmtNum(weights[weights.length - 1].kg)} kg.` : ""} P\xE9sate una vez por semana, a la misma hora. Con dos registros ver\xE1s la gr\xE1fica.</p>`}
+  </section>`;
+  }
+  function weightChart(ws) {
+    const W = 320, H = 120;
+    const vals = ws.map((w) => w.kg);
+    const lo = Math.min(...vals) - 0.5, hi = Math.max(...vals) + 0.5;
+    const pts = ws.map((w, i) => [12 + i * (W - 24) / (ws.length - 1), 12 + (hi - w.kg) / (hi - lo) * (H - 28)]);
+    const first = ws[0], last = ws[ws.length - 1];
+    const diff = Math.round((last.kg - first.kg) * 10) / 10;
+    const area = `M${pts[0][0]},${H - 8} L${pts.map((p) => p.join(",")).join(" L")} L${pts[pts.length - 1][0]},${H - 8} Z`;
+    return `<svg viewBox="0 0 ${W} ${H}" class="wchart" role="img" aria-label="Evoluci\xF3n del peso">
+      <defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+      <path d="${area}" fill="url(#wg)"/>
+      <polyline points="${pts.map((p) => p.join(",")).join(" ")}" class="wline"/>
+      ${pts.map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" class="wdot"/>`).join("")}
+    </svg>
+    <p>${fmtNum(first.kg)} \u2192 <b>${fmtNum(last.kg)} kg</b> \xB7 ${diff > 0 ? "+" : ""}${fmtNum(diff)} kg desde el ${dateObj(first.date).toLocaleDateString("es-ES", { day: "numeric", month: "short" })}</p>`;
+  }
+  function renderAjustes() {
+    const st = getState();
+    const p = st.profile;
+    const ps = premiumStatus();
+    const ai = aiConfig();
+    const premText = ps.kind === "active" ? "Tienes Premium activo. \xA1Gracias!" : ps.kind === "trial" ? `Prueba gratis: te quedan ${ps.left} ${ps.left === 1 ? "d\xEDa" : "d\xEDas"}.` : ps.kind === "expired" ? "Tu prueba gratis ha terminado." : "Foto del plato e IA que entiende cualquier frase.";
+    return `
+  <header class="page-h"><h1>Ajustes</h1></header>
+  <section class="card prem-card">
+    <div class="card-h"><h3>${icon("crown")} ${esc(APP_NAME)} Premium</h3></div>
+    <p>${premText}</p>
+    ${ps.kind === "active" ? '<button class="btn" data-act="manage">Gestionar suscripci\xF3n</button>' : '<button class="btn primary" data-act="paywall">Ver Premium</button>'}
+  </section>
+  <section class="card">
+    <h3>${p.name ? esc(p.name) : "Tu perfil"}</h3>
+    <p>${goalLabel[p.target.goal]} \xB7 ${n0(p.target.kcal)} kcal/d\xEDa \xB7 ${fmtNum(p.weight)} kg \xB7 ${p.height} cm</p>
+    <button class="btn" data-act="edit-profile">Cambiar datos y objetivo</button>
+  </section>
+  <section class="card">
+    <h3>Avisos</h3>
+    <label class="switch"><input type="checkbox" data-act="reminders" ${st.settings.reminders ? "checked" : ""} ${isNative ? "" : "disabled"}><span>Recordarme apuntar desayuno, comida y cena</span></label>
+    <p class="hint">${isNative ? "Llegan un rato despu\xE9s de tu hora habitual y se ajustan solos con el tiempo." : "Los avisos funcionan en la app instalada."}</p>
+  </section>
+  <section class="card">
+    <h3>Inteligencia artificial</h3>
+    <p class="hint">${ai.url ? "Servidor configurado." : "A\xFAn sin servidor: la app usa el motor r\xE1pido del m\xF3vil, que funciona sin conexi\xF3n."}</p>
+    <details class="adv"><summary>Opciones avanzadas</summary>
+      <label class="fl">Direcci\xF3n del servidor<input id="aiurl" value="${esc(st.settings.aiUrl || "")}" placeholder="${esc(ai.url || "https://\u2026")}" autocomplete="off" inputmode="url"></label>
+      <label class="fl">Clave de la app<input id="aikey" value="${esc(st.settings.aiKey || "")}" autocomplete="off"></label>
+      <div class="row2"><button class="btn" data-act="ai-save">Guardar</button><button class="btn" data-act="ai-test">Probar conexi\xF3n</button></div>
+    </details>
+  </section>
+  <section class="card">
+    <h3>Copia de seguridad</h3>
+    <p class="hint">Tus datos se guardan solo en este m\xF3vil. Exporta una copia si vas a cambiar de tel\xE9fono.</p>
+    <div class="row2"><button class="btn" data-act="export">Exportar</button><button class="btn" data-act="import">Importar</button></div>
+  </section>
+  <section class="card">
+    <h3>Sobre las cifras</h3>
+    <p class="hint">Las calor\xEDas son estimaciones de raciones habituales en Espa\xF1a; los productos escaneados vienen de Open Food Facts y las fotos las analiza la IA. Sirven para orientarte, no para un control m\xE9dico.</p>
+    ${PRIVACY_URL ? `<p><a href="${esc(PRIVACY_URL)}" target="_blank" rel="noopener">Pol\xEDtica de privacidad</a></p>` : ""}
+    <button class="btn danger ${ui.confirmReset ? "armed" : ""}" data-act="reset">${ui.confirmReset ? "Pulsa otra vez para borrarlo todo" : "Borrar todos los datos"}</button>
+  </section>
+  <p class="fine center">${esc(APP_NAME)} \xB7 versi\xF3n 1.0</p>`;
+  }
+  function openSheet(s) {
+    ui.sheet = s;
+    renderSheet();
+  }
+  function closeSheet() {
+    ui.sheet = null;
+    renderSheet();
+  }
+  function renderSheet() {
+    const s = ui.sheet;
+    document.body.classList.toggle("has-sheet", !!s);
+    if (!s) {
+      $sheet.innerHTML = "";
+      return;
+    }
+    const views = {
+      review: sheetReview,
+      edit: sheetEdit,
+      recipe: sheetRecipe,
+      menu: sheetMenu,
+      barcode: sheetBarcode,
+      newfood: sheetNewFood,
+      paywall: sheetPaywall,
+      thinking: sheetThinking,
+      photosrc: sheetPhotoSource,
+      achievement: sheetAchievement,
+      profile: () => `<h2>Tus datos</h2>${profileForm(s.draft || getState().profile, true)}`,
+      export: () => `<h2>Exportar datos</h2><p class="hint">Copia este texto y gu\xE1rdalo (por ejemplo, env\xEDatelo por correo).</p><textarea class="code" readonly>${esc(JSON.stringify(getState()))}</textarea><button class="btn primary wide" data-act="copy-export">Copiar</button>`,
+      import: () => `<h2>Importar datos</h2><p class="hint">Pega aqu\xED una copia exportada. Sustituir\xE1 los datos actuales.</p><textarea class="code" id="importtxt"></textarea><button class="btn primary wide ${s.armed ? "armed" : ""}" data-act="do-import">${s.armed ? "Pulsa otra vez: se sustituir\xE1n los datos" : "Importar"}</button>`
+    };
+    $sheet.innerHTML = `<div class="backdrop" data-act="${s.type === "thinking" ? "" : "close"}"></div><div class="panel ${s.type}" role="dialog" aria-modal="true">
+    ${s.type === "thinking" ? "" : `<button class="close" data-act="close" aria-label="Cerrar">${icon("close")}</button>`}${views[s.type](s)}</div>`;
+  }
+  function portionChips(cur, act, extra = "", open = false, said = null) {
+    const custom = !!said || !PORTIONS.some((m) => Math.abs(cur - m) < 0.01);
+    return `<div class="chips">${said ? `<button class="chip on spoken" data-act="${act}" data-m="custom" ${extra}>\u2713 ${esc(said)}</button>` : ""}${PORTIONS.map((m) => `<button class="chip ${!said && Math.abs(cur - m) < 0.01 ? "on" : ""}" data-act="${act}" data-m="${m}" ${extra}>${fmtNum(m)}</button>`).join("")}
+    ${said ? "" : `<button class="chip ${custom ? "on" : ""}" data-act="${act}" data-m="custom" ${extra}>${custom ? fmtNum(cur) : "Otra"}</button>`}</div>
+    ${open ? `<div class="custom-mult"><input id="cm" type="text" inputmode="decimal" placeholder="Raciones, p. ej. 1,25" value="${String(cur).replace(".", ",")}">
+      <button class="btn primary" data-act="${act}" data-m="apply" ${extra}>Aplicar</button></div>` : ""}`;
+  }
+  function readCustomMult() {
+    const n = parseFloat(String(document.getElementById("cm")?.value || "").replace(",", "."));
+    return n > 0 && n <= 40 ? Math.round(n * 100) / 100 : null;
+  }
+  function mealChips(cur, act) {
+    return `<div class="chips meals-chips">${MEALS.map((m) => `<button class="chip ${cur === m.id ? "on" : ""}" data-act="${act}" data-meal="${m.id}">${m.name}</button>`).join("")}</div>`;
+  }
+  function sheetReview(s) {
+    const items = s.items;
+    const tot = items.reduce((a, it) => a + it.kcal, 0);
+    return `<h2>${items.length ? "\xBFEst\xE1 bien as\xED?" : "No he encontrado nada que apuntar"}</h2>
+  ${s.photo ? `<img class="shot" src="${s.photo}" alt="Tu foto">` : ""}
+  ${s.text ? `<p class="said">\xAB${esc(s.text)}\xBB</p>` : ""}
+  ${s.aiUsed ? '<p class="ai-note">\u2728 Interpretado con IA. Revisa las cantidades: son estimaciones.</p>' : ""}
+  ${mealChips(s.meal, "review-meal")}
+  <div class="items">
+  ${items.map((it, i) => `<div class="item">
+      <div class="item-h">
+        <span class="ce big">${catIcon(it.food)}</span>
+        <div><b>${esc(it.food.name)}</b>${it.estimated ? ` <i class="badge">\u2248 estimado como ${esc((it.food.estimatedFrom || "").toLowerCase())}</i>` : ""}${it.lowConfidence ? ' <i class="badge">revisa</i>' : ""}
+          <div class="el">${esc(it.label)} \xB7 P ${fmtNum(it.p)} \xB7 HC ${fmtNum(it.c)} \xB7 G ${fmtNum(it.f)}</div></div>
+        <div class="ik">${n0(it.kcal)}<small>kcal</small></div>
+        <button class="icon-btn" data-act="review-del" data-i="${i}" aria-label="Quitar">${icon("close")}</button>
+      </div>
+      <div class="lbl">${it.gramsLabel ? "Cantidad que has dicho \xB7 o c\xE1mbiala en raciones" : "Cantidad"} (1 raci\xF3n = ${esc(it.food.portion)})</div>
+      ${portionChips(it.mult, "review-mult", `data-i="${i}"`, s.customFor === i, it.gramsLabel ? it.label.split(" \xB7 ")[0] : null)}
+      ${it.alts && it.alts.length ? `<div class="lbl">\xBFEra otra cosa?</div><div class="chips">${it.alts.map((a, j) => `<button class="chip alt" data-act="review-alt" data-i="${i}" data-j="${j}">${esc(a.name)}</button>`).join("")}<button class="chip ghost" data-act="review-find" data-i="${i}">Buscar\u2026</button></div>` : `<div class="chips"><button class="chip ghost" data-act="review-find" data-i="${i}">Cambiar por otro\u2026</button></div>`}
+      ${s.finding === i ? `<div class="inline-search"><input id="rq" placeholder="Escribe el alimento" value="${esc(s.findQ || "")}" autocomplete="off"><div class="rres">${(s.findQ ? search(s.findQ, ctx(), 6) : []).map((f, k) => `<button class="rr" data-act="review-set" data-i="${i}" data-k="${k}">${esc(f.name)} <small>${esc(f.portion)} \xB7 ${f.kcal} kcal</small></button>`).join("")}</div></div>` : ""}
+    </div>`).join("")}
+  </div>
+  ${items.length ? `<button class="btn primary wide big" data-act="review-ok">A\xF1adir a ${esc(mealName(s.meal).toLowerCase())} \xB7 ${n0(tot)} kcal</button>` : '<p class="hint">Prueba con algo como \xABun bocadillo de jam\xF3n y una ca\xF1a\xBB o b\xFAscalo en la pesta\xF1a Buscar.</p>'}`;
+  }
+  function sheetEdit(s) {
+    const e = getState().entries.find((x) => x.id === s.id);
+    if (!e) return "<p>Ya no existe.</p>";
+    return `<h2>${catIcon(e.food)} ${esc(e.food.name)}</h2>
+  <p class="el">${esc(e.label)} \xB7 ${n0(e.kcal)} kcal \xB7 P ${fmtNum(e.p)} \xB7 HC ${fmtNum(e.c)} \xB7 G ${fmtNum(e.f)}</p>
+  ${e.food.estimated ? `<p class="note">Es una estimaci\xF3n como \xAB${esc((e.food.estimatedFrom || "plato casero").toLowerCase())}\xBB. Si lo cambias por el alimento correcto, los n\xFAmeros ser\xE1n m\xE1s precisos y la app lo recordar\xE1.</p>` : ""}
+  <div class="lbl">Cantidad (raciones de ${esc(e.food.portion)})</div>
+  ${portionChips(e.mult, "edit-mult", "", s.customFor === "e")}
+  <div class="lbl">Comida</div>
+  ${mealChips(e.meal, "edit-meal")}
+  <div class="lbl">Cambiar alimento</div>
+  <div class="inline-search"><input id="eq" placeholder="Escribe el alimento correcto" value="${esc(s.findQ || "")}" autocomplete="off">
+    <div class="rres">${(s.findQ ? search(s.findQ, ctx(), 6) : []).map((f, k) => `<button class="rr" data-act="edit-set" data-k="${k}">${esc(f.name)} <small>${esc(f.portion)} \xB7 ${f.kcal} kcal</small></button>`).join("")}</div></div>
+  <div class="row2"><button class="btn danger" data-act="edit-del">Borrar</button><button class="btn primary" data-act="close">Listo</button></div>`;
+  }
+  function sheetRecipe(s) {
+    const r = s.result;
+    return `<h2>Receta casera</h2>
+  <p class="hint">Escribe los ingredientes de la olla entera, uno por l\xEDnea. La app calcula cu\xE1nto lleva cada raci\xF3n.</p>
+  <label class="fl">Nombre<input id="rname" value="${esc(s.name || "")}" placeholder="Ej.: Lentejas de mi madre" maxlength="60"></label>
+  <label class="fl">\xBFPara cu\xE1ntas raciones?<input id="rserv" type="number" min="1" max="30" inputmode="numeric" value="${esc(s.servings || 4)}"></label>
+  <label class="fl">Ingredientes<textarea id="ring" rows="6" placeholder="500 g de lentejas cocidas&#10;1 chorizo&#10;2 zanahorias&#10;1 cebolla&#10;2 cucharadas de aceite">${esc(s.text || "")}</textarea></label>
+  <p class="fine">Consejo: si una cantidad no cuadra, escr\xEDbela en gramos (\xAB150 g de chorizo\xBB).</p>
+  <button class="btn wide" data-act="recipe-calc">Calcular</button>
+  ${r ? `<div class="items">${r.items.map((it) => `<div class="rline"><span>${catIcon(it.food)} ${esc(it.food.name)} <small>${esc(it.label)}${it.estimated ? " \xB7 \u2248 estimado" : ""}</small></span><b>${n0(it.kcal)}</b></div>`).join("")}</div>
+    <div class="preview"><div class="pv-top"><span>Por raci\xF3n</span><b>${n0(r.perServing.kcal)}<small> kcal</small></b></div>
+    <div class="macros-mini">P ${fmtNum(r.perServing.p)} g \xB7 HC ${fmtNum(r.perServing.c)} g \xB7 G ${fmtNum(r.perServing.f)} g \xB7 olla entera ${n0(r.total.kcal)} kcal</div></div>
+    <button class="btn primary wide" data-act="recipe-save" ${r.items.length ? "" : "disabled"}>Guardar receta</button>` : ""}`;
+  }
+  function sheetMenu(s) {
+    return `<h2>Carta del restaurante</h2>
+  <p class="hint">Copia o dicta los platos de la carta (uno por l\xEDnea) y te digo cu\xE1les son m\xE1s ligeros.</p>
+  <textarea id="mtxt" rows="6" placeholder="Ensalada de la casa&#10;Lentejas estofadas&#10;Merluza a la romana&#10;Secreto ib\xE9rico con patatas&#10;Tarta de queso">${esc(s.text || "")}</textarea>
+  <div class="row2"><button class="btn" data-act="menu-voice">${icon("mic")} Dictar</button><button class="btn primary" data-act="menu-calc">Analizar</button></div>
+  ${s.result ? `<div class="items">${s.result.length ? s.result.map((d, i) => {
+      const lvl = d.kcal < 400 ? ["ligero", "l1"] : d.kcal < 750 ? ["medio", "l2"] : ["contundente", "l3"];
+      return `<div class="frow"><div class="fmain"><span class="en">${esc(d.line)}</span><span class="el"><i class="lvl ${lvl[1]}">${lvl[0]}</i> ${d.estimated ? "\u2248 " : ""}${esc(d.food.estimatedFrom || d.food.combo || d.food.name)}</span></div>
+      <span class="ek">${d.estimated ? "\u2248" : ""}${n0(d.kcal)}</span><button class="icon-btn add" data-act="menu-add" data-i="${i}" aria-label="A\xF1adir">${icon("plus")}</button></div>`;
+    }).join("") : '<p class="hint">No he encontrado platos en el texto.</p>'}</div>` : ""}`;
+  }
+  function sheetBarcode(s) {
+    return `<h2>C\xF3digo de barras</h2>
+  ${s.loading ? '<p class="hint">Buscando el producto\u2026</p>' : ""}
+  ${s.error ? `<p class="note">${esc(s.error)}</p>` : ""}
+  <label class="fl">N\xFAmero del c\xF3digo<input id="bcode" inputmode="numeric" value="${esc(s.code || "")}" placeholder="8410000000000"></label>
+  <button class="btn primary wide" data-act="barcode-lookup">Buscar producto</button>
+  ${s.notFound ? '<button class="btn wide" data-act="newfood">Crear el alimento a mano</button>' : ""}`;
+  }
+  function sheetNewFood(s) {
+    const v = s.v || {};
+    return `<h2>Crear alimento</h2>
+  <form data-form="newfood" class="pform all">
+    <label class="fl">Nombre<input name="name" required maxlength="60" value="${esc(v.name || "")}"></label>
+    <label class="fl">Raci\xF3n<input name="portion" required maxlength="30" value="${esc(v.portion || "1 raci\xF3n")}"></label>
+    <div class="row3">
+      <label class="fl">Kcal<input name="kcal" type="number" min="0" max="5000" inputmode="numeric" required></label>
+      <label class="fl">Prote\xEDna <small>g</small><input name="p" type="number" step="0.1" min="0" max="500" inputmode="decimal" value="0"></label>
+      <label class="fl">Hidratos <small>g</small><input name="c" type="number" step="0.1" min="0" max="500" inputmode="decimal" value="0"></label>
+    </div>
+    <label class="fl">Grasa <small>g</small><input name="f" type="number" step="0.1" min="0" max="500" inputmode="decimal" value="0"></label>
+    <button class="btn primary wide" type="submit">Guardar</button>
+  </form>`;
+  }
+  function sheetPaywall(s) {
+    const plans = s.plans || [];
+    const sel = s.sel || "anual";
+    const ps = premiumStatus();
+    const reason = { foto: "La foto del plato es Premium.", ia: "Entender frases dif\xEDciles con IA es Premium." }[s.reason] || "";
+    const native = s.billing;
+    const usedTrial = ps.kind === "expired";
+    const chosen = plans.find((p) => p.id === sel) || plans[0];
+    let cta = `Empezar ${TRIAL_DAYS} d\xEDas gratis`;
+    if (!native && usedTrial) cta = "Prueba gratis terminada";
+    if (ps.kind === "trial") cta = native ? "Suscribirme" : `Prueba activa: ${ps.left} d\xEDas`;
+    return `<div class="prem-head">${premiumArt()}<h2>${esc(APP_NAME)} Premium</h2>${reason ? `<p>${esc(reason)}</p>` : "<p>Apunta en segundos, sin pensar.</p>"}</div>
+  <ul class="perks">
+    <li><span>${icon("camera")}</span><div><b>Foto del plato</b><small>Haz una foto y la IA reconoce cada alimento y su cantidad.</small></div></li>
+    <li><span>${icon("spark")}</span><div><b>IA que lo entiende todo</b><small>\xABMedio plato de fabada y un cul\xEDn de sidra\xBB: sin buscar nada.</small></div></li>
+    <li><span>${icon("chart")}</span><div><b>Todo lo gratis, sin l\xEDmites</b><small>Voz, esc\xE1ner, recetas, carta y logros siguen siendo gratis siempre.</small></div></li>
+  </ul>
+  <div class="plans">${plans.map((p) => `<button class="plan ${p.id === sel ? "on" : ""}" data-act="plan" data-id="${p.id}">
+      ${p.badge ? `<i class="pbadge">${esc(p.badge)}</i>` : ""}<b>${esc(p.label)}</b><span class="pp">${esc(p.price)}</span><small>${esc(p.perMonth)}</small></button>`).join("")}</div>
+  <button class="btn primary wide big" data-act="subscribe" ${!native && (usedTrial || ps.kind === "trial") ? "disabled" : ""}>${cta}</button>
+  <p class="fine center">${native ? `${TRIAL_DAYS} d\xEDas gratis; despu\xE9s ${esc(chosen?.price || "")} ${chosen?.id === "anual" ? "al a\xF1o" : "al mes"}. Cancela cuando quieras desde Google Play.` : `Prueba de ${TRIAL_DAYS} d\xEDas en este m\xF3vil. La suscripci\xF3n se podr\xE1 contratar cuando la app est\xE9 en Google Play.`}</p>
+  ${native ? '<button class="linkish center" data-act="restore">Restaurar compras</button>' : ""}`;
+  }
+  function sheetThinking(s) {
+    return `<div class="thinking">
+    ${s.photo ? `<img class="shot" src="${s.photo}" alt="">` : plateArt("plate small spin")}
+    <div class="dots"><i></i><i></i><i></i></div>
+    <p>${esc(s.msg || "Pensando\u2026")}</p>
+  </div>`;
+  }
+  function sheetPhotoSource() {
+    return `<h2>Foto del plato</h2>
+  <p class="hint">Haz la foto desde arriba, con todo el plato a la vista. Si hay algo que no se ve (aceite, salsa), a\xF1\xE1delo luego.</p>
+  <div class="row2 tall"><button class="tool t1" data-act="photo-go" data-src="camera">${icon("camera")}<b>Hacer foto</b></button>
+  <button class="tool t3" data-act="photo-go" data-src="gallery">${icon("gallery")}<b>Elegir de la galer\xEDa</b></button></div>`;
+  }
+  function sheetAchievement(s) {
+    return `<div class="ach">
+    <div class="ach-icon">${s.a.icon}</div>
+    <p class="ach-k">\xA1Logro conseguido!</p>
+    <h2>${esc(s.a.title)}</h2>
+    <p>${esc(s.a.desc)}</p>
+    ${s.more > 0 ? `<p class="hint">Y ${s.more} ${s.more === 1 ? "logro m\xE1s" : "logros m\xE1s"}: m\xEDralos en Progreso.</p>` : ""}
+    <button class="btn primary wide" data-act="close">\xA1Genial!</button>
+  </div>`;
+  }
+  function render() {
+    const st = getState();
+    if (!st.onboarded || !st.profile) {
+      renderOnboarding();
+      return;
+    }
+    const focusId = document.activeElement?.id;
+    const view = { hoy: renderHoy, buscar: renderBuscar, progreso: renderProgreso, ajustes: renderAjustes }[ui.tab]();
+    const tabs = [["hoy", "home", "Hoy"], ["buscar", "search", "Buscar"], ["progreso", "chart", "Progreso"], ["ajustes", "gear", "Ajustes"]];
+    $root.innerHTML = `
+  <main class="view v-${ui.tab}">${view}</main>
+  ${ui.tab === "hoy" || ui.tab === "buscar" ? `<form class="composer" data-form="compose">
+    <div class="cin">
+      <input id="say" name="say" placeholder="${ui.forcedMeal ? `A\xF1adir a ${esc(mealName(ui.forcedMeal).toLowerCase())}\u2026` : "\xBFQu\xE9 has comido?"}" value="${esc(ui.composer)}" autocomplete="off" enterkeyhint="send">
+      <button type="button" class="cam" data-act="photo" aria-label="Foto del plato">${icon("camera")}</button>
+    </div>
+    <button type="button" class="mic ${ui.busy ? "busy" : ""}" data-act="voice" aria-label="Dictar">${icon("mic")}</button>
+  </form>` : ""}
+  <nav class="tabs">${tabs.map(([k, i, t]) => `<button class="${ui.tab === k ? "on" : ""}" data-act="tab" data-tab="${k}">${icon(i)}<span>${t}</span></button>`).join("")}</nav>`;
+    ui.flash = null;
+    if (focusId === "q") {
+      const q = document.getElementById("q");
+      q.focus();
+      q.setSelectionRange(q.value.length, q.value.length);
+    }
+    if (focusId === "say") {
+      const q = document.getElementById("say");
+      if (q) {
+        q.focus();
+        q.setSelectionRange(q.value.length, q.value.length);
+      }
+    }
+    countUp();
+  }
+  function countUp() {
+    const el = $root.querySelector("[data-count]");
+    if (!el) return;
+    const to = +el.dataset.count;
+    const from = ui.lastKcal == null ? to : ui.lastKcal;
+    ui.lastKcal = to;
+    if (from === to || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / 600);
+      el.textContent = n0(from + (to - from) * (1 - (1 - k) ** 3));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  async function interpret(text, meal) {
+    const m = meal || defaultMeal();
+    const local = parseMeal(text, ctx());
+    const doubtful = !local.length || local.some((it) => it.estimated);
+    if (doubtful && aiReady() && isPremium()) {
+      openSheet({ type: "thinking", msg: "Entendiendo lo que has comido\u2026" });
+      try {
+        const ai = toItems(await aiParse(text), ctx());
+        if (ui.sheet?.type !== "thinking") return;
+        if (ai.length) {
+          openSheet({ type: "review", text, items: ai, meal: m, aiUsed: true });
+          return;
+        }
+      } catch (e) {
+        if (ui.sheet?.type !== "thinking") return;
+        toast(e.message === "limite" ? "Has usado mucho la IA en la \xFAltima hora. Uso el modo r\xE1pido." : "Sin conexi\xF3n con la IA: uso el modo r\xE1pido.");
+      }
+    }
+    openSheet({ type: "review", text, items: local, meal: m });
+  }
+  function recalc(it) {
+    Object.assign(it, { label: describe(it.food, it.mult), gramsLabel: null }, nutrients(it.food, it.mult));
+  }
+  async function doVoice(onText) {
+    if (ui.busy) return;
+    try {
+      if (!await voiceAvailable()) {
+        toast("El dictado no est\xE1 disponible aqu\xED. Usa el micr\xF3fono del teclado.");
+        document.getElementById("say")?.focus();
+        return;
+      }
+      ui.busy = true;
+      render();
+      const text = await listen();
+      ui.busy = false;
+      render();
+      if (text) onText(text);
+    } catch (e) {
+      ui.busy = false;
+      render();
+      const blocked = e.message === "permiso" || /not-allowed|service-not-allowed|audio-capture/.test(e.message);
+      toast(blocked ? "No puedo usar el micr\xF3fono. Escribe la frase o da permiso al micr\xF3fono." : "No te he entendido. Prueba otra vez o escr\xEDbelo.");
+    }
+  }
+  async function openPaywall(reason) {
+    const plans = await loadPlans();
+    const billing2 = await billingSupported() && plans.some((p) => p.product);
+    openSheet({ type: "paywall", reason, billing: billing2, plans, sel: "anual" });
+  }
+  async function lookupAndShow(code) {
+    const existing = getState().custom.find((f) => f.barcode === code);
+    if (existing) {
+      const it2 = { food: existing, mult: 1, alts: [] };
+      recalc(it2);
+      openSheet({ type: "review", items: [it2], meal: defaultMeal() });
+      return;
+    }
+    openSheet({ type: "barcode", code, loading: true });
+    const p = await lookupProduct(code);
+    if (!p || p.error) {
+      openSheet({ type: "barcode", code, notFound: !p, error: p?.error ? "No hay conexi\xF3n o el servicio no responde. Int\xE9ntalo m\xE1s tarde." : "No he encontrado este producto en la base de datos abierta." });
+      return;
+    }
+    getState().custom.push(p);
+    save();
+    const it = { food: p, mult: 1, alts: [] };
+    recalc(it);
+    openSheet({ type: "review", items: [it], meal: defaultMeal(), text: p.name });
+  }
+  var actions = {
+    tab: (el) => {
+      ui.tab = el.dataset.tab;
+      ui.forcedMeal = null;
+      ui.confirmReset = false;
+      window.scrollTo(0, 0);
+      render();
+    },
+    step: (el) => {
+      const d = +el.dataset.d;
+      const form = $root.querySelector('form[data-form="profile"]');
+      if (form) ui.draft = readProfileForm(form);
+      if (d > 0 && form) {
+        const fields = [...form.querySelectorAll(`.step[data-s="${ui.step}"] input`)];
+        const bad = fields.find((f) => !f.checkValidity());
+        if (bad) {
+          bad.reportValidity();
+          return;
+        }
+      }
+      ui.step = Math.max(0, Math.min(3, ui.step + d));
+      renderOnboarding();
+      window.scrollTo(0, 0);
+    },
+    day: (el) => {
+      const d = addDays(ui.date, +el.dataset.d);
+      if (d <= todayStr()) {
+        ui.date = d;
+        render();
+      }
+    },
+    close: () => closeSheet(),
+    undo: () => {
+      if (toast.undo) {
+        toast.undo();
+        toast.undo = null;
+        $toast.classList.remove("show");
+      }
+    },
+    voice: () => doVoice((t) => {
+      ui.composer = "";
+      interpret(t, ui.forcedMeal);
+      ui.forcedMeal = null;
+    }),
+    example: (el) => interpret(el.dataset.t),
+    "meal-add": (el) => {
+      ui.forcedMeal = el.dataset.meal;
+      render();
+      document.getElementById("say")?.focus();
+    },
+    habit: (el) => {
+      const e = getState().entries.find((x) => x.id === el.dataset.id);
+      if (e) addEntries([{ food: e.food, mult: e.mult, label: e.label, estimated: e.food.estimated }], defaultMeal());
+    },
+    repeat: (el) => {
+      const y = entriesFor(addDays(ui.date, -1)).filter((e) => e.meal === el.dataset.meal);
+      addEntries(y.map((e) => ({ food: e.food, mult: e.mult, label: e.label, estimated: e.food.estimated })), el.dataset.meal);
+    },
+    edit: (el) => openSheet({ type: "edit", id: el.dataset.id }),
+    "edit-mult": (el) => {
+      const e = getState().entries.find((x) => x.id === ui.sheet.id);
+      if (el.dataset.m === "custom") {
+        ui.sheet.customFor = "e";
+        renderSheet();
+        document.getElementById("cm")?.select();
+        return;
+      }
+      const m = el.dataset.m === "apply" ? readCustomMult() : +el.dataset.m;
+      if (!m) return;
+      ui.sheet.customFor = null;
+      Object.assign(e, { mult: m, label: describe(e.food, m) }, nutrients(e.food, m));
+      save();
+      tap();
+      renderSheet();
+    },
+    "edit-meal": (el) => {
+      const e = getState().entries.find((x) => x.id === ui.sheet.id);
+      e.meal = el.dataset.meal;
+      save();
+      tap();
+      renderSheet();
+    },
+    "edit-set": (el) => {
+      const e = getState().entries.find((x) => x.id === ui.sheet.id);
+      const f = search(ui.sheet.findQ, ctx(), 6)[+el.dataset.k];
+      if (!f) return;
+      if (e.food.estimated && f.id && !f.estimated) getState().learned[normalize(e.food.name)] = f.id;
+      const ne = entryFromItem({ food: f, mult: 1, estimated: f.estimated }, e.meal, e.date);
+      Object.assign(e, { food: ne.food, mult: 1, label: ne.label, kcal: ne.kcal, p: ne.p, c: ne.c, f: ne.f });
+      ui.sheet.findQ = "";
+      save();
+      tap();
+      renderSheet();
+    },
+    "edit-del": () => {
+      const st = getState();
+      const e = st.entries.find((x) => x.id === ui.sheet.id);
+      st.entries = st.entries.filter((x) => x.id !== ui.sheet.id);
+      save();
+      closeSheet();
+      toast(`Borrado: ${e.food.name}`, () => {
+        st.entries.push(e);
+        save();
+      });
+    },
+    "review-meal": (el) => {
+      ui.sheet.meal = el.dataset.meal;
+      renderSheet();
+    },
+    "review-mult": (el) => {
+      const i = +el.dataset.i;
+      const it = ui.sheet.items[i];
+      if (el.dataset.m === "custom") {
+        ui.sheet.customFor = i;
+        renderSheet();
+        document.getElementById("cm")?.select();
+        return;
+      }
+      const m = el.dataset.m === "apply" ? readCustomMult() : +el.dataset.m;
+      if (!m) return;
+      ui.sheet.customFor = null;
+      it.mult = m;
+      recalc(it);
+      tap();
+      renderSheet();
+    },
+    "review-alt": (el) => {
+      const it = ui.sheet.items[+el.dataset.i];
+      const nf = it.alts[+el.dataset.j];
+      it.alts = [it.food, ...it.alts.filter((a) => a !== nf)].filter((a) => !a.generic);
+      it.food = nf;
+      it.estimated = false;
+      it.corrected = true;
+      it.lowConfidence = false;
+      recalc(it);
+      tap();
+      renderSheet();
+    },
+    "review-find": (el) => {
+      ui.sheet.finding = +el.dataset.i;
+      ui.sheet.findQ = "";
+      renderSheet();
+      document.getElementById("rq")?.focus();
+    },
+    "review-set": (el) => {
+      const it = ui.sheet.items[+el.dataset.i];
+      const f = search(ui.sheet.findQ, ctx(), 6)[+el.dataset.k];
+      if (!f) return;
+      it.food = f;
+      it.estimated = !!f.estimated;
+      it.mult = 1;
+      it.corrected = true;
+      it.alts = [];
+      it.lowConfidence = false;
+      recalc(it);
+      ui.sheet.finding = null;
+      tap();
+      renderSheet();
+    },
+    "review-del": (el) => {
+      ui.sheet.items.splice(+el.dataset.i, 1);
+      renderSheet();
+    },
+    "review-ok": () => {
+      const s = ui.sheet;
+      const st = getState();
+      s.items.forEach((it) => {
+        if (it.corrected && it.key && !it.estimated && !it.food.ai) st.learned[it.key] = it.food.id;
+      });
+      closeSheet();
+      addEntries(s.items, s.meal, ui.date, s.photo ? "foto" : s.aiUsed ? "ia" : void 0);
+      render();
+    },
+    pick: (el) => {
+      const f = findFood(el.dataset.food, el.dataset.name);
+      if (!f) return;
+      const it = { food: f, mult: 1, alts: [], estimated: !!f.estimated };
+      recalc(it);
+      openSheet({ type: "review", items: [it], meal: defaultMeal() });
+    },
+    quick: (el) => {
+      const f = findFood(el.dataset.food, el.dataset.name);
+      if (f) addEntries([{ food: f, mult: 1, estimated: f.estimated }], defaultMeal());
+    },
+    photo: () => {
+      if (!isPremium()) {
+        openPaywall("foto");
+        return;
+      }
+      if (!aiReady()) {
+        toast("La foto necesita el servidor de IA. Config\xFAralo en Ajustes \u203A Inteligencia artificial.");
+        return;
+      }
+      openSheet({ type: "photosrc" });
+    },
+    "photo-go": async (el) => {
+      try {
+        const pic = await getFoodPhoto(el.dataset.src);
+        if (!pic) {
+          closeSheet();
+          return;
+        }
+        openSheet({ type: "thinking", photo: pic.dataUrl, msg: "Mirando tu plato\u2026" });
+        const items = toItems(await aiPhoto(pic.base64, pic.mime), ctx());
+        if (ui.sheet?.type !== "thinking") return;
+        openSheet({ type: "review", items, meal: defaultMeal(), photo: pic.dataUrl, aiUsed: true });
+      } catch (e) {
+        closeSheet();
+        toast(e.message === "limite" ? "Has usado mucho la IA en la \xFAltima hora. Prueba m\xE1s tarde." : e.message === "tiempo" ? "La IA ha tardado demasiado. Prueba otra vez." : "No se ha podido analizar la foto. Revisa la conexi\xF3n.");
+      }
+    },
+    paywall: () => openPaywall(),
+    plan: (el) => {
+      ui.sheet.sel = el.dataset.id;
+      renderSheet();
+    },
+    subscribe: async () => {
+      const s = ui.sheet;
+      if (!s.billing) {
+        if (startLocalTrial()) {
+          closeSheet();
+          confetti();
+          toast(`\xA1Premium activado! Tienes ${TRIAL_DAYS} d\xEDas para probarlo.`);
+          render();
+        }
+        return;
+      }
+      try {
+        const plan = s.plans.find((p) => p.id === s.sel) || s.plans[0];
+        const ok = await buy(plan);
+        closeSheet();
+        if (ok) {
+          confetti();
+          toast("\xA1Bienvenido a Premium!");
+        }
+        render();
+      } catch (e) {
+        if (e.code === "USER_CANCELED" || /cancel/i.test(e.message || "")) return;
+        toast(e.code === "PURCHASE_PENDING" ? "El pago est\xE1 pendiente. Se activar\xE1 en cuanto se confirme." : "No se ha podido completar la compra.");
+      }
+    },
+    restore: async () => {
+      const ok = await restore();
+      toast(ok ? "Compras restauradas" : "No hay ninguna suscripci\xF3n activa");
+      if (ok) closeSheet();
+      render();
+    },
+    manage: () => manage(),
+    scan: async () => {
+      try {
+        const r = await scanBarcode();
+        if (r.manual) {
+          openSheet({ type: "barcode" });
+          return;
+        }
+        if (r.code) lookupAndShow(r.code);
+      } catch (e) {
+        toast(e.message === "permiso" ? "Necesito permiso para usar la c\xE1mara." : "No se ha podido abrir el esc\xE1ner.");
+        openSheet({ type: "barcode" });
+      }
+    },
+    "barcode-lookup": () => {
+      const code = (document.getElementById("bcode")?.value || "").replace(/\D/g, "");
+      if (code.length < 8) {
+        ui.sheet.error = "El c\xF3digo debe tener al menos 8 cifras.";
+        renderSheet();
+        return;
+      }
+      lookupAndShow(code);
+    },
+    recipe: () => openSheet({ type: "recipe" }),
+    "recipe-calc": () => {
+      const s = ui.sheet;
+      s.name = document.getElementById("rname").value.trim();
+      s.servings = Math.max(1, Math.min(30, parseInt(document.getElementById("rserv").value, 10) || 1));
+      s.text = document.getElementById("ring").value;
+      s.result = parseRecipe(s.text, s.servings, ctx());
+      renderSheet();
+    },
+    "recipe-save": () => {
+      const s = ui.sheet;
+      const name = s.name || "Mi receta";
+      const r = s.result;
+      const food = { id: `rec-${uid()}`, name, syn: [name], portion: "1 raci\xF3n", grams: 300, ...r.perServing, cat: "receta", custom: true, recipe: { text: s.text, servings: s.servings } };
+      getState().custom.push(food);
+      save();
+      closeSheet();
+      toast(`Receta guardada. Ya puedes decir \xABun plato de ${name.toLowerCase()}\xBB.`);
+      render();
+      setTimeout(celebrate, 300);
+    },
+    menu: () => openSheet({ type: "menu" }),
+    "menu-voice": () => doVoice((t) => {
+      const ta = document.getElementById("mtxt");
+      ui.sheet.text = `${ta.value ? `${ta.value}
+` : ""}${t.replace(/,| y /g, "\n")}`;
+      renderSheet();
+    }),
+    "menu-calc": () => {
+      const s = ui.sheet;
+      s.text = document.getElementById("mtxt").value;
+      s.result = parseMenu(s.text, ctx());
+      renderSheet();
+    },
+    "menu-add": (el) => {
+      const d = ui.sheet.result[+el.dataset.i];
+      const it = { food: d.food, mult: 1, alts: d.alts || [], estimated: d.estimated, key: d.key };
+      recalc(it);
+      openSheet({ type: "review", items: [it], meal: defaultMeal(), text: d.line });
+    },
+    newfood: () => openSheet({ type: "newfood", v: { name: ui.searchQ }, code: ui.sheet?.code }),
+    "edit-profile": () => openSheet({ type: "profile" }),
+    ach: (el) => {
+      const a = ACHIEVEMENTS.find((x) => x.id === el.dataset.id);
+      const got = getState().achievements?.[a.id];
+      toast(got ? `${a.title}: conseguido el ${dateObj(got).toLocaleDateString("es-ES", { day: "numeric", month: "long" })}` : `${a.title}: ${a.desc}`);
+    },
+    reminders: async (el) => {
+      const on = el.checked;
+      const r = await setReminders(on, typicalTimes());
+      if (!r.ok && on) {
+        el.checked = false;
+        toast(r.reason === "permiso" ? "Activa las notificaciones para esta app en los ajustes del m\xF3vil." : "No se han podido programar los avisos.");
+        return;
+      }
+      getState().settings.reminders = on;
+      save();
+      toast(on ? "Avisos activados" : "Avisos desactivados");
+    },
+    "ai-save": () => {
+      const st = getState();
+      st.settings.aiUrl = document.getElementById("aiurl").value.trim();
+      st.settings.aiKey = document.getElementById("aikey").value.trim();
+      save();
+      toast("Guardado");
+    },
+    "ai-test": async () => {
+      actions["ai-save"]();
+      const h = await aiHealth();
+      toast(h ? `Conectado${h.mock ? " (modo de prueba, sin clave)" : ""}.` : "No responde. Revisa la direcci\xF3n.");
+    },
+    export: () => openSheet({ type: "export" }),
+    "copy-export": async () => {
+      const txt = JSON.stringify(getState());
+      try {
+        await navigator.clipboard.writeText(txt);
+        toast("Copiado");
+      } catch {
+        document.querySelector("textarea.code")?.select();
+        toast("Selecciona y copia el texto");
+      }
+    },
+    import: () => openSheet({ type: "import" }),
+    "do-import": () => {
+      try {
+        const raw = document.getElementById("importtxt").value || ui.sheet.raw;
+        const data = JSON.parse(raw);
+        if (!data || !Array.isArray(data.entries) || !data.profile) throw new Error();
+        if (!ui.sheet.armed) {
+          ui.sheet.armed = true;
+          ui.sheet.raw = raw;
+          renderSheet();
+          document.getElementById("importtxt").value = raw;
+          return;
+        }
+        replaceState(data);
+        closeSheet();
+        toast("Datos importados");
+      } catch {
+        toast("Ese texto no es una copia v\xE1lida.");
+      }
+    },
+    reset: () => {
+      if (!ui.confirmReset) {
+        ui.confirmReset = true;
+        render();
+        setTimeout(() => {
+          if (ui.confirmReset) {
+            ui.confirmReset = false;
+            render();
+          }
+        }, 5e3);
+        return;
+      }
+      ui.confirmReset = false;
+      ui.step = 0;
+      ui.draft = null;
+      resetAll();
+      ui.tab = "hoy";
+      closeSheet();
+      render();
+    }
+  };
+  document.addEventListener("click", (ev) => {
+    const el = ev.target.closest("[data-act]");
+    if (!el || el.tagName === "INPUT" || !el.dataset.act) return;
+    const fn = actions[el.dataset.act];
+    if (fn) {
+      ev.preventDefault();
+      fn(el);
+    }
+  });
+  document.addEventListener("change", (ev) => {
+    const el = ev.target;
+    if (el.matches("input[type=checkbox][data-act]")) actions[el.dataset.act](el);
+    const form = el.closest('form[data-form="profile"]');
+    if (form) updateProfilePreview(form);
+  });
+  var qTimer;
+  document.addEventListener("input", (ev) => {
+    const el = ev.target;
+    if (el.id === "q") {
+      clearTimeout(qTimer);
+      qTimer = setTimeout(() => {
+        ui.searchQ = el.value;
+        render();
+      }, 180);
+    }
+    if (el.id === "say") ui.composer = el.value;
+    if (el.id === "rq" || el.id === "eq") {
+      ui.sheet.findQ = el.value;
+      const pos = el.selectionStart;
+      renderSheet();
+      const again = document.getElementById(el.id);
+      again.focus();
+      again.setSelectionRange(pos, pos);
+    }
+    const pform = el.closest('form[data-form="profile"]');
+    if (pform) updateProfilePreview(pform);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && ui.sheet && ui.sheet.type !== "thinking") closeSheet();
+    if (e.key === "Enter" && e.target.closest?.(".onboard") && ui.step < 3 && e.target.tagName === "INPUT") {
+      e.preventDefault();
+      actions.step({ dataset: { d: "1" } });
+    }
+  });
+  document.addEventListener("submit", (ev) => {
+    const form = ev.target;
+    ev.preventDefault();
+    const kind = form.dataset.form;
+    if (kind === "compose") {
+      const text = (ui.composer || "").trim();
+      if (!text) {
+        actions.voice();
+        return;
+      }
+      ui.composer = "";
+      const m = ui.forcedMeal;
+      ui.forcedMeal = null;
+      render();
+      interpret(text, m);
+    } else if (kind === "profile") {
+      const v = readProfileForm(form);
+      if (!validProfile(v)) {
+        ui.step = 1;
+        renderOnboarding();
+        return;
+      }
+      const st = getState();
+      const target = computeTarget(v);
+      st.profile = { ...v, age: +v.age, height: +v.height, weight: +v.weight, pace: +v.pace, target };
+      if (!st.onboarded) st.weights.push({ date: todayStr(), kg: +v.weight });
+      st.onboarded = true;
+      ui.draft = null;
+      save();
+      if (form.dataset.insheet === "1") {
+        closeSheet();
+        toast("Objetivo actualizado");
+      } else {
+        confetti();
+      }
+      render();
+    } else if (kind === "weight") {
+      const kg = parseFloat(String(new FormData(form).get("kg")).replace(",", "."));
+      if (!(kg >= 30 && kg <= 300)) {
+        toast("Escribe tu peso en kilos, por ejemplo 72,5");
+        return;
+      }
+      const st = getState();
+      st.weights = st.weights.filter((w) => w.date !== todayStr());
+      st.weights.push({ date: todayStr(), kg });
+      st.weights.sort((a, b) => a.date.localeCompare(b.date));
+      st.profile.weight = kg;
+      st.profile.target = computeTarget(st.profile);
+      save();
+      tap(true);
+      toast("Peso guardado");
+      render();
+      setTimeout(celebrate, 300);
+    } else if (kind === "newfood") {
+      const v = Object.fromEntries(new FormData(form).entries());
+      const food = {
+        id: `mine-${uid()}`,
+        name: v.name.trim(),
+        syn: [v.name.trim()],
+        portion: v.portion.trim() || "1 raci\xF3n",
+        grams: 100,
+        kcal: +v.kcal || 0,
+        p: +v.p || 0,
+        c: +v.c || 0,
+        f: +v.f || 0,
+        cat: "propio",
+        custom: true
+      };
+      if (ui.sheet.code) food.barcode = ui.sheet.code;
+      getState().custom.push(food);
+      save();
+      const it = { food, mult: 1, alts: [] };
+      recalc(it);
+      openSheet({ type: "review", items: [it], meal: defaultMeal() });
+    }
+  });
+  if (isNative) {
+    App.addListener("backButton", () => {
+      if (ui.sheet) {
+        if (ui.sheet.type !== "thinking") closeSheet();
+      } else if (!getState().onboarded && ui.step > 0) {
+        ui.step--;
+        renderOnboarding();
+      } else if (ui.tab !== "hoy") {
+        ui.tab = "hoy";
+        render();
+      } else App.exitApp();
+    });
+    App.addListener("appStateChange", ({ isActive }) => {
+      if (!isActive) return;
+      refresh().then(() => render());
+      if (ui.date !== todayStr() && ui.date === addDays(todayStr(), -1)) {
+        ui.date = todayStr();
+        render();
+      }
+    });
+    refresh().then(() => render());
+  }
+  onChange(() => {
+    if (!ui.sheet || ui.sheet.type !== "profile") render();
+  });
+  render();
+  if (aiReady()) aiHealth();
+})();
+/*! Bundled license information:
+
+@capacitor/core/dist/index.js:
+  (*! Capacitor: https://capacitorjs.com/ - MIT License *)
+*/
