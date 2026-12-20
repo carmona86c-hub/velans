@@ -2669,7 +2669,7 @@
   }
 
   // src/config.js
-  var APP_NAME = "Control Fitness";
+  var APP_NAME = "Velan\u2019s Fitness";
   var AI_URL = "";
   var AI_APP_KEY = "";
   var SUBSCRIPTION_ID = "premium";
@@ -2678,7 +2678,7 @@
     { id: "mensual", label: "Mensual", price: "3,99 \u20AC", perMonth: "al mes" }
   ];
   var TRIAL_DAYS = 7;
-  var PRIVACY_URL = "";
+  var PRIVACY_URL = "https://velans.es/privacidad-app.html";
 
   // src/ai.js
   function aiConfig() {
