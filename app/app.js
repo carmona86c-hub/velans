@@ -2670,7 +2670,7 @@
 
   // src/config.js
   var APP_NAME = "Velan\u2019s Fitness";
-  var AI_URL = "";
+  var AI_URL = "https://control-fitness-ia.onrender.com";
   var AI_APP_KEY = "";
   var SUBSCRIPTION_ID = "premium";
   var PLANS = [
