@@ -3,8 +3,6 @@ name: Velans - pines de la semana
 # artículos rebajados de AliExpress) y los guarda en img/pines/AAAA-MM-DD/ con su plan.json.
 # Después Claude los programa en Metricool. No cambia las páginas de la web.
 on:
-  schedule:
-    - cron: '7 16 * * 5'   # viernes por la tarde: prepara de lunes a domingo
   workflow_dispatch:
     inputs:
       desde: {description: 'Primer día (AAAA-MM-DD); vacío = próximo lunes', required: false}

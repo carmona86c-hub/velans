@@ -1,33 +1,8 @@
-# Velan's
+# Velan’s Fitness
 
-> Velan's (velans.es) es una web española de recomendaciones de compra: una selección de artículos de moda, tecnología, hogar y cocina, belleza y deporte, con enlaces a Amazon.es y a AliExpress. Incluye ideas para regalar y un asistente propio, Velan's Assistence, que ayuda a elegir. Velan's participa en los programas de afiliados de Amazon y de AliExpress: puede recibir una comisión por las compras que se hagan desde sus enlaces, sin coste extra para el comprador.
+> Contador de calorías y diario de comidas en castellano. Apuntas lo que comes hablando o escribiendo («un café con leche y una tostada con tomate») y calcula calorías y macros de la comida española.
 
-Velan's no vende directamente: cada artículo enlaza a la tienda donde se compra, y el precio y la disponibilidad son los que muestra esa tienda en cada momento.
-
-## Páginas principales
-
-- [Portada](https://velans.es/): selección general de Amazon y AliExpress, con selector de tienda, destacados y lo más vendido de AliExpress.
-- [Ideas para regalar](https://velans.es/ideas-para-regalar.html): regalos que suelen acertar, por tipo de persona y ocasión.
-- Guías de regalo de Navidad:
-  - [Regalos para mujer](https://velans.es/regalos-para-mujer.html)
-  - [Regalos para hombre](https://velans.es/regalos-para-hombre.html)
-  - [Regalos para padre](https://velans.es/regalos-para-padre.html)
-  - [Regalos para madre](https://velans.es/regalos-para-madre.html)
-  - [Regalos para adolescentes](https://velans.es/regalos-para-adolescentes.html)
-  - [Regalos para niños](https://velans.es/regalos-para-ninos.html)
-  - [Ideas para el amigo invisible](https://velans.es/regalos-amigo-invisible.html)
-- [Moda](https://velans.es/moda.html): básicos y marcas de ropa, calzado y accesorios.
-- [Tecnología](https://velans.es/tecnologia.html): tecnología útil para el día a día.
-- [Hogar y cocina](https://velans.es/hogar-y-cocina.html): artículos prácticos para casa y cocina.
-- [Belleza](https://velans.es/belleza.html): belleza y cuidado personal.
-
-- [Guías de compra](https://velans.es/guias-de-compra.html): consejos de compra originales y comparativas de productos (relojes Casio, pequeños electrodomésticos, zapatillas, mochilas, cuidado personal, descanso y casa conectada).
-- Análisis de productos: [soporte de TV PERLESMITH](https://velans.es/analisis-soporte-tv-pared-perlesmith-37-85.html), [tocador TRIUMPHKEY](https://velans.es/analisis-tocador-maquillaje-triumphkey-luz.html), [collar Swarovski Hyperbola](https://velans.es/analisis-collar-swarovski-hyperbola-infinito.html), [tarjeta SIM sin permanencia](https://velans.es/analisis-tarjeta-sim-multiformato-sin-permanencia.html) y [red antipájaros LALAGO](https://velans.es/analisis-red-antipajaros-lalago-7-5-m.html).
-- [Quiénes somos y cómo elegimos](https://velans.es/sobre-velans.html)
-- [Canal de Telegram](https://t.me/velans_chollos): lo más vendido y lo más rebajado de AliExpress, cada día.
-
-## Información
-
-- [Aviso legal, privacidad y cookies](https://velans.es/aviso-legal.html)
-- [Créditos de imágenes](https://velans.es/creditos-imagenes.html)
-- Contacto: contacto@velans.es
+- [Inicio](https://velans.es/): qué es y cómo funciona
+- [App en el navegador](https://velans.es/app/): úsala gratis sin registro
+- [Política de privacidad](https://velans.es/privacidad-app.html)
+- [Aviso legal](https://velans.es/aviso-legal.html)
