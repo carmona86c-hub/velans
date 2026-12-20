@@ -1,0 +1,36 @@
+@font-face{font-family:"Outfit";src:url("file:///home/claude/velans/fitness/fonts/outfit.woff2") format("woff2");font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+html,body{width:1000px;height:1500px;background:#111216}
+.pin{position:relative;width:1000px;height:1500px;padding:76px 76px 0;color:#F2F1EE;font-family:"Outfit",sans-serif;overflow:hidden;
+ background:radial-gradient(900px 700px at 100% -5%,rgba(236,106,60,.30),transparent 60%),radial-gradient(800px 600px at -10% 105%,rgba(163,192,106,.16),transparent 60%),#111216}
+.top{display:flex;align-items:center;gap:16px;font-size:36px;font-weight:700}
+.top img{width:62px;height:62px}.top em{font-style:normal;font-weight:500;color:#A3A5AD}
+h1{font-size:84px;line-height:1.02;letter-spacing:-.03em;font-weight:700;margin-top:56px;
+ background:linear-gradient(135deg,#FFFFFF 0%,#E4E5E8 45%,#9EA2A9 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:36px;color:#A3A5AD;margin-top:18px}
+.rank{list-style:none;padding:0;margin-top:56px;display:grid;gap:34px}
+.rank.n7,.rank.n8{gap:20px}
+.rank .row{display:flex;justify-content:space-between;align-items:baseline;gap:20px;font-size:38px}
+.rank.n7 .row,.rank.n8 .row{font-size:33px}
+.rank .nm{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank b{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rank b small{font-size:.6em;color:#A3A5AD;font-weight:500}
+.tr{height:16px;border-radius:99px;background:#22242B;margin-top:12px;overflow:hidden}
+.rank.n7 .tr,.rank.n8 .tr{height:12px;margin-top:8px}
+.tr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#A3C06A,#E3B341 55%,#EC6A3C)}
+.vs{display:grid;grid-template-columns:1fr 70px 1fr;align-items:stretch;margin-top:90px;gap:0}
+.vs-c{border-radius:40px;padding:50px 30px 44px;text-align:center;background:#1C1E24;border:2px solid #2A2C33}
+.vs-c.light{border-color:#A3C06A;box-shadow:0 0 80px rgba(163,192,106,.15)}
+.vs-c.heavy{border-color:#EC6A3C;box-shadow:0 0 80px rgba(236,106,60,.18)}
+.num{font-size:170px;font-weight:700;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.light .num{color:#C3DB8E}.heavy .num{color:#F59466}
+.u{font-size:34px;color:#A3A5AD;margin-top:6px}
+.vs-c .nm{font-size:40px;font-weight:700;margin-top:34px;line-height:1.15}
+.vs-c .po{font-size:26px;color:#8D9098;margin-top:12px;line-height:1.3}
+.vs-x{align-self:center;text-align:center;font-size:36px;font-weight:700;color:#6F727B}
+.foot{position:absolute;left:76px;right:76px;bottom:70px;display:flex;align-items:center;gap:26px;padding:30px 34px;border-radius:32px;background:#1C1E24;border:2px solid transparent;
+ background:linear-gradient(#1C1E24,#1C1E24) padding-box,linear-gradient(135deg,#F7F7F5,#6E737B 50%,#D9DBDF) border-box}
+.mic{width:92px;height:92px;border-radius:50%;background:#EC6A3C;display:grid;place-items:center;font-size:46px;flex:none}
+.foot b{display:block;font-size:42px;font-weight:700}
+.foot span{font-size:30px;color:#A3A5AD}
+.dato{position:absolute;left:76px;right:76px;bottom:250px;font-size:40px;line-height:1.25;font-weight:600;color:#F2F1EE;padding-left:30px;border-left:8px solid #EC6A3C}
