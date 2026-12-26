@@ -4550,6 +4550,7 @@
       img.onerror = () => ko(new Error("imagen"));
       img.src = src;
     });
+    if (!img.naturalWidth) throw new Error("imagen");
     const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
     const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
     const cv = document.createElement("canvas");
@@ -4565,14 +4566,24 @@
       input.type = "file";
       input.accept = "image/*";
       if (capture) input.setAttribute("capture", "environment");
-      input.onchange = () => {
-        const f = input.files && input.files[0];
-        if (!f) return resolve(null);
-        const r = new FileReader();
-        r.onload = () => resolve(r.result);
-        r.onerror = () => resolve(null);
-        r.readAsDataURL(f);
+      input.style.cssText = "position:fixed;left:-1000px;top:0;width:1px;height:1px;opacity:0;";
+      document.body.appendChild(input);
+      let done = false;
+      const finish = (v) => {
+        if (done) return;
+        done = true;
+        input.remove();
+        resolve(v);
       };
+      input.addEventListener("change", () => {
+        const f = input.files && input.files[0];
+        if (!f) return finish(null);
+        const r = new FileReader();
+        r.onload = () => finish(r.result);
+        r.onerror = () => finish(null);
+        r.readAsDataURL(f);
+      });
+      input.addEventListener("cancel", () => finish(null));
       input.click();
     });
   }
