@@ -2797,7 +2797,14 @@
         body: JSON.stringify(body)
       });
       if (r.status === 429) throw new Error("limite");
-      if (!r.ok) throw new Error(`http-${r.status}`);
+      if (!r.ok) {
+        let code = `http-${r.status}`;
+        try {
+          code = (await r.json()).error || code;
+        } catch {
+        }
+        throw new Error(code);
+      }
       const data = await r.json();
       return Array.isArray(data.items) ? data.items : [];
     } catch (e) {
@@ -2865,6 +2872,20 @@
     const st = getState();
     st.settings.promo = { code: clean, ok: true, since: Date.now() };
     return true;
+  }
+  function aiErrorText(code, what = "la foto") {
+    return {
+      limite: "Has usado mucho la IA en la \xFAltima hora. Prueba m\xE1s tarde.",
+      tiempo: "La IA ha tardado demasiado. Prueba otra vez.",
+      unauthorized: "Tu acceso a la IA no es v\xE1lido en este m\xF3vil. Revisa tu suscripci\xF3n o tu c\xF3digo de promotor.",
+      clave: "El servidor de IA tiene un problema con la clave de Claude. Avisa al soporte de Velan\u2019s Fitness.",
+      saldo: "La IA no est\xE1 disponible ahora mismo (saldo del servicio agotado). Prueba m\xE1s tarde.",
+      modelo: "El servidor de IA est\xE1 mal configurado (modelo). Avisa al soporte de Velan\u2019s Fitness.",
+      saturado: "La IA est\xE1 saturada ahora mismo. Prueba en un minuto.",
+      imagen: "No se ha podido leer la imagen. Prueba con otra foto.",
+      too_big: "La foto es demasiado grande. Prueba con otra.",
+      "sin-servidor": "No hay servidor de IA configurado."
+    }[code] || `No se ha podido analizar ${what}. Revisa la conexi\xF3n. (${code})`;
   }
 
   // node_modules/@capacitor/camera/dist/esm/index.js
@@ -4707,7 +4728,7 @@
         openSheet({ type: "review", items, meal: defaultMeal(), photo: pic.dataUrl, aiUsed: true });
       } catch (e) {
         closeSheet();
-        toast(e.message === "limite" ? "Has usado mucho la IA en la \xFAltima hora. Prueba m\xE1s tarde." : e.message === "tiempo" ? "La IA ha tardado demasiado. Prueba otra vez." : "No se ha podido analizar la foto. Revisa la conexi\xF3n.");
+        toast(aiErrorText(e.message, "la foto"));
       }
     },
     paywall: () => openPaywall(),
