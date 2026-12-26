@@ -1200,13 +1200,139 @@
     }
   });
 
-  // node_modules/@capgo/native-purchases/dist/esm/web.js
+  // node_modules/@capacitor/preferences/dist/esm/web.js
   var web_exports6 = {};
   __export(web_exports6, {
+    PreferencesWeb: () => PreferencesWeb
+  });
+  var PreferencesWeb;
+  var init_web6 = __esm({
+    "node_modules/@capacitor/preferences/dist/esm/web.js"() {
+      init_dist();
+      PreferencesWeb = class extends WebPlugin {
+        constructor() {
+          super(...arguments);
+          this.group = "CapacitorStorage";
+        }
+        async configure({ group }) {
+          if (typeof group === "string") {
+            this.group = group;
+          }
+        }
+        async get(options) {
+          const value = this.impl.getItem(this.applyPrefix(options.key));
+          return { value };
+        }
+        async set(options) {
+          this.impl.setItem(this.applyPrefix(options.key), options.value);
+        }
+        async remove(options) {
+          this.impl.removeItem(this.applyPrefix(options.key));
+        }
+        async keys() {
+          const keys = this.rawKeys().map((k) => k.substring(this.prefix.length));
+          return { keys };
+        }
+        async clear() {
+          for (const key of this.rawKeys()) {
+            this.impl.removeItem(key);
+          }
+        }
+        async migrate() {
+          var _a;
+          const migrated = [];
+          const existing = [];
+          const oldprefix = "_cap_";
+          const keys = Object.keys(this.impl).filter((k) => k.indexOf(oldprefix) === 0);
+          for (const oldkey of keys) {
+            const key = oldkey.substring(oldprefix.length);
+            const value = (_a = this.impl.getItem(oldkey)) !== null && _a !== void 0 ? _a : "";
+            const { value: currentValue } = await this.get({ key });
+            if (typeof currentValue === "string") {
+              existing.push(key);
+            } else {
+              await this.set({ key, value });
+              migrated.push(key);
+            }
+          }
+          return { migrated, existing };
+        }
+        async removeOld() {
+          const oldprefix = "_cap_";
+          const keys = Object.keys(this.impl).filter((k) => k.indexOf(oldprefix) === 0);
+          for (const oldkey of keys) {
+            this.impl.removeItem(oldkey);
+          }
+        }
+        get impl() {
+          return window.localStorage;
+        }
+        get prefix() {
+          return this.group === "NativeStorage" ? "" : `${this.group}.`;
+        }
+        rawKeys() {
+          return Object.keys(this.impl).filter((k) => k.indexOf(this.prefix) === 0);
+        }
+        applyPrefix(key) {
+          return this.prefix + key;
+        }
+      };
+    }
+  });
+
+  // node_modules/@capgo/capacitor-health/dist/esm/web.js
+  var web_exports7 = {};
+  __export(web_exports7, {
+    HealthWeb: () => HealthWeb
+  });
+  var HealthWeb;
+  var init_web7 = __esm({
+    "node_modules/@capgo/capacitor-health/dist/esm/web.js"() {
+      init_dist();
+      HealthWeb = class extends WebPlugin {
+        async isAvailable() {
+          return {
+            available: false,
+            platform: "web",
+            reason: "Native health APIs are not accessible in a browser environment."
+          };
+        }
+        async requestAuthorization(_options) {
+          throw this.unimplemented("Health permissions are only available on native platforms.");
+        }
+        async checkAuthorization(_options) {
+          throw this.unimplemented("Health permissions are only available on native platforms.");
+        }
+        async readSamples(_options) {
+          throw this.unimplemented("Reading health data is only available on native platforms.");
+        }
+        async saveSample(_options) {
+          throw this.unimplemented("Writing health data is only available on native platforms.");
+        }
+        async getPluginVersion() {
+          return { version: "web" };
+        }
+        async openHealthConnectSettings() {
+        }
+        async showPrivacyPolicy() {
+        }
+        async queryWorkouts(_options) {
+          throw this.unimplemented("Querying workouts is only available on native platforms.");
+        }
+        async queryAggregated(_options) {
+          throw this.unimplemented("Querying aggregated data is only available on native platforms.");
+        }
+      };
+    }
+  });
+
+  // node_modules/@capgo/native-purchases/dist/esm/web.js
+  var web_exports8 = {};
+  __export(web_exports8, {
     NativePurchasesWeb: () => NativePurchasesWeb
   });
   var NativePurchasesWeb;
-  var init_web6 = __esm({
+  var init_web8 = __esm({
     "node_modules/@capgo/native-purchases/dist/esm/web.js"() {
       init_dist();
       NativePurchasesWeb = class extends WebPlugin {
@@ -1968,7 +2094,10 @@
     ["tinto-verano", "Tinto de verano", "tinto de verano|sangria|rebujito|clara|clara con limon", "1 vaso", 250, 120, 0.2, 14, 0, "bebida"],
     ["vermut", "Vermut", "vermut|vermu|vermouth", "1 vaso", 100, 150, 0, 15, 0, "bebida"],
     ["gintonic", "Gin tonic o cubata", "gin tonic|gintonic|cubata|ron cola|copa|combinado|whisky cola|vodka", "1 copa", 250, 195, 0, 17, 0, "bebida"],
-    ["agua", "Agua", "agua|agua con gas|botella de agua|vaso de agua", "1 vaso", 250, 0, 0, 0, 0, "bebida"],
+    ["agua", "Agua", "agua|agua con gas|vaso de agua", "1 vaso", 250, 0, 0, 0, 0, "bebida"],
+    ["agua-botella", "Botella de agua (500 ml)", "botella de agua|botellin de agua|botella pequena de agua|agua de botella", "1 botella", 500, 0, 0, 0, 0, "bebida"],
+    ["agua-litro", "Litro de agua", "litro de agua|un litro de agua|litros de agua|botella de litro", "1 litro", 1e3, 0, 0, 0, 0, "bebida"],
+    ["agua-grande", "Botella grande de agua (1,5 L)", "botella grande de agua|litro y medio de agua|botella de litro y medio|garrafa", "1 botella", 1500, 0, 0, 0, 0, "bebida"],
     ["infusion", "T\xE9 o infusi\xF3n", "te|infusion|manzanilla|poleo|rooibos|tila", "1 taza", 250, 2, 0, 0.4, 0, "bebida"],
     ["batido", "Batido de chocolate", "batido|batido de chocolate|cacaolat|batido de fresa|batido de vainilla", "1 vaso", 200, 150, 6, 22, 4, "bebida"],
     ["horchata", "Horchata", "horchata", "1 vaso", 250, 175, 1.5, 30, 5, "bebida"],
@@ -2884,7 +3013,14 @@
     learned: {},
     settings: { reminders: false },
     premium: { active: false, trialStart: null, plan: null },
-    achievements: {}
+    achievements: {},
+    water: {},
+    // { 'AAAA-MM-DD': ml }
+    exercise: [],
+    // [{ id, date, activity, name, minutes, kcal, src }]
+    favorites: [],
+    // [{ id, name, meal, items: [{ food, mult, label }] }]
+    health: { on: false, steps: {}, last: 0 }
   };
   var MEALS = [
     { id: "desayuno", name: "Desayuno", icon: "\u2615" },
@@ -2905,12 +3041,82 @@
     return structuredClone(DEFAULT);
   }
   function save() {
+    let json = "";
     try {
-      localStorage.setItem(KEY, JSON.stringify(state));
+      json = JSON.stringify(state);
+      localStorage.setItem(KEY, json);
     } catch (e) {
       console.warn("No se pudo guardar", e);
     }
+    if (json) mirror(json);
     listeners.forEach((fn) => fn(state));
+  }
+  var mirrorTimer = null;
+  var mirrorFn = null;
+  function setMirror(fn) {
+    mirrorFn = fn;
+  }
+  function mirror(json) {
+    if (!mirrorFn) return;
+    clearTimeout(mirrorTimer);
+    mirrorTimer = setTimeout(() => {
+      try {
+        mirrorFn(json);
+      } catch {
+      }
+    }, 800);
+  }
+  function hasLocalData() {
+    try {
+      return !!localStorage.getItem(KEY);
+    } catch {
+      return false;
+    }
+  }
+  function restoreFromJson(json) {
+    try {
+      const data = JSON.parse(json);
+      if (data && data.onboarded) {
+        state = { ...structuredClone(DEFAULT), ...data };
+        save();
+        return true;
+      }
+    } catch {
+    }
+    return false;
+  }
+  function waterTarget() {
+    if (state.settings?.waterGoal) return state.settings.waterGoal;
+    const kg = state.profile?.weight || 70;
+    return Math.max(1500, Math.min(3500, Math.round(kg * 35 / 250) * 250));
+  }
+  function waterFor(date) {
+    return state.water?.[date] || 0;
+  }
+  function setWater(date, ml) {
+    if (!state.water) state.water = {};
+    state.water[date] = Math.max(0, Math.round(ml));
+    save();
+  }
+  function exerciseFor(date) {
+    return (state.exercise || []).filter((x) => x.date === date);
+  }
+  function addExercise(list, date) {
+    if (!state.exercise) state.exercise = [];
+    for (const x of list) state.exercise.push({ id: uid(), date, activity: x.activity, name: x.name, minutes: x.minutes, kcal: x.kcal, src: x.src || "manual" });
+    save();
+  }
+  function stepsFor(date) {
+    return state.health?.on ? state.health.steps?.[date] || 0 : 0;
+  }
+  function dayBudget(date, stepsKcalFn) {
+    const base = state.profile?.target?.kcal || 0;
+    const share = state.settings?.exShare ?? 1;
+    const ex = exerciseFor(date).reduce((a, x) => a + (x.kcal || 0), 0);
+    const steps = stepsFor(date);
+    const stepK = steps && stepsKcalFn ? stepsKcalFn(steps) : 0;
+    const extra = Math.round((ex + stepK) * share);
+    return { base, ex, steps, stepK, share, extra, budget: base + extra };
   }
   function getState() {
     return state;
@@ -3168,7 +3374,10 @@
       weighIns: ws.length,
       recipes: state.custom.filter((f) => f.recipe).length,
       scans: state.custom.filter((f) => f.barcode).length,
-      photos: state.entries.filter((e) => e.src === "foto").length
+      photos: state.entries.filter((e) => e.src === "foto").length,
+      waterDays: Object.entries(state.water || {}).filter(([, ml]) => ml >= waterTarget()).length,
+      exDays: new Set((state.exercise || []).map((x) => x.date)).size,
+      exMinutes: (state.exercise || []).reduce((a, x) => a + (x.minutes || 0), 0)
     };
   }
   var pl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
@@ -3186,6 +3395,8 @@
     { id: "explorador", icon: "compass", title: "Explorador", goals: [20, 60, 150, 300], val: (x) => x.foods, desc: (n) => `Apunta ${n} alimentos distintos.` },
     { id: "chef", icon: "chef", title: "Chef de casa", goals: [1, 3, 10, 25], val: (x) => x.recipes, desc: (n) => `Guarda ${pl(n, "receta", "recetas")}.` },
     { id: "lince", icon: "lens", title: "Ojo de lince", goals: [1, 10, 30, 100], val: (x) => x.scans, desc: (n) => `Escanea ${pl(n, "producto", "productos")}.` },
+    { id: "agua", icon: "drop", title: "Bien hidratado", goals: [1, 7, 30, 100], val: (x) => x.waterDays, desc: (n) => `Llega a tu objetivo de agua ${pl(n, "d\xEDa", "d\xEDas")}.` },
+    { id: "activo", icon: "bolt", title: "En movimiento", goals: [1, 10, 50, 150], val: (x) => x.exDays, desc: (n) => `Apunta ejercicio en ${pl(n, "d\xEDa", "d\xEDas")} distintos.` },
     { id: "foodie", icon: "camera", title: "Foodie", goals: [1, 10, 50, 150], val: (x) => x.photos, desc: (n) => `Apunta ${pl(n, "plato", "platos")} con foto.` }
   ];
   var medalsFor = (x) => MEDALS.filter((m) => !m.when || m.when(x));
@@ -3264,6 +3475,18 @@
   init_definitions2();
   var Haptics = registerPlugin("Haptics", {
     web: () => Promise.resolve().then(() => (init_web5(), web_exports5)).then((m) => new m.HapticsWeb())
+  });
+
+  // node_modules/@capacitor/preferences/dist/esm/index.js
+  init_dist();
+  var Preferences = registerPlugin("Preferences", {
+    web: () => Promise.resolve().then(() => (init_web6(), web_exports6)).then((m) => new m.PreferencesWeb())
+  });
+
+  // node_modules/@capgo/capacitor-health/dist/esm/index.js
+  init_dist();
+  var Health = registerPlugin("Health", {
+    web: () => Promise.resolve().then(() => (init_web7(), web_exports7)).then((m) => new m.HealthWeb())
   });
 
   // src/native.js
@@ -3415,6 +3638,216 @@
       await Haptics.impact({ style: strong ? ImpactStyle.Medium : ImpactStyle.Light });
     } catch {
     }
+  }
+  var BACKUP_KEY = "velans.backup";
+  async function backupSave(json) {
+    if (isNative) await Preferences.set({ key: BACKUP_KEY, value: json });
+  }
+  async function backupLoad() {
+    if (!isNative) return null;
+    try {
+      return (await Preferences.get({ key: BACKUP_KEY })).value || null;
+    } catch {
+      return null;
+    }
+  }
+  var HC_READ = ["steps", "workouts"];
+  async function healthAvailable() {
+    if (!isNative) return { ok: false, reason: "web" };
+    try {
+      const r = await Health.isAvailable();
+      return { ok: !!r.available, reason: r.reason || (r.available ? "" : "no-instalado") };
+    } catch {
+      return { ok: false, reason: "error" };
+    }
+  }
+  async function healthConnect() {
+    const a = await healthAvailable();
+    if (!a.ok) return { ok: false, reason: a.reason };
+    try {
+      const r = await Health.requestAuthorization({ read: HC_READ, write: [] });
+      return { ok: (r.readAuthorized || []).includes("steps"), reason: "permiso" };
+    } catch {
+      return { ok: false, reason: "permiso" };
+    }
+  }
+  async function healthSettings() {
+    try {
+      await Health.openHealthConnectSettings();
+    } catch {
+    }
+  }
+  var startOf = (d) => {
+    const x = new Date(d);
+    x.setHours(0, 0, 0, 0);
+    return x;
+  };
+  var ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  async function healthRead(days = 7) {
+    const end = /* @__PURE__ */ new Date();
+    const start = startOf(new Date(Date.now() - (days - 1) * 864e5));
+    const steps = {};
+    const r = await Health.queryAggregated({ dataType: "steps", startDate: start.toISOString(), endDate: end.toISOString(), bucket: "day", aggregation: "sum" });
+    for (const b of r.samples || []) steps[ymd(new Date(b.startDate))] = Math.round(b.value || 0);
+    let workouts = [];
+    try {
+      const w = await Health.queryWorkouts({ startDate: start.toISOString(), endDate: end.toISOString(), limit: 50 });
+      workouts = (w.workouts || []).map((x) => ({
+        id: x.platformId || x.id || `${x.startDate}-${x.workoutType}`,
+        type: x.workoutType,
+        date: ymd(new Date(x.startDate)),
+        minutes: Math.round((new Date(x.endDate) - new Date(x.startDate)) / 6e4),
+        kcal: x.totalEnergyBurned ? Math.round(x.totalEnergyBurned) : null
+      }));
+    } catch {
+    }
+    return { steps, workouts };
+  }
+
+  // src/activity.js
+  var RAW2 = [
+    ["caminar", "Caminar", 3.5, "caminar|camine|caminado|caminata|andar|ande|andado|paseo|pasear|pasee|paseado|caminando|andando|paseando", 5],
+    ["caminar-rapido", "Caminar r\xE1pido", 4.5, "caminar rapido|andar rapido|marcha rapida|paso ligero|caminata rapida|marcha nordica", 6],
+    ["senderismo", "Senderismo", 6, "senderismo|ruta por el monte|monte|montana|trekking|excursion|subir al monte", 4],
+    ["correr", "Correr", 9.8, "correr|corri|corrido|running|carrera|corriendo|footing|carrera continua|maraton|media maraton", 10],
+    ["trotar", "Trotar suave", 7, "trotar|trote|correr suave|correr despacio|rodaje suave", 8],
+    ["cinta", "Cinta de correr", 8, "cinta|cinta de correr|treadmill", 9],
+    ["bici", "Bicicleta", 7.5, "bici|bicicleta|ciclismo|pedalear|bicicleta de carretera|rodar en bici", 20],
+    ["bici-paseo", "Bici de paseo", 4, "paseo en bici|bici de paseo|bici tranquila|bici suave|bici electrica", 14],
+    ["mtb", "Bici de monta\xF1a", 8.5, "bici de montana|btt|mtb|mountain bike", 14],
+    ["spinning", "Spinning", 8.5, "spinning|ciclo indoor|bici estatica|indoor cycling|bike", 0],
+    ["natacion", "Nataci\xF3n", 7, "nadar|nade|nadado|natacion|piscina|largos|nadando", 2.5],
+    ["aquagym", "Aquagym", 5.3, "aquagym|aquaerobic|aquafitness", 0],
+    ["padel", "P\xE1del", 7, "padel|partido de padel|pala", 0],
+    ["tenis", "Tenis", 7.3, "tenis|partido de tenis", 0],
+    ["badminton", "B\xE1dminton", 5.5, "badminton", 0],
+    ["ping-pong", "Tenis de mesa", 4, "ping pong|pingpong|tenis de mesa", 0],
+    ["squash", "Squash", 7.3, "squash|frontenis|fronton", 0],
+    ["futbol", "F\xFAtbol", 7, "futbol|partido de futbol|pachanga|fut", 0],
+    ["futbol-sala", "F\xFAtbol sala", 8, "futbol sala|futsal|futbito|fulbito|futbol 7|futbol siete", 0],
+    ["baloncesto", "Baloncesto", 6.5, "baloncesto|basket|basquet", 0],
+    ["balonmano", "Balonmano", 8, "balonmano", 0],
+    ["voleibol", "Voleibol", 4, "voleibol|voley|volley|voley playa", 0],
+    ["rugby", "Rugby", 8.3, "rugby", 0],
+    ["gimnasio", "Gimnasio (pesas)", 5, "gimnasio|gym|gimnasia|pesas|musculacion|entrenar|entreno|entrenamiento|fuerza|maquinas|hacer pesas|ejercicio", 0],
+    ["crossfit", "CrossFit o HIIT", 8, "crossfit|cross fit|hiit|tabata|funcional|entrenamiento funcional|circuito|bootcamp|body pump|bodypump", 0],
+    ["eliptica", "El\xEDptica", 5, "eliptica|eliptico", 0],
+    ["remo", "Remo", 7, "remo|remar|maquina de remo|kayak|piragua|piraguismo", 0],
+    ["comba", "Saltar a la comba", 11, "comba|saltar a la comba|saltar la cuerda|cuerda", 0],
+    ["yoga", "Yoga", 2.5, "yoga", 0],
+    ["pilates", "Pilates", 3, "pilates", 0],
+    ["estiramientos", "Estiramientos", 2.3, "estiramientos|estirar|movilidad", 0],
+    ["baile", "Baile", 5, "bailar|baile|baile latino|salsa bailando|bachata|sevillanas", 0],
+    ["zumba", "Zumba o aer\xF3bic", 6.5, "zumba|aerobic|aerobicos|step|body combat|bodycombat|cardio", 0],
+    ["boxeo", "Boxeo", 7.8, "boxeo|boxear|kickboxing|muay thai|saco", 0],
+    ["artes-marciales", "Artes marciales", 10, "karate|judo|taekwondo|jiu jitsu|bjj|artes marciales|mma|kung fu", 0],
+    ["escalada", "Escalada", 8, "escalada|escalar|rocodromo|boulder|bulder", 0],
+    ["patinar", "Patinar", 7, "patinar|patines|patinaje|skate", 0],
+    ["esqui", "Esqu\xED o snow", 7, "esqui|esquiar|snowboard|snow", 0],
+    ["surf", "Surf o p\xE1del surf", 3.5, "surf|surfear|paddle surf|padel surf|sup|bodyboard", 0],
+    ["golf", "Golf", 4.8, "golf", 0],
+    ["escaleras", "Subir escaleras", 8, "escaleras|subir escaleras|subir escaleras andando", 0],
+    ["casa", "Tareas de casa", 3.3, "limpiar la casa|limpieza|tareas de casa|fregar|barrer|aspirar|limpiar", 0],
+    ["jardin", "Jardiner\xEDa o huerto", 3.8, "jardineria|jardin|huerto|cortar el cesped|trabajar en el campo", 0],
+    ["mudanza", "Trabajo f\xEDsico intenso", 6, "mudanza|cargar cajas|obra|trabajo fisico|descargar camion", 0]
+  ];
+  var ACTIVITIES = RAW2.map(([id, name, met, words, kmh]) => ({ id, name, met, kmh, words: words.split("|") }));
+  var byLength = [...ACTIVITIES.flatMap((a) => a.words.map((w) => ({ w, a })))].sort((x, y) => y.w.length - x.w.length);
+  var NUM = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, quince: 15, veinte: 20, treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, noventa: 90 };
+  var num = (w) => w == null ? null : /^\d+([.,]\d+)?$/.test(w) ? parseFloat(w.replace(",", ".")) : NUM[w] ?? null;
+  function kcalFor(met, minutes, kg) {
+    return Math.max(0, Math.round((met - 1) * (kg || 70) * (minutes / 60)));
+  }
+  function stepsKcal(steps, kg) {
+    return Math.max(0, Math.round(steps * 4e-4 * (kg || 70)));
+  }
+  var _foodPhrases = null;
+  function foodPhrases() {
+    if (!_foodPhrases) _foodPhrases = FOODS.flatMap((f) => f.syn.map((x) => normalize(x)));
+    return _foodPhrases;
+  }
+  function findActivity(t) {
+    for (const { w, a } of byLength) {
+      const re = new RegExp(`(^|\\s)${w.replace(/ /g, "\\s+")}(\\s|$)`);
+      if (re.test(t)) return a;
+    }
+    return null;
+  }
+  function readMinutes(t) {
+    let m;
+    if (m = /(\d+)\s*h(?:oras?)?\s*(?:y\s*)?(\d+)\s*(?:min|minutos|m)?\b/.exec(t)) return +m[1] * 60 + +m[2];
+    if (/tres cuartos de hora/.test(t)) return 45;
+    if (/(un|1)\s+cuarto de hora/.test(t)) return 15;
+    if ((m = /(\S+)\s+horas?\s+y\s+media/.exec(t)) && num(m[1]) != null) return num(m[1]) * 60 + 30;
+    if (/(^|\s)(una\s+)?hora\s+y\s+media/.test(t)) return 90;
+    if (/(^|\s)media\s+hora/.test(t)) return 30;
+    if ((m = /(\S+)\s*(?:horas?|h)(\s|$)/.exec(t)) && num(m[1]) != null) return Math.round(num(m[1]) * 60);
+    if (/(^|\s)(una|la)\s+hora(\s|$)/.test(t) || /^hora(\s|$)/.test(t)) return 60;
+    if ((m = /(\S+)\s*(?:minutos|minuto|mins|min|m)(\s|$)/.exec(t)) && num(m[1]) != null) return num(m[1]);
+    return null;
+  }
+  function readSteps(t) {
+    const m = /(\d+(?:[.\s]\d{3})*|\d+)\s*(mil\s+)?pasos/.exec(t);
+    if (!m) return null;
+    let n = parseInt(m[1].replace(/[.\s]/g, ""), 10);
+    if (m[2]) n *= 1e3;
+    return n > 0 && n < 1e5 ? n : null;
+  }
+  function readKm(t) {
+    let m = /(\d+(?:[.,]\d+)?)\s*(?:km|kms|kilometros|kilometro)(\s|$)/.exec(t);
+    if (m) return parseFloat(m[1].replace(",", "."));
+    m = /(\d+)\s*(?:metros|m)\s/.exec(`${t} `);
+    if (m && +m[1] >= 100) return +m[1] / 1e3;
+    return null;
+  }
+  function parseExercise(text, kg = 70) {
+    const t = normalize(text).replace(/[.,;:!?¡¿]/g, " ").replace(/\s+/g, " ").trim();
+    if (!t) return null;
+    const steps = readSteps(t);
+    const act = findActivity(t);
+    if (steps && (!act || act.id === "caminar" || act.id === "caminar-rapido")) {
+      return { activity: "pasos", name: `${steps.toLocaleString("es-ES")} pasos`, minutes: Math.round(steps / 110), steps, kcal: stepsKcal(steps, kg), estimated: false };
+    }
+    if (!act) return null;
+    if (foodPhrases().some((f) => f.includes(" ") && ` ${t} `.includes(` ${f} `) && act.words.some((w) => f.includes(w)))) return null;
+    let minutes = readMinutes(t);
+    const km = readKm(t);
+    if (minutes == null && km && act.kmh) minutes = Math.round(km / act.kmh * 60);
+    const verb = /(^|\s)(he|hice|hago|fui|fue|ido|jugado|jugue|jugar|entrenado|entrene|hacer|salido|sali|clase de|partido|sesion|rato de|un poco de|me he)(\s|$)/.test(t);
+    const strong = !["paseo", "monte", "pala", "cuerda", "saco", "step", "cardio", "ejercicio", "carrera", "piscina", "limpiar", "jardin", "obra", "skate", "snow", "fut", "bike", "sup"].includes(t);
+    if (minutes == null && !verb && !km && !(strong && t.split(" ").length <= 3)) return null;
+    const estimated = minutes == null;
+    if (minutes == null) minutes = act.id === "futbol" || act.id === "padel" || act.id === "tenis" ? 60 : 45;
+    minutes = Math.max(1, Math.min(600, Math.round(minutes)));
+    return { activity: act.id, name: act.name, met: act.met, minutes, km: km || null, kcal: kcalFor(act.met, minutes, kg), estimated };
+  }
+  function splitFoodAndExercise(text, kg) {
+    const parts = text.split(/(\s*;\s*|(?<!\d)[,.](?!\d)\s*|\s+y\s+luego\s+|\s+y\s+despu[eé]s\s+|\s+luego\s+|\s+despu[eé]s\s+|\s+y\s+(?!media|cuarto))/i);
+    const food = [];
+    const ex = [];
+    let buf = "";
+    for (let i = 0; i < parts.length; i += 2) {
+      const piece = parts[i] || "";
+      const sep = parts[i + 1] || "";
+      const e = piece.trim() ? parseExercise(piece, kg) : null;
+      if (e) {
+        if (buf.trim()) {
+          food.push(buf);
+          buf = "";
+        }
+        ex.push(e);
+        continue;
+      }
+      buf += piece + (/^\s*y\s*$/i.test(sep) ? " y " : sep && i + 2 < parts.length ? ", " : "");
+    }
+    if (buf.trim()) food.push(buf);
+    return { foodText: food.join(", ").replace(/(,\s*|\s+y\s*)+$/i, "").trim(), exercise: ex };
+  }
+  var GLASS = 250;
+  function waterGoal(kg, custom) {
+    if (custom) return custom;
+    const ml = Math.round((kg || 70) * 35 / GLASS) * GLASS;
+    return Math.max(1500, Math.min(3500, ml));
   }
 
   // src/config.js
@@ -4217,7 +4650,7 @@
 
   // node_modules/@capgo/native-purchases/dist/esm/index.js
   var NativePurchases = registerPlugin("NativePurchases", {
-    web: () => Promise.resolve().then(() => (init_web6(), web_exports6)).then((m) => new m.NativePurchasesWeb())
+    web: () => Promise.resolve().then(() => (init_web8(), web_exports8)).then((m) => new m.NativePurchasesWeb())
   });
 
   // src/premium.js
@@ -4328,6 +4761,11 @@
     // ── iconos finos para medallas, récords y alimentos ──
     flame: '<path d="M12 21c-3.6 0-6-2.4-6-5.7 0-3.3 2.3-5 3.4-7.6.5 1.6 1.4 2.6 2.4 3.1C12 7 13.4 4.6 15.3 3c-.3 3 3 5.5 3 9.9 0 4.6-2.7 8.1-6.3 8.1z"/><path d="M12 21c-1.6 0-2.7-1.1-2.7-2.6 0-1.7 1.6-2.6 2.3-4 .9 1.1 3.1 2 3.1 4 0 1.5-1.1 2.6-2.7 2.6z"/>',
     send: '<path d="M4.5 12 20 4.5l-4.2 15-4.3-6.2z"/><path d="M11.5 13.3 20 4.5"/>',
+    drop: '<path d="M12 3.2c3.3 4 6 7.4 6 10.6a6 6 0 0 1-12 0c0-3.2 2.7-6.6 6-10.6z"/>',
+    star: '<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"/>',
+    run: '<circle cx="14.5" cy="4.8" r="1.8"/><path d="m9 21 2.6-5.6 2.9 2.4V22M7 11.5l3-3.3 3.6.6 2.3 3.2 2.6.7M11.6 15.4 10.2 9"/>',
+    heart: '<path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/>',
+    steps: '<path d="M8.5 3.5c1.6 0 2.4 1.8 2.4 4s-.9 4-2.4 4-2.4-1.5-2.4-3.6.8-4.4 2.4-4.4zM6.5 14h4l-.4 2.5a2 2 0 0 1-3.5.2zM15.5 8c1.6 0 2.4 1.8 2.4 4s-.9 4-2.4 4-2.4-1.5-2.4-3.6S13.9 8 15.5 8zM13.5 18.5h4l-.4 2a2 2 0 0 1-3.6.1z"/>',
     bolt: '<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>',
     pen: '<path d="M4 20l1.2-4.6L16 4.6a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14.5 6.1l3.4 3.4M4 20h7"/>',
     calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -4524,8 +4962,20 @@
     if (src) e.src = src;
     return e;
   }
+  var WATER_IDS = /* @__PURE__ */ new Set(["agua", "agua-botella", "agua-litro", "agua-grande"]);
   function addEntries(items, meal, date = ui.date, src) {
     const st = getState();
+    const water = items.filter((it) => WATER_IDS.has(it.food?.id));
+    if (water.length) {
+      const ml = water.reduce((a, it) => a + Math.round((it.food.grams || 250) * it.mult), 0);
+      setWater(date, waterFor(date) + ml);
+      items = items.filter((it) => !WATER_IDS.has(it.food?.id));
+      if (!items.length) {
+        tap(true);
+        toast(`+${(ml / 1e3).toLocaleString("es-ES", { maximumFractionDigits: 2 })} L de agua`);
+        return;
+      }
+    }
     const added = items.map((it) => entryFromItem(it, meal, date, src));
     st.entries.push(...added);
     save();
@@ -4661,12 +5111,52 @@
   function vMark(size = 22) {
     return `<svg class="vmark" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="vm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FAFAF8"/><stop offset=".3" stop-color="#B9BCC2"/><stop offset=".52" stop-color="#5E636B"/><stop offset=".72" stop-color="#DCDEE2"/><stop offset="1" stop-color="#7E838B"/></linearGradient></defs><path d="M10 12h12l10 29 10-29h12L38 53H26z" fill="url(#vm)"/></svg>`;
   }
+  var STEP_BASE = { sedentario: 3e3, ligero: 5e3, moderado: 7e3, alto: 9e3 };
+  function stepsExtra(steps) {
+    if (!isPremium()) return 0;
+    const p = getState().profile || {};
+    return stepsKcal(Math.max(0, steps - (STEP_BASE[p.activity] ?? 5e3)), p.weight);
+  }
+  var liters = (ml) => (Math.round(ml / 50) / 20).toLocaleString("es-ES", { maximumFractionDigits: 2 });
+  function waterCard() {
+    const ml = waterFor(ui.date);
+    const goal = waterTarget();
+    const n = Math.min(14, Math.round(goal / GLASS));
+    const filled = Math.floor(ml / GLASS);
+    return `<section class="card water">
+    <div class="w-h"><span class="wt">${icon("drop")} Agua</span><b>${liters(ml)} <small>/ ${liters(goal)} L</small></b></div>
+    <div class="glasses">${Array.from({ length: Math.max(n, filled) }, (_, i) => `<button class="gl ${i < filled ? "on" : ""}" data-act="water" data-n="${i + 1}" aria-label="${i + 1} ${i ? "vasos" : "vaso"}">${icon("glass")}</button>`).join("")}</div>
+    <p class="hint">Toca un vaso por cada 250 ml${ml >= goal ? " \xB7 \xA1objetivo cumplido!" : ""}</p>
+  </section>`;
+  }
+  function activityCard(b) {
+    const list = exerciseFor(ui.date);
+    const st = getState();
+    const hc = st.health?.on && isPremium();
+    return `<section class="card activity">
+    <div class="w-h"><span class="wt">${icon("run")} Ejercicio</span><b>${b.ex + b.stepK ? `+${n0(b.ex + b.stepK)} <small>kcal</small>` : "<small>Nada a\xFAn</small>"}</b></div>
+    ${list.map((x) => `<button class="entry" data-act="ex-edit" data-id="${x.id}"><span class="ce">${icon(x.src === "health" ? "heart" : "run")}</span><span class="en">${esc(x.name)}</span><span class="el">${x.minutes} min</span><span class="ek">${n0(x.kcal)}</span></button>`).join("")}
+    ${hc ? `<div class="steps-row">${icon("steps")}<span><b>${n0(b.steps)}</b> pasos${b.stepK ? ` \xB7 +${n0(b.stepK)} kcal extra` : ""}</span><button class="linkish" data-act="health-sync">Actualizar</button></div>` : ""}
+    <div class="row2">
+      <button class="btn" data-act="ex-new">${icon("plus")} A\xF1adir ejercicio</button>
+      ${hc ? "" : `<button class="btn ${isPremium() ? "" : "locked"}" data-act="health-on">${icon("steps")} Contar pasos${isPremium() ? "" : ' <i class="lock-mini">Premium</i>'}</button>`}
+    </div>
+    ${b.extra && b.share < 1 ? `<p class="hint">Se suma ${b.share ? "la mitad" : "nada"} de lo quemado a tu objetivo (lo puedes cambiar en Ajustes).</p>` : ""}
+  </section>`;
+  }
+  function favChips() {
+    const favs = getState().favorites || [];
+    if (!favs.length) return "";
+    return `<section class="sugg"><div class="sec-h">${icon("star")} Tus favoritas</div>
+    <div class="chips scroll">${favs.map((f) => `<button class="chip add fav" data-act="fav-add" data-id="${f.id}">${icon("plus")} ${esc(f.name)} <small>${n0(f.items.reduce((a, it) => a + nutrients(it.food, it.mult).kcal, 0))}</small></button>`).join("")}</div></section>`;
+  }
   function renderHoy() {
     const st = getState();
     const tg = st.profile.target;
     const list = entriesFor(ui.date);
     const t = totals(list);
-    const left = tg.kcal - t.kcal;
+    const b = dayBudget(ui.date, stepsExtra);
+    const left = b.budget - t.kcal;
     const curMeal = defaultMeal();
     const sugg = habitSuggestions(curMeal, ui.date);
     const s = streak();
@@ -4688,16 +5178,18 @@
     </div>
   </header>
   <section class="summary">
-    <div class="ring-wrap">${ring(t.kcal / tg.kcal)}
+    <div class="ring-wrap">${ring(t.kcal / (b.budget || tg.kcal))}
       <div class="ring-text"><b data-count="${Math.round(Math.abs(left))}">${n0(Math.abs(left))}</b><span>${left >= 0 ? "kcal disponibles" : "kcal de m\xE1s"}</span></div>
     </div>
     <div class="sum-side">
       <div class="kv"><span>Comido</span><b>${n0(t.kcal)}</b></div>
       <div class="kv"><span>Objetivo</span><b>${n0(tg.kcal)}</b></div>
+      ${b.extra ? `<div class="kv ex"><span>Ejercicio</span><b>+${n0(b.extra)}</b></div>` : ""}
       <div class="kv"><span>${left >= 0 ? "Te quedan" : "Te has pasado"}</span><b>${n0(Math.abs(left))}</b></div>
     </div>
     <div class="macros">${macroBar("Prote\xEDna", t.p, tg.p, "pr")}${macroBar("Hidratos", t.c, tg.c, "hc")}${macroBar("Grasa", t.f, tg.f, "gr")}</div>
   </section>
+  ${favChips()}
   ${sugg.length ? `<section class="sugg">
     <div class="sec-h">Lo de siempre en ${esc(mealName(curMeal).toLowerCase())}</div>
     <div class="chips scroll">${sugg.map((e) => `<button class="chip add" data-act="habit" data-id="${e.id}">${icon("plus")} ${esc(e.food.name)} <small>${e.kcal}</small></button>`).join("")}</div>
@@ -4708,7 +5200,9 @@
     <p>Pulsa el micr\xF3fono y dilo como te salga. O prueba con un ejemplo:</p>
     <div class="chips center">${["Un caf\xE9 con leche y una tostada con tomate", "Lentejas, pan y un yogur", "Una ca\xF1a y una raci\xF3n de bravas"].map((x) => `<button class="chip ex" data-act="example" data-t="${esc(x)}">\xAB${esc(x)}\xBB</button>`).join("")}</div>
   </section>` : ""}
-  <section class="meals">${MEALS.map((m) => renderMeal(m, list.filter((e) => e.meal === m.id))).join("")}</section>`;
+  <section class="meals">${MEALS.map((m) => renderMeal(m, list.filter((e) => e.meal === m.id))).join("")}</section>
+  ${waterCard()}
+  ${activityCard(b)}`;
   }
   function renderMeal(m, list) {
     const t = totals(list);
@@ -4717,6 +5211,7 @@
     <div class="meal-h">
       <span class="mi">${icon(m.id)}</span>
       <div class="mt"><b>${m.name}</b>${list.length ? `<small>${n0(t.kcal)} kcal \xB7 P ${Math.round(t.p)} \xB7 HC ${Math.round(t.c)} \xB7 G ${Math.round(t.f)}</small>` : "<small>Sin apuntar</small>"}</div>
+      ${list.length ? `<button class="icon-btn soft" data-act="fav-from-meal" data-meal="${m.id}" aria-label="Guardar ${m.name.toLowerCase()} como favorita">${icon("star")}</button>` : ""}
       <button class="icon-btn soft" data-act="meal-add" data-meal="${m.id}" aria-label="A\xF1adir a ${m.name}">${icon("plus")}</button>
     </div>
     ${list.map((e) => `<button class="entry ${ui.flash?.has(e.id) ? "flash" : ""}" data-act="edit" data-id="${e.id}">
@@ -4834,6 +5329,20 @@
     <button class="btn" data-act="edit-profile">Cambiar datos y objetivo</button>
   </section>
   <section class="card">
+    <h3>${icon("run")} Ejercicio y agua</h3>
+    <div class="lbl">Calor\xEDas del ejercicio que se suman a tu objetivo</div>
+    <div class="chips">${[[1, "Todas"], [0.5, "La mitad"], [0, "Ninguna"]].map(([v, l]) => `<button class="chip ${(st.settings.exShare ?? 1) === v ? "on" : ""}" data-act="exshare" data-v="${v}">${l}</button>`).join("")}</div>
+    <p class="hint">\xABLa mitad\xBB es m\xE1s prudente: los c\xE1lculos de ejercicio suelen pasarse un poco.</p>
+    <div class="lbl">Objetivo de agua al d\xEDa</div>
+    <div class="chips">${[[0, `Autom\xE1tico (${liters(waterGoal(st.profile?.weight))} L)`], [1500, "1,5 L"], [2e3, "2 L"], [2500, "2,5 L"], [3e3, "3 L"]].map(([v, l]) => `<button class="chip ${(st.settings.waterGoal || 0) === v ? "on" : ""}" data-act="water-goal" data-v="${v}">${l}</button>`).join("")}</div>
+    <div class="lbl">Pasos y entrenamientos (Health Connect)</div>
+    ${!isPremium() ? `<button class="btn locked" data-act="health-on">${icon("steps")} Conectar <i class="lock-mini">Premium</i></button>` : st.health?.on ? `<p class="hint">Conectado. ${st.health.last ? `\xDAltima lectura: ${new Date(st.health.last).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.` : ""}</p><div class="row2"><button class="btn" data-act="health-sync">Actualizar ahora</button><button class="btn" data-act="health-off">Desconectar</button></div><button class="linkish" data-act="health-settings">Permisos en Health Connect</button>` : `<button class="btn" data-act="health-on">${icon("steps")} Conectar</button>`}
+  </section>
+  ${(st.favorites || []).length ? `<section class="card">
+    <h3>${icon("star")} Comidas favoritas</h3>
+    ${st.favorites.map((f) => `<div class="fav-row"><span>${esc(f.name)} <small>${f.items.length} ${f.items.length === 1 ? "alimento" : "alimentos"}</small></span><button class="icon-btn" data-act="fav-del" data-id="${f.id}" aria-label="Borrar ${esc(f.name)}">${icon("close")}</button></div>`).join("")}
+  </section>` : ""}
+  <section class="card">
     <h3>Avisos</h3>
     <label class="switch"><input type="checkbox" data-act="reminders" ${st.settings.reminders ? "checked" : ""} ${isNative ? "" : "disabled"}><span>Recordarme apuntar desayuno, comida y cena</span></label>
     <p class="hint">${isNative ? "Llegan un rato despu\xE9s de tu hora habitual y se ajustan solos con el tiempo." : "Los avisos funcionan en la app instalada."}</p>
@@ -4859,6 +5368,49 @@
   </section>
   <p class="fine center" data-act="ver-tap">${esc(APP_NAME)} \xB7 versi\xF3n 1.0</p>`;
   }
+  var EX_MINUTES = [15, 30, 45, 60, 90, 120];
+  var QUICK_EX = ["caminar", "correr", "padel", "gimnasio", "bici", "natacion", "futbol", "spinning", "senderismo", "yoga", "baile", "casa"];
+  function sheetExercise(s) {
+    const tot = s.items.reduce((a, x) => a + x.kcal, 0);
+    return `<h2>\xBFEst\xE1 bien as\xED?</h2>
+  ${s.text ? `<p class="said">\xAB${esc(s.text)}\xBB</p>` : ""}
+  <div class="items">${s.items.map((x, i) => `<div class="item">
+    <div class="item-h"><span class="ce big">${icon("run")}</span><div><b>${esc(x.name)}</b>${x.estimated ? ' <i class="badge">\u2248 duraci\xF3n estimada</i>' : ""}<div class="el">${x.minutes} min</div></div>
+      <div class="ik">${n0(x.kcal)}<small>kcal</small></div>
+      <button class="icon-btn" data-act="ex-item-del" data-i="${i}" aria-label="Quitar">${icon("close")}</button></div>
+    ${x.steps ? "" : `<div class="lbl">Duraci\xF3n</div><div class="chips">${EX_MINUTES.map((m) => `<button class="chip ${m === x.minutes ? "on" : ""}" data-act="ex-min" data-i="${i}" data-m="${m}">${m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60}` : `${m / 60} h`}</button>`).join("")}</div>`}
+  </div>`).join("")}</div>
+  <p class="hint">Calor\xEDas estimadas con tu peso (${fmtNum(getState().profile?.weight || 70)} kg) y el tipo de actividad.</p>
+  ${s.items.length ? `<button class="btn primary wide big" data-act="ex-ok">A\xF1adir ejercicio \xB7 ${n0(tot)} kcal</button>` : ""}`;
+  }
+  function sheetExNew() {
+    return `<h2>A\xF1adir ejercicio</h2>
+  <p class="hint">Elige la actividad, o escr\xEDbela abajo como la dir\xEDas: \xABuna hora de p\xE1del\xBB, \xABcorrer 5 km\xBB, \xAB10.000 pasos\xBB.</p>
+  <div class="chips">${QUICK_EX.map((id) => ACTIVITIES.find((a) => a.id === id)).filter(Boolean).map((a) => `<button class="chip" data-act="ex-pick" data-id="${a.id}">${esc(a.name)}</button>`).join("")}</div>`;
+  }
+  function sheetExEdit(s) {
+    const x = (getState().exercise || []).find((e) => e.id === s.id);
+    if (!x) return "<p>Ya no existe.</p>";
+    return `<h2>${icon("run")} ${esc(x.name)}</h2><p class="el">${x.minutes} min \xB7 ${n0(x.kcal)} kcal${x.src === "health" ? " \xB7 desde Health Connect" : ""}</p>
+  ${x.activity && x.activity !== "pasos" && x.src !== "health" ? `<div class="lbl">Duraci\xF3n</div><div class="chips">${EX_MINUTES.map((m) => `<button class="chip ${m === x.minutes ? "on" : ""}" data-act="ex-set" data-m="${m}">${m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60}` : `${m / 60} h`}</button>`).join("")}</div>` : ""}
+  <button class="btn danger wide" data-act="ex-remove">Quitar</button>`;
+  }
+  function sheetFavSave(s) {
+    const kcal = s.items.reduce((a, it) => a + nutrients(it.food, it.mult).kcal, 0);
+    return `<h2>${icon("star")} Guardar como favorita</h2>
+  <p class="hint">${s.items.map((it) => esc(it.food.name)).join(" \xB7 ")} \xB7 ${n0(kcal)} kcal</p>
+  <label class="fl">Nombre<input id="favname" value="${esc(s.name || "")}" placeholder="Mi desayuno" maxlength="40" autocomplete="off"></label>
+  <button class="btn primary wide big" data-act="fav-do">Guardar</button>`;
+  }
+  function sheetHealth() {
+    return `<h2>${icon("steps")} Pasos y entrenamientos</h2>
+  <p>Con tu permiso, ${esc(APP_NAME)} lee de <b>Health Connect</b> los pasos y los entrenamientos que registran tu m\xF3vil o tu reloj.</p>
+  <ul class="plain"><li>Solo se leen <b>pasos</b> y <b>entrenamientos</b>. No se escribe nada.</li>
+  <li>Los datos se quedan en tu m\xF3vil: no se env\xEDan a ning\xFAn servidor.</li>
+  <li>Solo suman los pasos que pasan de lo normal para tu nivel de actividad, que ya est\xE1 en tu objetivo.</li>
+  <li>Puedes quitar el permiso cuando quieras desde Health Connect.</li></ul>
+  <button class="btn primary wide big" data-act="health-do">Conectar con Health Connect</button>`;
+  }
   function openSheet(s) {
     ui.sheet = s;
     renderSheet();
@@ -4883,6 +5435,11 @@
       newfood: sheetNewFood,
       paywall: sheetPaywall,
       promo: sheetPromo,
+      exercise: sheetExercise,
+      exnew: sheetExNew,
+      exedit: sheetExEdit,
+      favsave: sheetFavSave,
+      health: sheetHealth,
       medalla: sheetMedal,
       thinking: sheetThinking,
       photosrc: sheetPhotoSource,
@@ -4943,7 +5500,8 @@
       ${s.finding === i ? `<div class="inline-search"><input id="rq" placeholder="Escribe el alimento" value="${esc(s.findQ || "")}" autocomplete="off"><div class="rres">${(s.findQ ? search(s.findQ, ctx(), 6) : []).map((f, k) => `<button class="rr" data-act="review-set" data-i="${i}" data-k="${k}">${esc(f.name)} <small>${esc(f.portion)} \xB7 ${f.kcal} kcal</small></button>`).join("")}</div></div>` : ""}
     </div>`).join("")}
   </div>
-  ${items.length ? `<button class="btn primary wide big" data-act="review-ok">A\xF1adir a ${esc(mealName(s.meal).toLowerCase())} \xB7 ${n0(tot)} kcal</button>` : '<p class="hint">Prueba con algo como \xABun bocadillo de jam\xF3n y una ca\xF1a\xBB o b\xFAscalo en la pesta\xF1a Buscar.</p>'}`;
+  ${items.length ? `<button class="btn primary wide big" data-act="review-ok">A\xF1adir a ${esc(mealName(s.meal).toLowerCase())} \xB7 ${n0(tot)} kcal</button>
+    ${items.length ? `<button class="linkish center" data-act="fav-from-review">${icon("star")} Guardar como favorita</button>` : ""}` : '<p class="hint">Prueba con algo como \xABun bocadillo de jam\xF3n y una ca\xF1a\xBB o b\xFAscalo en la pesta\xF1a Buscar.</p>'}`;
   }
   function sheetEdit(s) {
     const e = getState().entries.find((x) => x.id === s.id);
@@ -5012,7 +5570,7 @@
     const plans = s.plans || [];
     const sel = s.sel || "anual";
     const ps = premiumStatus();
-    const reason = { foto: "La foto del plato es Premium.", ia: "Entender frases dif\xEDciles con IA es Premium." }[s.reason] || "";
+    const reason = { foto: "La foto del plato es Premium.", ia: "Entender frases dif\xEDciles con IA es Premium.", health: "Contar los pasos y entrenamientos del m\xF3vil es Premium." }[s.reason] || "";
     const native = s.billing;
     const chosen = plans.find((p) => p.id === sel) || plans[0];
     let cta = native ? `Empezar ${TRIAL_DAYS} d\xEDas gratis` : "Pr\xF3ximamente en Google Play";
@@ -5020,6 +5578,7 @@
   <ul class="perks">
     <li><span>${icon("camera")}</span><div><b>Foto del plato</b><small>Haz una foto y la IA reconoce cada alimento y su cantidad.</small></div></li>
     <li><span>${icon("spark")}</span><div><b>IA que lo entiende todo</b><small>\xABMedio plato de fabada y un cul\xEDn de sidra\xBB: sin buscar nada.</small></div></li>
+    <li><span>${icon("steps")}</span><div><b>Pasos y entrenamientos</b><small>Suma lo que registran tu m\xF3vil o tu reloj con Health Connect.</small></div></li>
     <li><span>${icon("chart")}</span><div><b>Todo lo gratis, sin l\xEDmites</b><small>Voz, esc\xE1ner, recetas, carta y logros siguen siendo gratis siempre.</small></div></li>
   </ul>
   <div class="plans">${plans.map((p) => `<button class="plan ${p.id === sel ? "on" : ""}" data-act="plan" data-id="${p.id}">
@@ -5152,6 +5711,11 @@
   }
   async function interpret(text, meal) {
     const m = meal || defaultMeal();
+    const sp = splitFoodAndExercise(text, getState().profile?.weight);
+    if (sp.exercise.length) {
+      openSheet({ type: "exercise", text, items: sp.exercise, after: sp.foodText, meal: m });
+      return;
+    }
     const local = parseMeal(text, ctx());
     const doubtful = !local.length || local.some((it) => it.estimated);
     if (doubtful && aiReady()) {
@@ -5219,7 +5783,196 @@
     recalc(it);
     openSheet({ type: "review", items: [it], meal: defaultMeal(), text: p.name });
   }
+  var HC_MAP = {
+    running: "correr",
+    runningTreadmill: "cinta",
+    walking: "caminar",
+    hiking: "senderismo",
+    cycling: "bici",
+    bikingStationary: "spinning",
+    swimming: "natacion",
+    swimmingPool: "natacion",
+    swimmingOpenWater: "natacion",
+    soccer: "futbol",
+    tennis: "tenis",
+    paddleSports: "remo",
+    racquetball: "padel",
+    squash: "squash",
+    basketball: "baloncesto",
+    volleyball: "voleibol",
+    yoga: "yoga",
+    pilates: "pilates",
+    dance: "baile",
+    dancing: "baile",
+    traditionalStrengthTraining: "gimnasio",
+    functionalStrengthTraining: "gimnasio",
+    strengthTraining: "gimnasio",
+    weightlifting: "gimnasio",
+    crossTraining: "crossfit",
+    highIntensityIntervalTraining: "crossfit",
+    elliptical: "eliptica",
+    rowing: "remo",
+    rowingMachine: "remo",
+    boxing: "boxeo",
+    martialArts: "artes-marciales",
+    climbing: "escalada",
+    rockClimbing: "escalada",
+    golf: "golf",
+    jumpRope: "comba",
+    stairClimbing: "escaleras",
+    skiing: "esqui",
+    snowboarding: "esqui",
+    surfing: "surf"
+  };
+  async function healthSync(quiet = true) {
+    const st = getState();
+    if (!st.health?.on || !isPremium()) return;
+    try {
+      const { steps, workouts } = await healthRead(7);
+      st.health.steps = { ...st.health.steps || {}, ...steps };
+      st.health.last = Date.now();
+      const have = new Set((st.exercise || []).filter((x) => x.hcId).map((x) => x.hcId));
+      const kg = st.profile?.weight;
+      for (const w of workouts) {
+        if (have.has(w.id) || !w.minutes) continue;
+        const a = ACTIVITIES.find((x) => x.id === HC_MAP[w.type]) || { id: "otro", name: "Entrenamiento", met: 5 };
+        st.exercise.push({ id: uid(), hcId: w.id, date: w.date, activity: a.id, name: a.name, minutes: w.minutes, kcal: kcalFor(a.met, w.minutes, kg), src: "health" });
+      }
+      save();
+      if (!quiet) toast("Pasos actualizados");
+    } catch {
+      if (!quiet) toast("No se han podido leer los datos de Health Connect.");
+    }
+  }
   var actions = {
+    water: (el) => {
+      const n = +el.dataset.n;
+      const filled = Math.floor(waterFor(ui.date) / GLASS);
+      setWater(ui.date, (n === filled ? n - 1 : n) * GLASS);
+      tap();
+    },
+    "ex-new": () => openSheet({ type: "exnew" }),
+    "ex-pick": (el) => {
+      const a = ACTIVITIES.find((x) => x.id === el.dataset.id);
+      const kg = getState().profile?.weight;
+      openSheet({ type: "exercise", items: [{ activity: a.id, name: a.name, met: a.met, minutes: 30, kcal: kcalFor(a.met, 30, kg) }], meal: defaultMeal() });
+    },
+    "ex-min": (el) => {
+      const x = ui.sheet.items[+el.dataset.i];
+      const a = ACTIVITIES.find((y) => y.id === x.activity);
+      x.minutes = +el.dataset.m;
+      x.estimated = false;
+      if (a) x.kcal = kcalFor(a.met, x.minutes, getState().profile?.weight);
+      renderSheet();
+    },
+    "ex-item-del": (el) => {
+      ui.sheet.items.splice(+el.dataset.i, 1);
+      renderSheet();
+    },
+    "ex-ok": () => {
+      const s = ui.sheet;
+      addExercise(s.items, ui.date);
+      tap(true);
+      toast(`${s.items.length === 1 ? s.items[0].name : `${s.items.length} actividades`} \xB7 +${n0(s.items.reduce((a, x) => a + x.kcal, 0))} kcal`);
+      if (s.after) interpret(s.after, s.meal);
+      else {
+        closeSheet();
+        setTimeout(celebrate, 450);
+      }
+    },
+    "ex-edit": (el) => openSheet({ type: "exedit", id: el.dataset.id }),
+    "ex-set": (el) => {
+      const x = getState().exercise.find((e) => e.id === ui.sheet.id);
+      const a = ACTIVITIES.find((y) => y.id === x.activity);
+      x.minutes = +el.dataset.m;
+      if (a) x.kcal = kcalFor(a.met, x.minutes, getState().profile?.weight);
+      save();
+      renderSheet();
+    },
+    "ex-remove": () => {
+      const st = getState();
+      st.exercise = st.exercise.filter((e) => e.id !== ui.sheet.id);
+      save();
+      closeSheet();
+    },
+    "fav-from-review": () => {
+      const s = ui.sheet;
+      const items = s.items.map((it) => ({ food: it.food, mult: it.mult }));
+      openSheet({ type: "favsave", items, meal: s.meal, back: s });
+    },
+    "fav-from-meal": (el) => {
+      const list = entriesFor(ui.date).filter((e) => e.meal === el.dataset.meal);
+      openSheet({ type: "favsave", items: list.map((e) => ({ food: e.food, mult: e.mult })), meal: el.dataset.meal, name: mealName(el.dataset.meal) });
+    },
+    "fav-do": () => {
+      const s = ui.sheet;
+      const name = (document.getElementById("favname").value || "").trim() || mealName(s.meal);
+      const st = getState();
+      if (!st.favorites) st.favorites = [];
+      st.favorites.push({ id: uid(), name, meal: s.meal, items: s.items.map((it) => ({ food: it.food, mult: it.mult })) });
+      save();
+      toast(`Guardada: ${name}`);
+      if (s.back) openSheet(s.back);
+      else closeSheet();
+    },
+    "fav-add": (el) => {
+      const f = (getState().favorites || []).find((x) => x.id === el.dataset.id);
+      if (!f) return;
+      const items = f.items.map((it) => {
+        const x = { food: it.food, mult: it.mult, alts: [] };
+        recalc(x);
+        return x;
+      });
+      addEntries(items, defaultMeal());
+    },
+    "fav-del": (el) => {
+      const st = getState();
+      st.favorites = (st.favorites || []).filter((x) => x.id !== el.dataset.id);
+      save();
+    },
+    "health-on": () => {
+      if (!isPremium()) {
+        openPaywall("health");
+        return;
+      }
+      openSheet({ type: "health" });
+    },
+    "health-do": async () => {
+      const r = await healthConnect();
+      if (!r.ok) {
+        closeSheet();
+        if (r.reason === "web") toast("Los pasos solo se leen en la app instalada.");
+        else if (r.reason === "permiso") toast("Sin permiso para leer los pasos. Puedes darlo desde Health Connect.");
+        else {
+          toast("Instala o actualiza Health Connect para usar esta funci\xF3n.");
+          healthSettings();
+        }
+        return;
+      }
+      const st = getState();
+      st.health = { ...st.health || {}, on: true };
+      save();
+      closeSheet();
+      await healthSync(false);
+    },
+    "health-sync": () => healthSync(false),
+    "health-off": () => {
+      const st = getState();
+      st.health = { ...st.health || {}, on: false };
+      save();
+      toast("Pasos desconectados");
+    },
+    "health-settings": () => healthSettings(),
+    exshare: (el) => {
+      const st = getState();
+      st.settings.exShare = +el.dataset.v;
+      save();
+    },
+    "water-goal": (el) => {
+      const st = getState();
+      st.settings.waterGoal = +el.dataset.v || 0;
+      save();
+    },
     tab: (el) => {
       ui.tab = el.dataset.tab;
       ui.forcedMeal = null;
@@ -5815,13 +6568,27 @@
     });
     App.addListener("appStateChange", ({ isActive }) => {
       if (!isActive) return;
-      refresh().then(() => render());
+      refresh().then(() => {
+        render();
+        healthSync();
+      });
       if (ui.date !== todayStr() && ui.date === addDays(todayStr(), -1)) {
         ui.date = todayStr();
         render();
       }
     });
     refresh().then(() => render());
+  }
+  setMirror((json) => backupSave(json));
+  if (isNative) {
+    if (hasLocalData()) backupSave(JSON.stringify(getState()));
+    else backupLoad().then((json) => {
+      if (json && restoreFromJson(json)) {
+        render();
+        toast("Datos recuperados de tu copia de seguridad");
+      }
+    });
+    healthSync();
   }
   onChange(() => {
     if (!ui.sheet || ui.sheet.type !== "profile") render();

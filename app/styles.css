@@ -543,3 +543,26 @@ h1, h2, .page-h h1, .hello h1, #sheet h2, .card-h h3, .card > h3 { font-family: 
 .w-art .plate { filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .55)) drop-shadow(0 0 30px rgba(217, 188, 130, .18)); }
 .dnav .icon-btn { flex: none; min-width: 40px; }
 .ai-note .ai-report { color: inherit; text-decoration: underline; white-space: nowrap; }
+/* Agua y ejercicio */
+.card.water, .card.activity { margin-top: 14px; }
+.w-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.w-h .wt { display: inline-flex; align-items: center; gap: 8px; font-family: var(--serif); font-size: 18px; color: var(--text); }
+.w-h .wt svg { width: 20px; height: 20px; color: var(--champ-solid, #D9BC82); }
+.w-h b { font-size: 16px; } .w-h small { color: var(--muted); font-weight: 500; }
+.glasses { display: flex; flex-wrap: wrap; gap: 6px; }
+.gl { width: 36px; height: 44px; border-radius: 10px; border: 1px solid rgba(217, 188, 130, .25); background: rgba(255, 255, 255, .03); color: rgba(217, 188, 130, .35); display: grid; place-items: center; padding: 0; transition: transform .15s ease, background .2s ease; }
+.gl svg { width: 22px; height: 22px; }
+.gl.on { background: linear-gradient(180deg, rgba(120, 180, 230, .18), rgba(120, 180, 230, .32)); color: #9CCBF0; border-color: rgba(156, 203, 240, .5); }
+.gl:active { transform: scale(.92); }
+.steps-row { display: flex; align-items: center; gap: 10px; padding: 10px 2px; color: var(--text); }
+.steps-row svg { width: 20px; height: 20px; color: #D9BC82; } .steps-row span { flex: 1; } .steps-row .linkish { margin: 0; }
+.activity .row2 { margin-top: 10px; }
+.btn.locked { opacity: .85; }
+.lock-mini { font-style: normal; font-size: 10.5px; font-weight: 800; color: #1A1408; background: #E6CF9A; border-radius: 999px; padding: 2px 7px; margin-left: 4px; }
+.kv.ex b { color: #9FD8A8; }
+.chip.fav svg { color: #D9BC82; }
+.sec-h svg { width: 15px; height: 15px; vertical-align: -2px; color: #D9BC82; }
+.fav-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-top: 1px solid rgba(255, 255, 255, .06); }
+.fav-row small { color: var(--muted); margin-left: 6px; }
+ul.plain { padding-left: 18px; margin: 10px 0 16px; color: var(--muted); line-height: 1.5; } ul.plain b { color: var(--text); }
+.card h3 svg { width: 18px; height: 18px; vertical-align: -3px; color: #D9BC82; }
