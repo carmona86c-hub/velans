@@ -4399,8 +4399,9 @@
     <div class="cin">
       <input id="say" name="say" placeholder="${ui.forcedMeal ? `A\xF1adir a ${esc(mealName(ui.forcedMeal).toLowerCase())}\u2026` : "\xBFQu\xE9 has comido?"}" value="${esc(ui.composer)}" autocomplete="off" enterkeyhint="send">
       <button type="button" class="cam" data-act="photo" aria-label="Foto del plato">${icon("camera")}</button>
+      <button type="submit" class="snd ${(ui.composer || "").trim() ? "on" : ""}" aria-label="Enviar">${icon("send")}</button>
     </div>
-    ${sendOrMic()}
+    <button type="button" class="mic ${ui.busy ? "busy" : ""}" data-act="voice" aria-label="Dictar">${icon("mic")}</button>
   </form>` : ""}
   <nav class="tabs">${tabs.map(([k, i, t]) => `<button class="${ui.tab === k ? "on" : ""}" data-act="tab" data-tab="${k}">${icon(i)}<span>${t}</span></button>`).join("")}</nav>`;
     ui.flash = null;
@@ -4417,10 +4418,6 @@
       }
     }
     countUp();
-  }
-  function sendOrMic() {
-    const has = !!(ui.composer || "").trim();
-    return has ? `<button type="submit" class="mic send" aria-label="Enviar">${icon("send")}</button>` : `<button type="button" class="mic ${ui.busy ? "busy" : ""}" data-act="voice" aria-label="Dictar">${icon("mic")}</button>`;
   }
   function countUp() {
     const el = $root.querySelector("[data-count]");
@@ -4922,10 +4919,7 @@
     if (el.id === "say") {
       const had = !!(ui.composer || "").trim();
       ui.composer = el.value;
-      if (had !== !!el.value.trim()) {
-        const b = el.form?.querySelector(".mic");
-        if (b) b.outerHTML = sendOrMic();
-      }
+      if (had !== !!el.value.trim()) el.form?.querySelector(".snd")?.classList.toggle("on", !!el.value.trim());
     }
     if (el.id === "rq" || el.id === "eq") {
       ui.sheet.findQ = el.value;

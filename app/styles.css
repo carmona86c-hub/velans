@@ -516,3 +516,12 @@ h1, h2, .page-h h1, .hello h1, #sheet h2, .card-h h3, .card > h3 { font-family: 
 .perks li > span { color: var(--gold-2); background: #22231F !important; }
 .prem-v { display: grid; place-items: center; margin: 10px 0 6px; } .prem-v .vmark { filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(217,188,130,.25)); }
 .mic.send .ico { width: 25px; height: 25px; margin-left: -2px; }
+
+/* Campo de texto: cámara + enviar dentro del campo */
+.cin input { padding-right: 96px; }
+.cin input:focus { border-color: var(--gold-3); }
+.cam { right: 50px; }
+.snd { position: absolute; right: 6px; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #6B6D75; transition: background .2s, color .2s, transform .2s; }
+.snd .ico { width: 21px; height: 21px; }
+.snd.on { background: var(--champ); color: #17130B; transform: scale(1.04); box-shadow: 0 4px 12px rgba(217,188,130,.3); }
+.empty h3, .empty-state h3 { font-family: var(--serif); font-weight: 600; }
