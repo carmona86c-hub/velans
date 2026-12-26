@@ -4221,7 +4221,7 @@
     }
     return st.settings.deviceId;
   }
-  async function call(path, body, timeout = 2e4) {
+  async function call(path, body, timeout = 2e4, raw = false) {
     const { url, key, promo, play } = aiConfig();
     if (!url) throw new Error("sin-servidor");
     const ctrl = new AbortController();
@@ -4233,7 +4233,14 @@
         headers: { "Content-Type": "application/json", "X-App-Key": key, "X-Device": deviceId(), ...promo ? { "X-Promo": promo } : {}, ...play ? { "X-Play-Token": play } : {} },
         body: JSON.stringify(body)
       });
-      if (r.status === 429) throw new Error("limite");
+      if (r.status === 429) {
+        let j = {};
+        try {
+          j = await r.clone().json();
+        } catch {
+        }
+        throw new Error(j.error === "limite_nevera" ? "limite_nevera" : "limite");
+      }
       if (!r.ok) {
         let code = `http-${r.status}`;
         try {
@@ -4250,6 +4257,7 @@
         throw new Error(code);
       }
       const data = await r.json();
+      if (raw) return data;
       return Array.isArray(data.items) ? data.items : [];
     } catch (e) {
       throw new Error(e.name === "AbortError" ? "tiempo" : e.message);
@@ -4293,6 +4301,7 @@
   var aiParse = (text) => call("/api/parse", { text });
   var aiPhoto = (image, mime, note) => call("/api/photo", { image, mime, note }, 35e3);
   var aiMenu = (image, mime) => call("/api/menu", { image, mime }, 5e4);
+  var aiFridge = (image, mime, left, meal) => call("/api/fridge", { image, mime, left, meal }, 55e3, true);
   async function aiHealth() {
     const { url } = aiConfig();
     if (!url) return null;
@@ -4330,6 +4339,7 @@
       modelo: "El servidor de IA est\xE1 mal configurado (modelo). Avisa al soporte de Velan\u2019s Fitness.",
       saturado: "La IA est\xE1 saturada ahora mismo. Prueba en un minuto.",
       imagen: "No se ha podido leer la imagen. Prueba con otra foto.",
+      limite_nevera: "Ya has usado tus 5 fotos de la nevera de hoy. Ma\xF1ana tendr\xE1s m\xE1s.",
       limite_dia: "Ya has usado tus 3 fotos de etiqueta gratis de hoy. Ma\xF1ana tendr\xE1s 3 m\xE1s, o con Premium tienes 20 al d\xEDa. Tambi\xE9n puedes a\xF1adirlo a mano.",
       limite_dia_premium: "Ya has usado tus 20 fotos de etiqueta de hoy. Ma\xF1ana tendr\xE1s m\xE1s. Tambi\xE9n puedes a\xF1adirlo a mano.",
       ilegible: "No he podido leer la tabla nutricional. Haz la foto m\xE1s cerca, recta y con buena luz.",
@@ -5141,6 +5151,7 @@
     right: '<path d="m9.5 6 6 6-6 6"/>',
     close: '<path d="m6 6 12 12M18 6 6 18"/>',
     barcode: '<path d="M4 5v14M7 5v14M10.5 5v14M14 5v14M16.5 5v14M20 5v14"/>',
+    fridge: '<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M6 9.5h12M9 5.5v2M9 12.5v3"/>',
     pot: '<path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 10h2M20 10h2M9 6.5c0-1 1-1 1-2M13 6.5c0-1 1-1 1-2"/>',
     menu: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>',
     pencil: '<path d="M15.5 4.5 19.5 8.5 9 19H5v-4z"/>',
@@ -5681,6 +5692,7 @@
     <button class="tool t2" data-act="scan">${icon("barcode")}<b>C\xF3digo de barras</b><small>Gratis y sin anuncios</small></button>
     <button class="tool t3" data-act="recipe">${icon("pot")}<b>Receta casera</b><small>Calcula cada raci\xF3n</small></button>
     <button class="tool t4" data-act="menu">${icon("menu")}<b>\xBFQu\xE9 pido?</b><small>Foto de la carta del restaurante</small></button>
+    <button class="tool t5 span2" data-act="fridge">${icon("fridge")}<b>\xBFQu\xE9 cocino?</b><small>Foto de tu nevera: platos que te caben hoy</small>${isPremium() ? "" : '<i class="lock">Premium</i>'}</button>
   </div>
   <button class="linkish" data-act="newfood">${icon("pencil")} Crear un alimento a mano</button>
   ${custom.length ? `<div class="sec-h">Mis comidas, recetas y productos</div>${custom.slice().reverse().map(foodRow).join("")}` : ""}` : res.map(foodRow).join("")}`;
@@ -5865,7 +5877,8 @@
       <div class="ik">${n0(x.kcal)}<small>kcal</small></div></div>
     <button class="btn wide" data-act="sug-add" data-i="${i}">${icon("plus")} Apuntar en ${esc(mealName(s.meal).toLowerCase())}</button>
   </div>`).join("")}</div>
-  <div class="row2"><button class="btn" data-act="sug-more">Otras ideas</button><button class="btn" data-act="menu">${icon("menu")} Estoy en un restaurante</button></div>`;
+  <div class="row2"><button class="btn" data-act="sug-more">Otras ideas</button><button class="btn" data-act="menu">${icon("menu")} Estoy en un restaurante</button></div>
+  <button class="btn wide" data-act="fridge">${icon("fridge")} Mira mi nevera</button>`;
   }
   function sheetHealth() {
     return `<h2>${icon("steps")} Pasos y entrenamientos</h2>
@@ -5934,6 +5947,7 @@
       thinking: sheetThinking,
       photosrc: sheetPhotoSource,
       report: sheetReport,
+      fridge: sheetFridge,
       achievement: sheetAchievement,
       profile: () => `<h2>Tus datos</h2>${profileForm(s.draft || getState().profile, true)}`,
       export: () => `<h2>Exportar datos</h2><p class="hint">Copia este texto y gu\xE1rdalo (por ejemplo, env\xEDatelo por correo).</p><textarea class="code" readonly>${esc(JSON.stringify(getState()))}</textarea><button class="btn primary wide" data-act="copy-export">Copiar</button>`,
@@ -6082,7 +6096,7 @@
     const plans = s.plans || [];
     const sel = s.sel || "anual";
     const ps = premiumStatus();
-    const reason = { foto: "La foto del plato es Premium.", ia: "Entender frases dif\xEDciles con IA es Premium.", health: "Contar los pasos y entrenamientos del m\xF3vil es Premium.", suggest: "\xAB\xBFQu\xE9 como ahora?\xBB es Premium.", menu: "Leer la carta del restaurante con una foto es Premium." }[s.reason] || "";
+    const reason = { foto: "La foto del plato es Premium.", ia: "Entender frases dif\xEDciles con IA es Premium.", health: "Contar los pasos y entrenamientos del m\xF3vil es Premium.", suggest: "\xAB\xBFQu\xE9 como ahora?\xBB es Premium.", menu: "Leer la carta del restaurante con una foto es Premium.", fridge: "\xAB\xBFQu\xE9 cocino?\xBB con la foto de tu nevera es Premium." }[s.reason] || "";
     const native = s.billing;
     const chosen = plans.find((p) => p.id === sel) || plans[0];
     let cta = native ? `Empezar ${TRIAL_DAYS} d\xEDas gratis` : "Pr\xF3ximamente en Google Play";
@@ -6090,7 +6104,7 @@
   <ul class="perks">
     <li><span>${icon("camera")}</span><div><b>Foto del plato</b><small>Haz una foto y la IA reconoce cada alimento y su cantidad.</small></div></li>
     <li><span>${icon("spark")}</span><div><b>IA que lo entiende todo</b><small>\xABMedio plato de fabada y un cul\xEDn de sidra\xBB: sin buscar nada.</small></div></li>
-    <li><span>${icon("menu")}</span><div><b>\xBFQu\xE9 pido? y \xBFQu\xE9 como ahora?</b><small>Foto de la carta del restaurante y propuestas que caben en tu d\xEDa.</small></div></li>
+    <li><span>${icon("menu")}</span><div><b>\xBFQu\xE9 pido?, \xBFQu\xE9 cocino? y \xBFQu\xE9 como ahora?</b><small>Foto de la carta o de tu nevera, y platos que caben en tu d\xEDa.</small></div></li>
     <li><span>${icon("steps")}</span><div><b>Pasos y entrenamientos</b><small>Suma lo que registran tu m\xF3vil o tu reloj con Health Connect.</small></div></li>
     <li><span>${icon("chart")}</span><div><b>Todo lo gratis, sin l\xEDmites</b><small>Voz, esc\xE1ner, recetas, carta y logros siguen siendo gratis siempre.</small></div></li>
   </ul>
@@ -6125,6 +6139,32 @@
   <p class="fine">Lo que pusiste: ${esc(s.input || "(foto)")}<br>Lo que sali\xF3: ${esc(s.result || "")}</p>
   <label class="fl">Comentario (opcional)<textarea id="rnote" rows="3" maxlength="500" placeholder="Ej.: eran 2 croquetas, no 6"></textarea></label>
   <button class="btn primary wide" data-act="report-send">Enviar aviso</button>`;
+  }
+  function sheetFridge(s) {
+    const t = totals(entriesFor(ui.date));
+    const b = dayBudget(ui.date, stepsExtra);
+    const left = Math.round(b.budget - t.kcal);
+    const feast = isFeast(ui.date);
+    const r = s.result;
+    const fit = (k) => feast || left <= 150 ? k < 400 ? ["ligero", "l1"] : k < 750 ? ["medio", "l2"] : ["contundente", "l3"] : k <= left ? ["te cabe", "l1"] : k - left <= 150 ? ["justo", "l2"] : [`te pasas ${n0(k - left)}`, "l3"];
+    return `<h2>${icon("fridge")} \xBFQu\xE9 cocino?</h2>
+  <p class="hint">Haz una foto a tu nevera, la despensa o los ingredientes que tengas y te propongo platos que te caben en lo que te queda hoy (<b>${n0(Math.max(0, left))} kcal</b>).</p>
+  <div class="row2"><button class="btn ${r ? "" : "primary"}" data-act="fridge-photo" data-src="camera">${icon("camera")} ${r ? "Otra foto" : "Hacer foto"}</button><button class="btn" data-act="fridge-photo" data-src="gallery">${icon("gallery")} Elegir foto</button></div>
+  ${r ? `${r.ingredients?.length ? `<p class="fine">He visto: ${r.ingredients.map(esc).join(", ")}.</p>` : ""}
+  <div class="items">${r.recipes?.length ? r.recipes.map((x, i) => {
+      const f = fit(x.kcal);
+      return `<div class="item idea">
+    <div class="item-h"><span class="ce big">${icon("pot")}</span><div><b>${esc(x.name)}</b>
+      <div class="el"><i class="lvl ${f[1]}">${f[0]}</i> ${esc(x.portion)}${x.minutes ? ` \xB7 ${x.minutes} min` : ""}</div>
+      <div class="el">P ${fmtNum(x.p)} \xB7 HC ${fmtNum(x.c)} \xB7 G ${fmtNum(x.f)}</div></div>
+      <div class="ik">${n0(x.kcal)}<small>kcal</small></div></div>
+    <details class="adv"><summary>C\xF3mo se hace</summary>
+      <p class="fine">Con: ${x.uses.map(esc).join(", ")}${x.extra?.length ? `. Adem\xE1s: ${x.extra.map(esc).join(", ")}` : ""}.</p>
+      <ol class="steps">${x.steps.map((st) => `<li>${esc(st)}</li>`).join("")}</ol></details>
+    <button class="btn wide" data-act="fridge-add" data-i="${i}">${icon("plus")} Apuntar</button>
+  </div>`;
+    }).join("") : '<p class="hint">No he visto ingredientes en la foto. Prueba con la nevera abierta y buena luz.</p>'}</div>
+  <p class="fine">Valores estimados por la IA para una raci\xF3n.</p>` : ""}`;
   }
   function sheetPhotoSource() {
     return `<h2>Foto del plato</h2>
@@ -6916,6 +6956,42 @@
       setTimeout(celebrate, 300);
     },
     menu: () => openSheet({ type: "menu" }),
+    fridge: () => {
+      if (!isPremium() || !aiReady()) {
+        openPaywall("fridge");
+        return;
+      }
+      openSheet({ type: "fridge" });
+    },
+    "fridge-photo": async (el) => {
+      if (!isPremium() || !aiReady()) {
+        openPaywall("fridge");
+        return;
+      }
+      try {
+        const pic = await getFoodPhoto(el?.dataset.src || "camera");
+        if (!pic) return;
+        const t = totals(entriesFor(ui.date));
+        const b = dayBudget(ui.date, stepsExtra);
+        const left = Math.max(0, Math.round(b.budget - t.kcal));
+        const meal = defaultMeal();
+        openSheet({ type: "thinking", photo: pic.dataUrl, msg: "Mirando tu nevera\u2026" });
+        const r = await aiFridge(pic.base64, pic.mime, left, mealName(meal).toLowerCase());
+        if (ui.sheet?.type !== "thinking") return;
+        const recipes = (r.recipes || []).map((x) => ({ ...x, p: x.p, c: x.c, f: x.f }));
+        openSheet({ type: "fridge", result: { ingredients: r.ingredients || [], recipes } });
+      } catch (e) {
+        openSheet({ type: "fridge" });
+        toast(aiErrorText(e.message, "la foto"));
+      }
+    },
+    "fridge-add": (el) => {
+      const x = ui.sheet.result.recipes[+el.dataset.i];
+      const food = { id: `ai-${normalize(x.name).replace(/ /g, "-")}`, name: x.name, syn: [], portion: x.portion || "1 raci\xF3n", grams: x.grams || 300, kcal: x.kcal, p: x.p, c: x.c, f: x.f, cat: "ia", ai: true };
+      const it = { food, mult: 1, alts: [] };
+      recalc(it);
+      openSheet({ type: "review", items: [it], meal: defaultMeal(), text: x.name, aiUsed: true });
+    },
     "menu-voice": () => doVoice((t) => {
       const ta = document.getElementById("mtxt");
       ui.sheet.text = `${ta.value ? `${ta.value}
