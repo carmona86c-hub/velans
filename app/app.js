@@ -2773,7 +2773,8 @@
     const s = getState().settings || {};
     const key = s.aiKey || (getState().premium?.active ? AI_APP_KEY : "");
     const promo = s.promo?.ok ? s.promo.code : "";
-    return { url: (s.aiUrl || AI_URL || "").replace(/\/+$/, ""), key: key || "", promo };
+    const own = s.aiUrl && !/onrender\.com/i.test(s.aiUrl) ? s.aiUrl : "";
+    return { url: (own || AI_URL || "").replace(/\/+$/, ""), key: key || "", promo };
   }
   var aiReady = () => {
     const c = aiConfig();
