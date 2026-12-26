@@ -2816,10 +2816,10 @@
         const whole = ws.join(" ").replace(/^(cuarto|medio|media)s /, "$1 ");
         const top = rank(whole, ctx2.pool)[0];
         const fr = frac.replace(/s$/, "");
-        if (top && top.score >= 7 && top.food.syn.some((x) => normalize(x).startsWith(`${fr} `))) q = { ...q, text: whole, qty: lead, unit: null };
+        if (top && top.score >= 7 && (top.food.syn || []).some((x) => normalize(x).startsWith(`${fr} `))) q = { ...q, text: whole, qty: lead, unit: null };
       }
       const full2 = ws.join(" ");
-      if (lead === 1 && full2 !== normalize(q.text) && ctx2.pool.some((f) => f.syn.some((x) => normalize(x) === full2))) q = { ...q, text: full2, qty: q.qty ?? null, unit: null, size: 1 };
+      if (lead === 1 && full2 !== normalize(q.text) && ctx2.pool.some((f) => (f.syn || []).some((x) => normalize(x) === full2))) q = { ...q, text: full2, qty: q.qty ?? null, unit: null, size: 1 };
     }
     const pool = ctx2.pool;
     const key = normalize(q.text);
@@ -4862,6 +4862,35 @@
   };
   var defaultMeal = () => ui.forcedMeal || (ui.date === todayStr() ? mealForTime() : "comida");
   var PORTIONS = [0.5, 0.75, 1, 1.5, 2, 3];
+  var WHOLE_UNITS = /^(taza|tazas|tacita|lata|latas|cana|canas|tercio|tercios|botellin|botella|botellita|copa|copas|copita|chupito|vaso|vasos|jarra|catavino|unidad|unidades|pieza|piezas|huevo|bolsa|bolsita|barrita|sobre|capsula|cucharada|cucharadas|cucharadita|onza|onzas|rebanada|rebanadas|loncha|lonchas|tapa|montadito|pincho|bombon|termo|dosis|tarrina|cucurucho|cono|bote|tarro|vaso grande|vaso mediano)$/;
+  var DIVISIBLE_UNITS = /^(plato|platos|plato grande|platito|racion|raciones|racion grande|racion mediana|media racion|porcion|porciones|bol|bol pequeno|cuenco|cazuela|g|kg|ml|l|cl|gramos|litro|litros|punado|punados|punadito|cucharon|cacito|chorrito|tazon|bandeja|parte|filete|tajada|rodajas|trozos|mitades|cuarto|menu|taper|racimo|paquete|cubo mediano|pollo|cucharada de alioli)$/;
+  var HALF_FOODS = /bocadillo|bocata|s[aá]ndwich|tostada|tosta|pizza|tortilla|empanada|hamburguesa|kebab|d[uü]r[uü]m|burrito|wrap|barra|mollete|serranito|pepito|baguette|bagel|chapata|croissant mixto|napolitana|ensaimada|bizcocho|tarta|pastel/i;
+  function portionMode(food) {
+    if (!food) return { mode: "free", n: 1 };
+    const m = /^(\d+)\s+(.+)$/.exec(normalize(food.portion || ""));
+    const n = m ? +m[1] : 1;
+    const unit = m ? m[2].replace(/\s*\(.*\)$/, "").trim() : "";
+    if (food.cat === "bocadillo" || HALF_FOODS.test(food.name)) return { mode: "half", n: 1 };
+    if (unit && (WHOLE_UNITS.test(unit) || !DIVISIBLE_UNITS.test(unit))) return { mode: "whole", n, unit: m[2].replace(/\s*\(.*\)$/, "") };
+    return { mode: "free", n: 1 };
+  }
+  function portionSteps(food) {
+    const pm = portionMode(food);
+    if (pm.mode === "half") return [0.5, 1, 2, 3];
+    if (pm.mode === "whole") {
+      if (pm.n > 1) {
+        const counts = [.../* @__PURE__ */ new Set([1, 2, 3, pm.n, pm.n * 2])].filter((k) => k <= pm.n * 2).sort((a, b) => a - b).slice(0, 6);
+        return counts.map((k) => Math.round(k / pm.n * 1e3) / 1e3);
+      }
+      return [1, 2, 3, 4, 5];
+    }
+    return PORTIONS;
+  }
+  function portionLabel(food) {
+    const pm = portionMode(food);
+    if (pm.mode === "whole" && pm.n > 1) return `\xBFCu\xE1ntas ${pm.unit}?`;
+    return `Cantidad (1 raci\xF3n = ${food.portion})`;
+  }
   var CAT_ICON = {
     bebida: "glass",
     desayuno: "coffee",
@@ -5465,16 +5494,20 @@
     $sheet.innerHTML = `<div class="backdrop" data-act="${s.type === "thinking" ? "" : "close"}"></div><div class="panel ${s.type}" role="dialog" aria-modal="true">
     ${s.type === "thinking" ? "" : `<button class="close" data-act="close" aria-label="Cerrar">${icon("close")}</button>`}${views[s.type](s)}</div>`;
   }
-  function portionChips(cur, act, extra = "", open = false, said = null) {
-    const custom = !!said || !PORTIONS.some((m) => Math.abs(cur - m) < 0.01);
-    return `<div class="chips">${said ? `<button class="chip on spoken" data-act="${act}" data-m="custom" ${extra}>\u2713 ${esc(said)}</button>` : ""}${PORTIONS.map((m) => `<button class="chip ${!said && Math.abs(cur - m) < 0.01 ? "on" : ""}" data-act="${act}" data-m="${m}" ${extra}>${fmtNum(m)}</button>`).join("")}
-    ${said ? "" : `<button class="chip ${custom ? "on" : ""}" data-act="${act}" data-m="custom" ${extra}>${custom ? fmtNum(cur) : "Otra"}</button>`}</div>
-    ${open ? `<div class="custom-mult"><input id="cm" type="text" inputmode="decimal" placeholder="Raciones, p. ej. 1,25" value="${String(cur).replace(".", ",")}">
+  function portionChips(cur, act, extra = "", open = false, said = null, food = null) {
+    const steps = portionSteps(food);
+    const pm = portionMode(food);
+    const lab = (m) => pm.mode === "whole" && pm.n > 1 ? String(Math.round(m * pm.n)) : fmtNum(m);
+    const custom = !!said || !steps.some((m) => Math.abs(cur - m) < 0.01);
+    return `<div class="chips">${said ? `<button class="chip on spoken" data-act="${act}" data-m="custom" ${extra}>\u2713 ${esc(said)}</button>` : ""}${steps.map((m) => `<button class="chip ${!said && Math.abs(cur - m) < 0.01 ? "on" : ""}" data-act="${act}" data-m="${m}" ${extra}>${lab(m)}</button>`).join("")}
+    ${said ? "" : `<button class="chip ${custom ? "on" : ""}" data-act="${act}" data-m="custom" ${extra}>${custom ? lab(cur) : "Otra"}</button>`}</div>
+    ${open ? `<div class="custom-mult"><input id="cm" type="text" inputmode="decimal" placeholder="${pm.mode === "whole" && pm.n > 1 ? `N\xFAmero de ${esc(pm.unit)}` : "Raciones, p. ej. 1,25"}" value="${String(pm.mode === "whole" && pm.n > 1 ? Math.round(cur * pm.n) : cur).replace(".", ",")}" data-per="${pm.mode === "whole" && pm.n > 1 ? pm.n : 1}">
       <button class="btn primary" data-act="${act}" data-m="apply" ${extra}>Aplicar</button></div>` : ""}`;
   }
   function readCustomMult() {
-    const n = parseFloat(String(document.getElementById("cm")?.value || "").replace(",", "."));
-    return n > 0 && n <= 40 ? Math.round(n * 100) / 100 : null;
+    const el = document.getElementById("cm");
+    const n = parseFloat(String(el?.value || "").replace(",", ".")) / (+el?.dataset.per || 1);
+    return n > 0 && n <= 40 ? Math.round(n * 1e3) / 1e3 : null;
   }
   function mealChips(cur, act) {
     return `<div class="chips meals-chips">${MEALS.map((m) => `<button class="chip ${cur === m.id ? "on" : ""}" data-act="${act}" data-meal="${m.id}">${m.name}</button>`).join("")}</div>`;
@@ -5507,8 +5540,8 @@
         <div class="ik">${n0(it.kcal)}<small>kcal</small></div>
         <button class="icon-btn" data-act="review-del" data-i="${i}" aria-label="Quitar">${icon("close")}</button>
       </div>
-      <div class="lbl">${it.gramsLabel ? "Cantidad que has dicho \xB7 o c\xE1mbiala en raciones" : "Cantidad"} (1 raci\xF3n = ${esc(it.food.portion)})</div>
-      ${portionChips(it.mult, "review-mult", `data-i="${i}"`, s.customFor === i, it.gramsLabel ? it.label.split(" \xB7 ")[0] : null)}
+      <div class="lbl">${it.gramsLabel ? `Cantidad que has dicho \xB7 o c\xE1mbiala (1 raci\xF3n = ${esc(it.food.portion)})` : esc(portionLabel(it.food))}</div>
+      ${portionChips(it.mult, "review-mult", `data-i="${i}"`, s.customFor === i, it.gramsLabel ? it.label.split(" \xB7 ")[0] : null, it.food)}
       ${sugarRow(it, i, items)}
       ${it.alts && it.alts.length ? `<div class="lbl">\xBFEra otra cosa?</div><div class="chips">${it.alts.map((a, j) => `<button class="chip alt" data-act="review-alt" data-i="${i}" data-j="${j}">${esc(a.name)}</button>`).join("")}<button class="chip ghost" data-act="review-find" data-i="${i}">Buscar\u2026</button></div>` : `<div class="chips"><button class="chip ghost" data-act="review-find" data-i="${i}">Cambiar por otro\u2026</button></div>`}
       ${s.finding === i ? `<div class="inline-search"><input id="rq" placeholder="Escribe el alimento" value="${esc(s.findQ || "")}" autocomplete="off"><div class="rres">${(s.findQ ? search(s.findQ, ctx(), 6) : []).map((f, k) => `<button class="rr" data-act="review-set" data-i="${i}" data-k="${k}">${esc(f.name)} <small>${esc(f.portion)} \xB7 ${f.kcal} kcal</small></button>`).join("")}</div></div>` : ""}
@@ -5523,8 +5556,8 @@
     return `<h2>${catIcon(e.food)} ${esc(e.food.name)}</h2>
   <p class="el">${esc(e.label)} \xB7 ${n0(e.kcal)} kcal \xB7 P ${fmtNum(e.p)} \xB7 HC ${fmtNum(e.c)} \xB7 G ${fmtNum(e.f)}</p>
   ${e.food.estimated ? `<p class="note">Es una estimaci\xF3n como \xAB${esc((e.food.estimatedFrom || "plato casero").toLowerCase())}\xBB. Si lo cambias por el alimento correcto, los n\xFAmeros ser\xE1n m\xE1s precisos y la app lo recordar\xE1.</p>` : ""}
-  <div class="lbl">Cantidad (raciones de ${esc(e.food.portion)})</div>
-  ${portionChips(e.mult, "edit-mult", "", s.customFor === "e")}
+  <div class="lbl">${esc(portionLabel(e.food))}</div>
+  ${portionChips(e.mult, "edit-mult", "", s.customFor === "e", null, e.food)}
   <div class="lbl">Comida</div>
   ${mealChips(e.meal, "edit-meal")}
   <div class="lbl">Cambiar alimento</div>
