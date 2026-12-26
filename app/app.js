@@ -1337,7 +1337,7 @@
     ["infusion", "T\xE9 o infusi\xF3n", "te|infusion|manzanilla|poleo|te verde|rooibos|tila", "1 taza", 250, 2, 0, 0.4, 0, "bebida"],
     ["batido", "Batido de chocolate", "batido|batido de chocolate|cacaolat|batido de fresa|batido de vainilla", "1 vaso", 200, 150, 6, 22, 4, "bebida"],
     ["horchata", "Horchata", "horchata", "1 vaso", 250, 175, 1.5, 30, 5, "bebida"],
-    ["chocolate-taza", "Chocolate a la taza", "chocolate a la taza|chocolate caliente|taza de chocolate", "1 taza", 200, 260, 7, 36, 10, "bebida"],
+    ["chocolate-taza", "Chocolate a la taza", "chocolate a la taza|chocolate caliente|taza de chocolate|chocolate|chocolate para mojar|chocolatada", "1 taza", 200, 260, 7, 36, 10, "bebida"],
     // ── Desayuno, pan y bollería ──
     ["tostada-tomate", "Tostada con tomate y aceite", "tostada con tomate|pan con tomate|tostada de tomate|pan tumaca|tostada con aceite|tostada", "1 tostada", 80, 230, 5, 30, 10, "desayuno"],
     ["tostada-mantequilla", "Tostada con mantequilla y mermelada", "tostada con mantequilla|tostada con mermelada|tostada con mantequilla y mermelada", "1 tostada", 80, 250, 4, 38, 9, "desayuno"],
@@ -1551,7 +1551,7 @@
     ["helado", "Helado", "helado|helados|cucurucho|polo|tarrina de helado|bola de helado|magnum|frigopie", "2 bolas", 100, 210, 4, 24, 11, "postre"],
     ["torrija", "Torrija", "torrija|torrijas|pestinos|bu\xF1uelos|bunuelos", "1 unidad", 100, 300, 6, 40, 13, "postre"],
     ["cuajada", "Cuajada con miel", "cuajada|cuajada con miel|queso con membrillo|membrillo", "1 unidad", 125, 160, 6, 16, 8, "postre"],
-    ["chocolate-negro", "Chocolate negro", "chocolate|chocolate negro|onza de chocolate|onzas de chocolate|chocolate con leche|kinder|bombon|bombones", "20 g", 20, 110, 2, 7, 8, "dulce"],
+    ["chocolate-negro", "Chocolate negro", "chocolate negro|onza de chocolate|onzas de chocolate|tableta de chocolate|chocolatina|chocolate con almendras|kinder|bombones", "20 g", 20, 110, 2, 7, 8, "dulce"],
     ["barrita", "Barrita de cereales", "barrita|barrita de cereales|barrita energetica|barrita de proteinas", "1 unidad", 25, 100, 1.5, 17, 3, "snack"],
     ["galletas-choco", "Galletas de chocolate", "galletas de chocolate|oreo|principe|galletas rellenas|cookies|cookie", "3 unidades", 35, 170, 2, 24, 7.5, "dulce"],
     ["gominolas", "Golosinas", "gominolas|chuches|golosinas|caramelos|regaliz", "1 pu\xF1ado", 40, 140, 2, 32, 0, "dulce"],
@@ -2009,6 +2009,7 @@
     return [fmtNum(n), word, ...rest].join(" ");
   }
   function fmtNum(n) {
+    if (!Number.isFinite(+n)) return "0";
     const r = Math.round(n * 100) / 100;
     if (Math.abs(r - 0.5) < 0.01) return "\xBD";
     if (Math.abs(r - 0.25) < 0.01) return "\xBC";
@@ -2036,6 +2037,10 @@
       const whole = `${q.unit.name} de ${q.text}`;
       const top = rank(whole, ctx2.pool)[0];
       if (top && top.score >= 7) q = { ...q, text: whole, unit: null };
+    } else if (q.unit && q.unit.g && q.unit.name) {
+      const whole = `${q.unit.name} de ${q.text}`;
+      const top = rank(whole, ctx2.pool)[0];
+      if (top && top.score >= 7 && top.food.id !== rank(q.text, ctx2.pool)[0]?.food.id) q = { ...q, text: whole };
     }
     const pool = ctx2.pool;
     const key = normalize(q.text);
@@ -2538,7 +2543,8 @@
     const got = state.medals || {};
     return medalsFor(x).map((m) => {
       const v = m.val(x) || 0;
-      const level = m.goals.filter((g) => v >= g).length;
+      const won = got[m.id] || {};
+      const level = Math.max(m.goals.filter((g) => v >= g).length, [0, 1, 2, 3].filter((i) => won[i]).length);
       const next = level < 4 ? m.goals[level] : null;
       return { m, v, level, next, dates: got[m.id] || {}, desc: m.desc(next ?? m.goals[3], x) };
     });
@@ -2810,6 +2816,13 @@
           code = (await r.json()).error || code;
         } catch {
         }
+        if (code === "unauthorized" && promo && !key) {
+          const st = getState();
+          if (st.settings.promo) {
+            st.settings.promo.ok = false;
+            save();
+          }
+        }
         throw new Error(code);
       }
       const data = await r.json();
@@ -2884,6 +2897,8 @@
     return {
       limite: "Has usado mucho la IA en la \xFAltima hora. Prueba m\xE1s tarde.",
       tiempo: "La IA ha tardado demasiado. Prueba otra vez.",
+      timeout: "La IA ha tardado demasiado. Prueba otra vez.",
+      rate_limited: "Has usado mucho la IA en la \xFAltima hora. Prueba m\xE1s tarde.",
       unauthorized: "Tu acceso a la IA no es v\xE1lido en este m\xF3vil. Revisa tu suscripci\xF3n o tu c\xF3digo de promotor.",
       clave: "El servidor de IA tiene un problema con la clave de Claude. Avisa al soporte de Velan\u2019s Fitness.",
       saldo: "La IA no est\xE1 disponible ahora mismo (saldo del servicio agotado). Prueba m\xE1s tarde.",
@@ -3871,6 +3886,15 @@
     ui.flash = new Set(added.map((e) => e.id));
     setTimeout(celebrate, 450);
   }
+  var FIELD_NAMES = { age: "la edad", height: "la altura", weight: "el peso", target: "el peso objetivo" };
+  function validityText(el) {
+    const v = el.validity;
+    const n = FIELD_NAMES[el.name] || "este dato";
+    if (v.valueMissing) return `Escribe ${n}.`;
+    if (v.rangeUnderflow || v.rangeOverflow) return `Pon ${n} entre ${el.min} y ${el.max}.`;
+    if (v.badInput || v.stepMismatch) return `Revisa ${n}: escribe solo el n\xFAmero.`;
+    return `Revisa ${n}.`;
+  }
   var goalLabel = { lose: "Perder peso", keep: "Mantenerme", gain: "Ganar peso" };
   function profileForm(p = {}, inSheet = false) {
     const v = { sex: "h", age: "", height: "", weight: "", activity: "ligero", goal: "lose", pace: 0.5, name: "", ...p };
@@ -4068,7 +4092,7 @@
   ${custom.length ? `<div class="sec-h">Mis comidas, recetas y productos</div>${custom.slice().reverse().map(foodRow).join("")}` : ""}` : res.map(foodRow).join("")}`;
   }
   function foodRow(f) {
-    const tag = f.estimated ? '<i class="badge">\u2248 estimado</i>' : f.recipe ? '<i class="badge rec">receta</i>' : f.barcode ? '<i class="badge rec">producto</i>' : "";
+    const tag = f.estimated ? '<i class="badge">\u2248 estimado</i>' : f.recipe ? '<i class="badge rcp">receta</i>' : f.barcode ? '<i class="badge rcp">producto</i>' : "";
     return `<div class="frow">
     <span class="ce">${catIcon(f)}</span>
     <button class="fmain" data-act="pick" data-food="${esc(f.id)}" data-name="${esc(f.name)}">
@@ -4559,7 +4583,9 @@
         const fields = [...form.querySelectorAll(`.step[data-s="${ui.step}"] input`)];
         const bad = fields.find((f) => !f.checkValidity());
         if (bad) {
+          bad.setCustomValidity(validityText(bad));
           bad.reportValidity();
+          bad.addEventListener("input", () => bad.setCustomValidity(""), { once: true });
           return;
         }
       }
