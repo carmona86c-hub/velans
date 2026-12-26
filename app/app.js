@@ -6114,6 +6114,7 @@
   function sheetPhotoSource() {
     return `<h2>Foto del plato</h2>
   <p class="hint">Haz la foto desde arriba, con todo el plato a la vista. Si hay algo que no se ve (aceite, salsa), a\xF1\xE1delo luego.</p>
+  ${(getState().settings.photoTips || 0) < 2 ? '<p class="hint subtle">Consejo: con el tenedor al lado, acierta m\xE1s la cantidad.</p>' : ""}
   <div class="row2 tall"><button class="tool t1" data-act="photo-go" data-src="camera">${icon("camera")}<b>Hacer foto</b></button>
   <button class="tool t3" data-act="photo-go" data-src="gallery">${icon("gallery")}<b>Elegir de la galer\xEDa</b></button></div>`;
   }
@@ -6743,6 +6744,11 @@
         if (!pic) {
           closeSheet();
           return;
+        }
+        {
+          const st = getState();
+          st.settings.photoTips = (st.settings.photoTips || 0) + 1;
+          save();
         }
         openSheet({ type: "thinking", photo: pic.dataUrl, msg: "Mirando tu plato\u2026" });
         const items = toItems(await aiPhoto(pic.base64, pic.mime), ctx());
