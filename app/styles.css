@@ -594,3 +594,4 @@ ul.plain { padding-left: 18px; margin: 10px 0 16px; color: var(--muted); line-he
 @keyframes scanline { from { transform: translateY(-38px); } to { transform: translateY(38px); } }
 .scan-msg { position: absolute; inset: auto 0 12px; text-align: center; color: #fff; font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .scan-frame::after { animation: none; } }
+.cam.busy { color: #FF8A7A; animation: pulse 1s ease-in-out infinite; }

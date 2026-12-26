@@ -6093,10 +6093,10 @@
   ${ui.tab === "hoy" || ui.tab === "buscar" ? `<form class="composer" data-form="compose">
     <div class="cin">
       <input id="say" name="say" placeholder="${ui.forcedMeal ? `A\xF1adir a ${esc(mealName(ui.forcedMeal).toLowerCase())}\u2026` : "\xBFQu\xE9 has comido?"}" value="${esc(ui.composer)}" autocomplete="off" enterkeyhint="send">
-      <button type="button" class="cam" data-act="photo" aria-label="Foto del plato">${icon("camera")}</button>
+      ${isPremium() ? `<button type="button" class="cam ${ui.busy ? "busy" : ""}" data-act="voice" aria-label="Dictar">${icon("mic")}</button>` : `<button type="button" class="cam" data-act="photo" aria-label="Foto del plato">${icon("camera")}</button>`}
       <button type="submit" class="snd ${(ui.composer || "").trim() ? "on" : ""}" aria-label="Enviar">${icon("send")}</button>
     </div>
-    <button type="button" class="mic ${ui.busy ? "busy" : ""}" data-act="voice" aria-label="Dictar">${icon("mic")}</button>
+    ${isPremium() ? `<button type="button" class="mic main-cam" data-act="photo" aria-label="Foto del plato">${icon("camera")}</button>` : `<button type="button" class="mic ${ui.busy ? "busy" : ""}" data-act="voice" aria-label="Dictar">${icon("mic")}</button>`}
   </form>` : ""}
   <nav class="tabs">${tabs.map(([k, i, t]) => `<button class="${ui.tab === k ? "on" : ""}" data-act="tab" data-tab="${k}">${icon(i)}<span>${t}</span></button>`).join("")}</nav>`;
     ui.flash = null;
