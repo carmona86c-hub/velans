@@ -1667,7 +1667,7 @@
     ["butifarra", "Butifarra", "butifarra|botifarra|butifarra con judias|longaniza fresca|salchicha fresca", "1 unidad", 150, 450, 22, 2, 39, "carne"],
     ["cecina", "Cecina", "cecina|cecina de leon|cecina de vaca|carne seca", "1 tapa", 40, 100, 16, 0, 4, "embutido"],
     ["lacon", "Lac\xF3n a la gallega", "lacon|lacon a la gallega|lacon con grelos|paleta cocida", "1 raci\xF3n", 150, 330, 30, 1, 23, "carne"],
-    ["sobrasada-tapa", "Fuet o salami", "fuet|salami|espetec|salchichon de vic|longaniza de pascua|pepperoni", "6 rodajas", 30, 130, 7, 0.5, 11, "embutido"],
+    ["sobrasada-tapa", "Fuet o salami", "fuet|salami|espetec|salchichon de vic|longaniza de pascua|pepperoni|trozo de fuet|rodajas de fuet|trozo de fuego|rodajas de fuego|fuego de vic", "6 rodajas", 30, 130, 7, 0.5, 11, "embutido"],
     ["mortadela", "Mortadela o chopped", "mortadela|chopped|chopped de cerdo|mortadela con aceitunas|bologna", "3 lonchas", 45, 140, 6, 1.5, 12, "embutido"],
     ["pechuga-pavo-fiambre", "Fiambre de pollo", "fiambre de pollo|pechuga de pollo en lonchas|pollo en lonchas|lonchas de pollo|finas lonchas", "3 lonchas", 50, 50, 9, 1, 1, "embutido"],
     ["bacon", "Bacon", "bacon|beicon|panceta|panceta a la plancha|tiras de bacon|bacon frito|tocino|tocino de cerdo", "3 lonchas", 40, 180, 6, 0, 17, "embutido"],
