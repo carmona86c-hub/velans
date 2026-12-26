@@ -3868,7 +3868,7 @@
     }
   }
   async function scanBarcode() {
-    if (!isNative) return { manual: true };
+    if (!isNative) return { web: !!(navigator.mediaDevices?.getUserMedia && window.isSecureContext), manual: !(navigator.mediaDevices?.getUserMedia && window.isSecureContext) };
     const { supported } = await BarcodeScanner.isSupported();
     if (!supported) return { manual: true };
     let perm = await BarcodeScanner.checkPermissions();
@@ -5165,7 +5165,7 @@
   var HALF_FOODS = /bocadillo|bocata|s[aá]ndwich|tostada|tosta|pizza|tortilla|empanada|hamburguesa|kebab|d[uü]r[uü]m|burrito|wrap|barra|mollete|serranito|pepito|baguette|bagel|chapata|croissant mixto|napolitana|ensaimada|bizcocho|tarta|pastel/i;
   function portionMode(food) {
     if (!food) return { mode: "free", n: 1 };
-    const m = /^(\d+)\s+(.+)$/.exec(normalize(food.portion || ""));
+    const m = /^(\d+)\s+(.+)$/.exec(normalize(String(food.portion || "").replace(/\s*\(.*\)\s*$/, "")));
     const n = m ? +m[1] : 1;
     const unit = m ? m[2].replace(/\s*\(.*\)$/, "").trim() : "";
     if (food.cat === "bocadillo" || HALF_FOODS.test(food.name)) return { mode: "half", n: 1 };
@@ -5791,12 +5791,35 @@
   <button class="btn primary wide big" data-act="health-do">Conectar con Health Connect</button>`;
   }
   function openSheet(s) {
+    if (ui.sheet?.type === "webscan" && s?.type !== "webscan") window.VelansScanner?.stop();
     ui.sheet = s;
     renderSheet();
   }
   function closeSheet() {
+    if (ui.sheet?.type === "webscan") window.VelansScanner?.stop();
     ui.sheet = null;
     renderSheet();
+  }
+  var scannerLoading = null;
+  function loadScanner() {
+    if (window.VelansScanner) return Promise.resolve();
+    if (!scannerLoading) scannerLoading = new Promise((ok, ko) => {
+      const sc = document.createElement("script");
+      sc.src = "scanner.js";
+      sc.onload = ok;
+      sc.onerror = () => {
+        scannerLoading = null;
+        ko(new Error("carga"));
+      };
+      document.head.appendChild(sc);
+    });
+    return scannerLoading;
+  }
+  function sheetWebScan(s) {
+    return `<h2>${icon("barcode")} Escanear c\xF3digo</h2>
+  <div class="scan-box"><video id="scanvid" playsinline muted autoplay></video><span class="scan-frame"></span>${s.loading ? '<p class="scan-msg">Abriendo la c\xE1mara\u2026</p>' : ""}</div>
+  <p class="hint center">Apunta al c\xF3digo de barras del envase. Se lee solo.</p>
+  <button class="linkish center" data-act="barcode-manual">Escribir el n\xFAmero a mano</button>`;
   }
   function renderSheet() {
     const s = ui.sheet;
@@ -5820,6 +5843,7 @@
       favsave: sheetFavSave,
       health: sheetHealth,
       suggest: sheetSuggest,
+      webscan: sheetWebScan,
       medalla: sheetMedal,
       thinking: sheetThinking,
       photosrc: sheetPhotoSource,
@@ -6687,16 +6711,31 @@
     scan: async () => {
       try {
         const r = await scanBarcode();
+        if (r.web) {
+          openSheet({ type: "webscan", loading: true });
+          await loadScanner();
+          if (ui.sheet?.type !== "webscan") return;
+          ui.sheet.loading = false;
+          renderSheet();
+          await window.VelansScanner.start(document.getElementById("scanvid"), (code) => {
+            tap(true);
+            lookupAndShow(code);
+          });
+          return;
+        }
         if (r.manual) {
           openSheet({ type: "barcode" });
           return;
         }
         if (r.code) lookupAndShow(r.code);
       } catch (e) {
-        toast(e.message === "permiso" ? "Necesito permiso para usar la c\xE1mara." : "No se ha podido abrir el esc\xE1ner.");
+        window.VelansScanner?.stop();
+        const denied = e.message === "permiso" || /NotAllowed|Permission/i.test(e.name || e.message || "");
+        toast(denied ? "Necesito permiso para usar la c\xE1mara. Puedes escribir el n\xFAmero a mano." : "No se ha podido abrir la c\xE1mara. Escribe el n\xFAmero a mano.");
         openSheet({ type: "barcode" });
       }
     },
+    "barcode-manual": () => openSheet({ type: "barcode" }),
     "barcode-lookup": () => {
       const code = (document.getElementById("bcode")?.value || "").replace(/\D/g, "");
       if (code.length < 8) {
