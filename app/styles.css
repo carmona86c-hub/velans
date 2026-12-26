@@ -566,3 +566,23 @@ h1, h2, .page-h h1, .hello h1, #sheet h2, .card-h h3, .card > h3 { font-family: 
 .fav-row small { color: var(--muted); margin-left: 6px; }
 ul.plain { padding-left: 18px; margin: 10px 0 16px; color: var(--muted); line-height: 1.5; } ul.plain b { color: var(--text); }
 .card h3 svg { width: 18px; height: 18px; vertical-align: -3px; color: #D9BC82; }
+/* Modo fiestas, ¿Qué como ahora? y ¿Qué pido? */
+.pill.feast { display: inline-flex; align-items: center; gap: 4px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(217, 188, 130, .3); color: #D9BC82; }
+.pill.feast svg { width: 16px; height: 16px; }
+.pill.feast.on { background: linear-gradient(135deg, #F6E7C1, #D9BC82 45%, #A9884B); color: #1A1408; border-color: transparent; }
+.ring-wrap.feast .ring .bar { stroke: url(#rg); }
+.ring-wrap.feast .ring.over .bar { stroke: url(#rg); }
+.btn.suggest { width: 100%; margin-top: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid rgba(217, 188, 130, .4); background: rgba(217, 188, 130, .08); color: #F3EEE4; }
+.btn.suggest svg { width: 18px; height: 18px; color: #D9BC82; }
+.note-card { display: flex; gap: 12px; align-items: flex-start; margin-top: 14px; }
+.note-card svg { width: 22px; height: 22px; color: #D9BC82; flex: none; margin-top: 2px; } .note-card p { margin: 0; }
+.sugg.season .sec-h { color: #E6CF9A; }
+.item.idea .btn { margin-top: 10px; }
+.menu-res .frow.best { border: 1px solid rgba(217, 188, 130, .45); border-radius: 14px; background: rgba(217, 188, 130, .06); }
+.menu-res .en svg, .hint svg { width: 14px; height: 14px; vertical-align: -2px; color: #D9BC82; }
+.lvl.l1 { background: rgba(120, 200, 140, .16); color: #9FD8A8; } .lvl.l2 { background: rgba(230, 200, 110, .16); color: #E6CF9A; } .lvl.l3 { background: rgba(240, 120, 100, .16); color: #FF9A8A; }
+.btn.suggest { grid-column: 1 / -1; }
+.feast-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  background: rgba(255, 255, 255, .04); border: 1px dashed rgba(217, 188, 130, .4); color: #C9B48A; }
+.feast-btn svg { width: 15px; height: 15px; }
+.feast-btn.on { background: linear-gradient(135deg, #F6E7C1, #D9BC82 45%, #A9884B); color: #1A1408; border: 1px solid transparent; }

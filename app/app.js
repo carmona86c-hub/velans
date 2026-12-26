@@ -1484,7 +1484,7 @@
     ["vino-dulce", "Copa de vino dulce", "vino dulce|moscatel|pedro ximenez|oporto|jerez dulce|mistela", "1 copita", 75, 120, 0.1, 13, 0, "bebida"],
     ["fino", "Fino o manzanilla de Jerez", "fino|manzanilla de sanlucar|jerez|amontillado|copa de fino", "1 catavino", 75, 90, 0.1, 1, 0, "bebida"],
     ["sidra", "Sidra", "sidra|sidra natural|culin de sidra", "1 vaso", 200, 85, 0, 6, 0, "bebida"],
-    ["cava-copa", "Copa de cava o champ\xE1n", "copa de cava|copa de champan|prosecco|espumoso|brindis", "1 copa", 120, 90, 0.2, 2, 0, "bebida"],
+    ["cava-copa", "Copa de cava o champ\xE1n", "copa de cava|copa de champan|prosecco|espumoso", "1 copa", 120, 90, 0.2, 2, 0, "bebida"],
     ["chupito", "Chupito de licor", "orujo|pacharan|anis|hierbas|licor de hierbas|limoncello|jagermeister|tequila|chupito de tequila", "1 chupito", 40, 110, 0, 6, 0, "bebida"],
     ["whisky-solo", "Copa de whisky, ron o ginebra solo", "whisky solo|whisky|ron solo|ginebra sola|vodka solo|brandy|cognac|cognac solo|copa de brandy", "1 copa", 50, 115, 0, 0, 0, "bebida"],
     ["mojito", "Mojito o c\xF3ctel", "mojito|coctel|cocktail|caipirinha|margarita|daiquiri|pina colada|sex on the beach|cosmopolitan|spritz|aperol spritz", "1 copa", 250, 230, 0.2, 25, 0, "bebida"],
@@ -1809,7 +1809,7 @@
     ["pote-asturiano", "Pote asturiano", "pote|pote asturiano|berza|potaje de berza|cocido de berza", "1 plato", 400, 560, 28, 40, 32, "cuchara"],
     ["cocido-montanes", "Cocido monta\xF1\xE9s o lebaniego", "cocido montanes|cocido lebaniego|cocido maragato|cocido gallego|cocido andaluz|olla podrida|cocido de garbanzos", "1 plato", 450, 720, 40, 50, 39, "cuchara"],
     ["olla-gitana", "Olla gitana", "olla gitana|potaje de garbanzos con calabaza|garbanzos con calabaza", "1 plato", 400, 380, 16, 55, 10, "cuchara"],
-    ["garbanzos-chorizo", "Garbanzos con chorizo", "garbanzos con chorizo|garbanzos guisados|garbanzos con carne|garbanzos con bacalao|potaje de vigilia|garbanzos con langostinos", "1 plato", 330, 520, 24, 50, 24, "cuchara"],
+    ["garbanzos-chorizo", "Garbanzos con chorizo", "garbanzos con chorizo|garbanzos guisados|garbanzos con carne|garbanzos con bacalao|garbanzos con langostinos", "1 plato", 330, 520, 24, 50, 24, "cuchara"],
     ["garbanzos-ensalada", "Ensalada de garbanzos", "ensalada de garbanzos|ensalada de lentejas|ensalada de alubias|ensalada de legumbres|empedrat|empedrado", "1 plato", 250, 330, 15, 35, 14, "cuchara"],
     ["alubias-chorizo", "Alubias con chorizo", "alubias con chorizo|judias pintas|alubias rojas|alubias de tolosa|caparrones|frijoles|frijoles negros|judiones de la granja|judiones", "1 plato", 330, 520, 26, 48, 24, "cuchara"],
     ["alubias-blancas", "Alubias blancas guisadas", "alubias blancas|judias blancas|alubias con verduras guisadas", "1 plato", 330, 380, 22, 52, 9, "cuchara"],
@@ -2177,6 +2177,66 @@
     ["sandwich-envasado-vegetal", "S\xE1ndwich vegetal envasado", "sandwich vegetal envasado|sandwich vegetal de maquina|sandwich vegetal de supermercado|sandwich de mercadona vegetal", "1 unidad", 160, 330, 11, 30, 18, "bocadillo"]
   ];
 
+  // src/foods-extra6.js
+  var EXTRA6 = [
+    // ── Navidad, Nochevieja y Reyes ──
+    ["canapes", "Canap\xE9s variados", "canapes|canape|canapes variados|canapes de salmon|canapes de pate|canapes navidenos|tostas variadas|pinchos variados", "3 unidades", 75, 230, 7, 18, 14, "tapa"],
+    ["volovanes", "Volovanes rellenos", "volovan|volovanes|vol au vent|volovanes de marisco|volovanes de atun", "2 unidades", 70, 250, 6, 16, 18, "tapa"],
+    ["pavo-relleno", "Pavo o pularda rellena", "pavo relleno|pavo de navidad|pularda|pularda rellena|capon|capon relleno|pollo relleno de navidad|pavo asado relleno", "1 raci\xF3n", 300, 560, 48, 18, 32, "carne"],
+    ["solomillo-wellington", "Solomillo Wellington", "solomillo wellington|wellington|solomillo en hojaldre|solomillo hojaldrado", "1 raci\xF3n", 250, 680, 40, 30, 44, "carne"],
+    ["redondo-navidad", "Redondo o carne en salsa de Navidad", "redondo de navidad|carne en salsa de navidad|ternera en salsa de navidad|rosbif|roast beef|asado de navidad", "1 raci\xF3n", 250, 450, 42, 8, 27, "carne"],
+    ["escudella", "Escudella i carn d'olla", "escudella|escudella i carn d olla|carn d olla|sopa de galets|galets|sopa de navidad|sopa de pelota", "1 plato", 400, 480, 28, 42, 21, "cuchara"],
+    ["consome-navidad", "Consom\xE9 de Navidad", "consome de navidad|consome con jerez|consome al jerez|caldo de navidad", "1 taza", 250, 70, 6, 3, 3.5, "cuchara"],
+    ["cardo-almendras", "Cardo con almendras", "cardo con almendras|cardo de navidad|cardos con almendras", "1 raci\xF3n", 200, 160, 5, 10, 11, "verdura"],
+    ["lombarda-navidad", "Lombarda de Navidad", "lombarda de navidad|lombarda con manzana|lombarda con pinones|lombarda rehogada", "1 raci\xF3n", 200, 130, 2.5, 16, 6, "verdura"],
+    ["marisco-navidad", "Bandeja de marisco de Navidad", "marisco de navidad|gambas y langostinos de navidad|marisco cocido variado", "1 raci\xF3n", 200, 190, 36, 2, 4, "pescado"],
+    ["bacalao-navidad", "Bacalao de Nochebuena", "bacalao de nochebuena|bacalao con coliflor|bacalao en salsa de navidad", "1 raci\xF3n", 250, 360, 40, 10, 17, "pescado"],
+    ["angulas", "Angulas o gulas de fiesta", "angulas|angulas al ajillo|angulas a la bilbaina", "1 cazuelita", 100, 280, 12, 2, 25, "pescado"],
+    ["jamon-plato-navidad", "Plato de jam\xF3n ib\xE9rico de fiesta", "plato de jamon de navidad|jamon de bellota|plato de iberico|embutido de navidad|surtido de ibericos", "1 plato", 80, 290, 26, 0, 20, "embutido"],
+    ["queso-tabla-fiesta", "Tabla de quesos", "tabla de quesos|surtido de quesos|quesos variados|plato de quesos", "1 raci\xF3n", 80, 320, 20, 1, 26, "lacteo"],
+    ["peladillas", "Peladillas o guirlache", "peladillas|peladilla|almendras garrapinadas|garrapinadas|almendras caramelizadas|frutas de aragon", "1 pu\xF1ado", 30, 140, 2.5, 20, 6, "dulce"],
+    ["yemas", "Yemas de Santa Teresa", "yemas|yema|yemas de santa teresa|yemas de avila|yemas tostadas", "2 unidades", 30, 120, 2, 18, 4.5, "dulce"],
+    ["figuritas-mazapan", "Figuritas de mazap\xE1n", "figuritas de mazapan|mazapanes de toledo|anguila de mazapan|pan de cadiz|turron de mazapan", "3 unidades", 40, 180, 4, 24, 8, "dulce"],
+    ["tronco-navidad", "Tronco de Navidad", "tronco de navidad|tronco de chocolate|buche de noel|tronco navideno", "1 porci\xF3n", 100, 380, 5, 42, 21, "postre"],
+    ["bandeja-dulces-navidad", "Bandeja de dulces navide\xF1os", "bandeja de dulces|dulces de navidad|surtido navideno|turron polvoron y mazapan|dulces navidenos variados", "1 raci\xF3n variada", 70, 340, 6, 38, 18, "dulce"],
+    ["cava-brindis", "Brindis de cava (copa peque\xF1a)", "brindis|copa de brindis|copita de cava|copita de champan|brindis de nochevieja", "1 copita", 80, 60, 0.1, 1.5, 0, "bebida"],
+    ["sidra-dulce", "Sidra dulce de Navidad (El Gaitero)", "sidra dulce|el gaitero|sidra el gaitero|sidra achampanada", "1 copa", 150, 75, 0, 13, 0, "bebida"],
+    ["cena-nochebuena", "Cena de Nochebuena completa", "cena de nochebuena|cena de navidad completa|comida de navidad completa|cena de nochevieja|comida de navidad|cena de fin de ano", "1 cena", 1200, 1900, 85, 120, 110, "plato"],
+    ["comida-empresa", "Comida o cena de empresa", "cena de empresa|comida de empresa|cena de navidad de empresa|comida de navidad de empresa", "1 comida", 900, 1500, 60, 110, 80, "plato"],
+    ["roscon-trozo-grande", "Trozo grande de rosc\xF3n con nata y chocolate", "roscon con chocolate|roscon y chocolate|trozo grande de roscon|roscon de reyes con chocolate", "1 trozo + taza", 300, 800, 15, 100, 37, "dulce"],
+    // ── Carnaval y Semana Santa ──
+    ["orejas-carnaval", "Orejas o flores de Carnaval", "orejas de carnaval|orejas|flores de carnaval|flores fritas|frisuelos|filloas de carnaval|tortitas de carnaval", "2 unidades", 50, 230, 3, 26, 13, "bolleria"],
+    ["hornazo", "Hornazo", "hornazo|hornazo de salamanca|empanada de pascua|panchineta", "1 porci\xF3n", 150, 520, 20, 45, 29, "tapa"],
+    ["torrijas-vino", "Torrijas (raci\xF3n de dos)", "torrijas de semana santa|torrijas de miel", "2 unidades", 200, 600, 12, 80, 26, "postre"],
+    ["potaje-vigilia", "Potaje de vigilia", "potaje de vigilia|potaje de cuaresma|potaje con bacalao y espinacas|garbanzos de vigilia", "1 plato", 350, 420, 24, 50, 13, "cuchara"],
+    ["monas-chocolate", "Mona de chocolate", "mona de chocolate|figura de chocolate de pascua|huevo de pascua grande|mona de pascua de chocolate", "1 trozo", 50, 270, 3.5, 29, 15.5, "dulce"],
+    ["rosquillas-santa", "Rosquillas de Semana Santa", "rosquillas de semana santa|rosquillas fritas|rosquillas de anis de la abuela|bunuelos de semana santa", "2 unidades", 60, 260, 4, 32, 13, "bolleria"],
+    ["bunuelos-bacalao-santa", "Bu\xF1uelos de bacalao de Cuaresma", "bunuelos de cuaresma|tortillitas de bacalao|pavias de bacalao", "4 unidades", 120, 330, 14, 24, 20, "tapa"],
+    // ── Ferias, fiestas de pueblo, San Juan, Fallas ──
+    ["rebujito-jarra", "Rebujito", "rebujito|vaso de rebujito|rebujito de feria|manzanilla con sprite|fino con seven up", "1 vaso", 250, 140, 0, 15, 0, "bebida"],
+    ["jarra-rebujito", "Jarra de rebujito (compartida, tu parte)", "jarra de rebujito|jarra de sangria compartida|jarra de tinto de verano", "2 vasos", 500, 280, 0, 30, 0, "bebida"],
+    ["calentitos", "Calentitos o churros de feria", "calentitos|tejeringos|churros de feria|papas de churro|rueda de churros", "1 raci\xF3n", 150, 560, 7, 60, 32, "bolleria"],
+    ["algodon-azucar", "Algod\xF3n de az\xFAcar", "algodon de azucar|algodon dulce|nube de azucar", "1 unidad", 30, 115, 0, 30, 0, "dulce"],
+    ["manzana-caramelo", "Manzana de caramelo o de chocolate", "manzana de caramelo|manzana caramelizada|manzana de chocolate|fresas con chocolate de feria", "1 unidad", 200, 300, 0.5, 70, 3, "dulce"],
+    ["turron-feria", "Turr\xF3n de feria o de guirlache", "turron de feria|turron de guirlache|turron de cacahuete|crocanti|turron blando de feria", "1 trozo", 60, 300, 7, 32, 16, "dulce"],
+    ["patatas-feria", "Patatas asadas o fritas de feria", "patatas de feria|cucurucho de patatas|patatas fritas de feria|patatas en cucurucho", "1 cucurucho", 200, 560, 6, 64, 30, "tapa"],
+    ["pinchitos-feria", "Pinchitos de feria", "pinchitos de feria|pinchos morunos de feria|brocheta de feria", "2 pinchitos", 150, 360, 30, 2, 26, "carne"],
+    ["caldereta-fiesta", "Caldereta o guiso de fiestas", "caldereta de fiestas|guiso de fiestas|caldereta del pueblo|comida popular|paellada popular|paella de fiestas", "1 plato", 400, 620, 35, 55, 28, "cuchara"],
+    ["bunuelos-fallas", "Bu\xF1uelos de Fallas con chocolate", "bunuelos de fallas|bunuelos con chocolate|bunuelos de calabaza con chocolate|bunuelos y chocolate", "4 unidades + taza", 300, 720, 12, 90, 34, "bolleria"],
+    ["coca-san-juan", "Coca de San Juan (porci\xF3n)", "coca de san juan|coca de sant joan con crema|coca de pinones de san juan|coca de verbena", "1 porci\xF3n", 100, 400, 7, 50, 19, "bolleria"],
+    ["sardinada", "Sardinada (sardinas asadas)", "sardinada|sardinas asadas de san juan|sardinas a la brasa|espetos de feria", "6 sardinas", 240, 470, 50, 0, 30, "pescado"],
+    ["churrasco-fiesta", "Barbacoa de fiestas", "barbacoa de fiestas|barbacoa con amigos|parrillada de fiestas|chuletas a la brasa de fiesta|costillas de barbacoa de fiesta", "1 plato", 350, 850, 60, 10, 63, "carne"],
+    // ── Bodas, comuniones, cumpleaños y celebraciones ──
+    ["coctel-boda", "C\xF3ctel de bienvenida de boda", "coctel de boda|coctel de bienvenida|aperitivos de boda|canapes de boda|coctel de comunion|vino de honor", "1 c\xF3ctel", 300, 750, 28, 50, 48, "tapa"],
+    ["menu-boda", "Men\xFA de boda o comuni\xF3n", "menu de boda|banquete de boda|comida de boda|cena de boda|menu de comunion|banquete de comunion|menu de bautizo", "1 banquete", 900, 1600, 75, 90, 95, "plato"],
+    ["tarta-boda", "Tarta nupcial o de celebraci\xF3n", "tarta de boda|tarta nupcial|tarta de comunion|tarta de celebracion|tarta de fondant", "1 porci\xF3n", 120, 450, 5, 58, 22, "postre"],
+    ["barra-libre", "Barra libre (copas)", "barra libre|copas de boda|copas de fiesta|cubatas de boda", "3 copas", 750, 600, 0, 50, 0, "bebida"],
+    ["recena", "Recena (pizza, bocadillos, churros de madrugada)", "recena|resopon|cena de madrugada|churros de madrugada|mini bocadillos de recena", "1 raci\xF3n", 200, 500, 15, 55, 24, "rapida"],
+    ["cumple-merienda", "Merienda de cumplea\xF1os", "merienda de cumpleanos|cumpleanos infantil|fiesta de cumpleanos|merienda de fiesta|sandwiches y patatas de cumple", "1 merienda", 300, 700, 18, 80, 34, "plato"],
+    ["picoteo-fiesta", "Picoteo de fiesta (patatas, frutos secos, embutido\u2026)", "picoteo|picoteo de fiesta|aperitivo de fiesta|picar algo en la fiesta|picoteo con amigos", "1 raci\xF3n", 150, 650, 18, 35, 49, "tapa"],
+    ["halloween-chuches", "Chuches y dulces de Halloween", "dulces de halloween|chuches de halloween|truco o trato|caramelos de halloween", "1 pu\xF1ado", 60, 230, 1, 50, 3, "dulce"]
+  ];
+
   // src/foods.js
   var RAW = [
     // ── Bebidas ──
@@ -2206,7 +2266,7 @@
     ["cerveza-sin", "Cerveza sin alcohol", "cerveza sin|cerveza sin alcohol|sin alcohol|cerveza 0,0", "1 ca\xF1a", 200, 50, 0.5, 10, 0, "bebida"],
     ["vino-tinto", "Copa de vino tinto", "vino|vino tinto|tinto|copa de vino|rioja|ribera", "1 copa", 150, 125, 0.1, 4, 0, "bebida"],
     ["vino-blanco", "Copa de vino blanco", "vino blanco|blanco|verdejo|albarino|rueda|cava|champan", "1 copa", 150, 120, 0.1, 4, 0, "bebida"],
-    ["tinto-verano", "Tinto de verano", "tinto de verano|sangria|rebujito|clara|clara con limon", "1 vaso", 250, 120, 0.2, 14, 0, "bebida"],
+    ["tinto-verano", "Tinto de verano", "tinto de verano|sangria|clara|clara con limon", "1 vaso", 250, 120, 0.2, 14, 0, "bebida"],
     ["vermut", "Vermut", "vermut|vermu|vermouth", "1 vaso", 100, 150, 0, 15, 0, "bebida"],
     ["gintonic", "Gin tonic o cubata", "gin tonic|gintonic|cubata|ron cola|copa|combinado|whisky cola|vodka", "1 copa", 250, 195, 0, 17, 0, "bebida"],
     ["agua", "Agua", "agua|agua con gas|vaso de agua", "1 vaso", 250, 0, 0, 0, 0, "bebida"],
@@ -2419,7 +2479,7 @@
     // ── Postres y dulces ──
     ["turron", "Turr\xF3n", "turron|turron duro|guirlache", "1 porci\xF3n", 30, 150, 3, 15, 9, "dulce"],
     ["polvoron", "Polvor\xF3n o mantecado", "polvoron|polvorones", "1 unidad", 35, 180, 2, 18, 11, "dulce"],
-    ["mazapan", "Mazap\xE1n", "mazapan|mazapanes|figuritas de mazapan", "1 unidad", 20, 90, 2, 12, 4, "dulce"],
+    ["mazapan", "Mazap\xE1n", "mazapan|mazapanes", "1 unidad", 20, 90, 2, 12, 4, "dulce"],
     ["roscon", "Rosc\xF3n de Reyes", "roscon|roscon de reyes", "1 porci\xF3n", 100, 350, 7, 50, 13, "bolleria"],
     ["flan", "Flan", "flan", "1 unidad", 110, 140, 4, 24, 3.5, "postre"],
     ["natillas", "Natillas", "natillas|natilla", "1 unidad", 125, 150, 4, 23, 4.5, "postre"],
@@ -2485,7 +2545,7 @@
       ...extra
     }));
   }
-  var FOODS = build([...RAW, ...EXTRA1, ...EXTRA2, ...EXTRA3, ...EXTRA4, ...EXTRA5]);
+  var FOODS = build([...RAW, ...EXTRA1, ...EXTRA2, ...EXTRA3, ...EXTRA4, ...EXTRA5, ...EXTRA6]);
   var GENERIC_FOODS = build(GENERIC, { generic: true });
 
   // src/engine.js
@@ -3135,7 +3195,9 @@
     // [{ id, date, activity, name, minutes, kcal, src }]
     favorites: [],
     // [{ id, name, meal, items: [{ food, mult, label }] }]
-    health: { on: false, steps: {}, last: 0 }
+    health: { on: false, steps: {}, last: 0 },
+    feast: {}
+    // { 'AAAA-MM-DD': true } días de fiesta
   };
   var MEALS = [
     { id: "desayuno", name: "Desayuno", icon: "\u2615" },
@@ -3328,8 +3390,15 @@
     const already = new Set(entriesFor(date).filter((e) => e.meal === meal).map((e) => e.food.id));
     return [...counts.values()].filter((c) => c.n >= 2 && !already.has(c.e.food.id)).sort((a, b) => b.n - a.n).slice(0, limit).map((c) => c.e);
   }
+  var isFeast = (d) => !!state.feast?.[d];
+  function setFeast(d, on) {
+    if (!state.feast) state.feast = {};
+    if (on) state.feast[d] = true;
+    else delete state.feast[d];
+    save();
+  }
   function streak(date = todayStr()) {
-    const days = new Set(state.entries.map((e) => e.date));
+    const days = /* @__PURE__ */ new Set([...state.entries.map((e) => e.date), ...Object.keys(state.feast || {}).filter((d2) => d2 <= date)]);
     let n = 0;
     let d = days.has(date) ? date : addDays(date, -1);
     while (days.has(d)) {
@@ -3411,12 +3480,14 @@
       byDay.set(e.date, a);
     }
     const days = [...byDay.keys()].sort();
+    const feasts = Object.keys(state.feast || {}).filter((d) => d <= t);
+    const runDays = [.../* @__PURE__ */ new Set([...days, ...feasts])].sort();
     const closed = days.filter((d) => d < t);
     const dayTotals = new Map(days.map((d) => [d, totals(byDay.get(d))]));
     const onTarget = (d) => target.kcal && byDay.get(d).length >= 2 && Math.abs(dayTotals.get(d).kcal - target.kcal) <= target.kcal * 0.1;
     let best = 0, bestEnd = null, run = 0, prev = null;
     let bestT = 0, bestTEnd = null, runT = 0, prevT = null;
-    for (const d of days) {
+    for (const d of runDays) {
       const n = dnum(d);
       run = prev != null && n - prev === 1 ? run + 1 : 1;
       prev = n;
@@ -3424,7 +3495,11 @@
         best = run;
         bestEnd = d;
       }
-      if (d < t && onTarget(d)) {
+      if (d < t && isFeast(d)) {
+        if (prevT != null && n - prevT === 1) prevT = n;
+        continue;
+      }
+      if (d < t && byDay.has(d) && onTarget(d)) {
         runT = prevT != null && n - prevT === 1 ? runT + 1 : 1;
         prevT = n;
         if (runT > bestT) {
@@ -3435,7 +3510,7 @@
     }
     const targetDays = closed.filter(onTarget);
     const perWeek = /* @__PURE__ */ new Map();
-    targetDays.forEach((d) => perWeek.set(weekKey(d), (perWeek.get(weekKey(d)) || 0) + 1));
+    [...targetDays, ...feasts.filter((d) => d < t && !targetDays.includes(d))].forEach((d) => perWeek.set(weekKey(d), (perWeek.get(weekKey(d)) || 0) + 1));
     const perfectWeeks = [...perWeek.values()].filter((v) => v >= 5).length;
     const bestWeek = Math.max(0, ...perWeek.values());
     let protDays = 0, protMax = 0, protMaxDay = null;
@@ -3492,6 +3567,7 @@
       photos: state.entries.filter((e) => e.src === "foto").length,
       waterDays: Object.entries(state.water || {}).filter(([, ml]) => ml >= waterTarget()).length,
       exDays: new Set((state.exercise || []).map((x) => x.date)).size,
+      feastDays: feasts.filter((d) => (byDay.get(d) || []).length >= 2).length,
       exMinutes: (state.exercise || []).reduce((a, x) => a + (x.minutes || 0), 0)
     };
   }
@@ -3512,6 +3588,7 @@
     { id: "lince", icon: "lens", title: "Ojo de lince", goals: [1, 10, 30, 100], val: (x) => x.scans, desc: (n) => `Escanea ${pl(n, "producto", "productos")}.` },
     { id: "agua", icon: "drop", title: "Bien hidratado", goals: [1, 7, 30, 100], val: (x) => x.waterDays, desc: (n) => `Llega a tu objetivo de agua ${pl(n, "d\xEDa", "d\xEDas")}.` },
     { id: "activo", icon: "bolt", title: "En movimiento", goals: [1, 10, 50, 150], val: (x) => x.exDays, desc: (n) => `Apunta ejercicio en ${pl(n, "d\xEDa", "d\xEDas")} distintos.` },
+    { id: "fiestero", icon: "party", title: "Fiestero con cabeza", goals: [1, 5, 15, 40], val: (x) => x.feastDays, desc: (n) => `Apunta lo que comes tambi\xE9n en ${pl(n, "d\xEDa de fiesta", "d\xEDas de fiesta")}.` },
     { id: "foodie", icon: "camera", title: "Foodie", goals: [1, 10, 50, 150], val: (x) => x.photos, desc: (n) => `Apunta ${pl(n, "plato", "platos")} con foto.` }
   ];
   var medalsFor = (x) => MEDALS.filter((m) => !m.when || m.when(x));
@@ -3547,6 +3624,110 @@
     }
     fresh.sort((a, b) => TIERS.findIndex((t) => t.id === b.tier) - TIERS.findIndex((t) => t.id === a.tier));
     return fresh;
+  }
+
+  // src/fiestas.js
+  function easter(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
+    const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const month = Math.floor((h + l - 7 * m + 114) / 31), day = (h + l - 7 * m + 114) % 31 + 1;
+    return new Date(y, month - 1, day);
+  }
+  var dayDiff = (a, b) => Math.round((a - b) / 864e5);
+  function seasonFor(dateStr) {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    const md = m * 100 + d;
+    const toEaster = dayDiff(dt, easter(y));
+    if (md >= 1231 || md <= 101) return { id: "nochevieja", title: "Nochevieja y A\xF1o Nuevo", foods: ["uvas-nochevieja", "cava-brindis", "canapes", "marisco-navidad", "cochinillo", "turron", "polvoron", "cena-nochebuena"] };
+    if (md >= 102 && md <= 107) return { id: "reyes", title: "Reyes", foods: ["roscon", "roscon-nata", "roscon-trozo-grande", "chocolate-taza", "turron", "canapes", "comida-empresa"] };
+    if (md >= 1215 && md <= 1230) return { id: "navidad", title: "Navidad", foods: ["turron", "turron-blando", "polvoron", "mazapan", "canapes", "marisco-navidad", "pavo-relleno", "escudella", "cena-nochebuena", "comida-empresa", "bandeja-dulces-navidad", "cava-brindis"] };
+    if (toEaster >= -52 && toEaster <= -46) return { id: "carnaval", title: "Carnaval", foods: ["orejas-carnaval", "tortitas-americanas", "chocolate-taza", "picoteo-fiesta"] };
+    if (toEaster >= -10 && toEaster <= 1) return { id: "semanasanta", title: "Semana Santa", foods: ["torrijas-vino", "torrija", "potaje-vigilia", "rosquillas-santa", "bunuelos-bacalao-santa", "monas-chocolate", "mona-pascua", "hornazo", "leche-frita"] };
+    if (toEaster >= 2 && toEaster <= 8) return { id: "pascua", title: "Pascua", foods: ["mona-pascua", "monas-chocolate", "hornazo", "torrija"] };
+    if (md >= 312 && md <= 319) return { id: "fallas", title: "Fallas", foods: ["bunuelos-fallas", "paella-valenciana", "chocolate-taza", "horchata", "farton"] };
+    if (toEaster >= 9 && toEaster <= 40 && m <= 5) return { id: "ferias", title: "Feria", foods: ["rebujito-jarra", "pescaito-frito", "pinchitos-feria", "calentitos", "tortilla-patatas", "jamon-plato-navidad", "manzana-caramelo", "algodon-azucar"] };
+    if (md >= 510 && md <= 516) return { id: "sanisidro", title: "San Isidro", foods: ["rosquillas", "bocadillo-calamares", "limonada"] };
+    if (md >= 620 && md <= 624) return { id: "sanjuan", title: "San Juan", foods: ["coca-san-juan", "sardinada", "cava-brindis", "churrasco-fiesta", "picoteo-fiesta"] };
+    if (md >= 701 && md <= 915) return { id: "verano", title: "Verano y fiestas de pueblo", foods: ["helado-cucurucho", "horchata", "granizado", "gazpacho", "tinto-verano", "sardinada", "caldereta-fiesta", "churrasco-fiesta", "patatas-feria", "calentitos"] };
+    if (md >= 1025 && md <= 1102) return { id: "santos", title: "Todos los Santos y Halloween", foods: ["bu\xF1uelos-viento", "huesos-santo", "castanas", "patata-asada", "halloween-chuches"] };
+    return null;
+  }
+  var ANY_TIME = ["menu-boda", "coctel-boda", "tarta-boda", "barra-libre", "recena", "cumple-merienda", "tarta-cumpleanos", "picoteo-fiesta", "churrasco-fiesta"];
+
+  // src/suggest.js
+  var IDEAS = {
+    desayuno: [
+      ["Caf\xE9 con leche y tostada con tomate", [["cafe-leche", 1], ["tostada-tomate", 1]]],
+      ["Yogur griego con fruta y nueces", [["yogur-griego", 1], ["fresas", 1], ["nueces", 0.5]]],
+      ["Tostada de aguacate con huevo", [["tostada-aguacate", 1], ["huevo-cocido", 1]]],
+      ["Porridge con pl\xE1tano", [["porridge", 1], ["platano", 0.5]]],
+      ["Caf\xE9, tostada con pavo y kiwi", [["cafe-leche", 1], ["tostada-pavo", 1], ["kiwi", 1]]],
+      ["Skyr con granola y frutos rojos", [["skyr", 1], ["granola", 0.5], ["arandanos", 1]]],
+      ["Tortilla de claras y tostada integral", [["tortilla-claras", 1], ["pan-integral", 1], ["cafe-leche", 1]]],
+      ["Caf\xE9 con leche y media con tomate", [["cafe-leche", 1], ["tostada-cafeteria-mixta", 1]]]
+    ],
+    almuerzo: [
+      ["Fruta y un pu\xF1ado de almendras", [["manzana", 1], ["almendras", 0.6]]],
+      ["Yogur proteico", [["yogur-proteico", 1]]],
+      ["Bocadillo peque\xF1o de pavo", [["pulga", 1], ["pavo", 1]]],
+      ["Pl\xE1tano y caf\xE9 con leche", [["platano", 1], ["cafe-leche", 1]]],
+      ["Queso fresco con tomate", [["queso-fresco", 1], ["tomate", 1]]]
+    ],
+    comida: [
+      ["Lentejas con verdura y una pieza de fruta", [["lentejas-verdura", 1], ["naranja", 1]]],
+      ["Pechuga a la plancha con arroz y ensalada", [["pechuga-plancha", 1], ["arroz-blanco", 0.75], ["ensalada-verde", 1]]],
+      ["Merluza a la plancha con patata cocida y verduras", [["merluza-plancha", 1], ["patata-cocida", 1], ["verduras-plancha", 1]]],
+      ["Ensalada mixta y tortilla francesa", [["ensalada-mixta", 1], ["tortilla-francesa", 1]]],
+      ["Garbanzos con espinacas y yogur", [["tapa-espinacas-garbanzos", 1.5], ["yogur-natural", 1]]],
+      ["Pasta con tomate y at\xFAn", [["pasta-tomate", 0.8], ["atun-natural", 1]]],
+      ["Salm\xF3n al horno con verduras", [["salmon-horno", 1], ["verduras-plancha", 1]]],
+      ["Paella mixta (plato moderado) y ensalada", [["paella-mixta", 0.75], ["ensalada-verde", 1]]],
+      ["Men\xFA: gazpacho, pollo asado y fruta", [["gazpacho", 1], ["pollo-asado", 1], ["melon", 1]]],
+      ["Poke de salm\xF3n", [["poke-salmon", 0.8]]]
+    ],
+    merienda: [
+      ["Yogur con un pu\xF1ado de nueces", [["yogur-natural", 1], ["nueces", 0.5]]],
+      ["Tostada con queso fresco", [["tostada-queso-fresco", 1]]],
+      ["Fruta y queso fresco batido", [["skyr", 1], ["fresas", 1]]],
+      ["Caf\xE9 con leche y dos galletas", [["cafe-leche", 1], ["galletas-maria", 0.5]]],
+      ["Hummus con crudit\xE9s", [["hummus-crudites", 1]]]
+    ],
+    cena: [
+      ["Tortilla francesa con ensalada", [["tortilla-francesa", 1], ["ensalada-verde", 1]]],
+      ["Merluza a la plancha con verduras", [["merluza-plancha", 1], ["verduras-plancha", 1]]],
+      ["Crema de verduras y pechuga a la plancha", [["crema-verduras", 1], ["pechuga-plancha", 1]]],
+      ["Revuelto de setas con pan", [["revuelto-setas", 1], ["pan-integral", 1]]],
+      ["Ensalada con pollo", [["ensalada-pollo", 1]]],
+      ["Sopa de verduras y huevo cocido", [["sopa-verduras", 1], ["huevo-cocido", 2]]],
+      ["Salm\xF3n a la plancha con esp\xE1rragos", [["salmon", 1], ["esparragos-trigueros", 1]]],
+      ["Pisto con huevo", [["pisto", 1], ["huevo-frito", 1]]],
+      ["S\xE1ndwich de pavo y aguacate", [["sandwich-pavo-aguacate", 1]]],
+      ["Yogur, fruta y un pu\xF1ado de frutos secos (cena ligera)", [["yogur-griego", 1], ["manzana", 1], ["almendras", 0.5]]]
+    ]
+  };
+  function build2([name, parts]) {
+    const items = parts.map(([id, mult]) => {
+      const food = foodById(id);
+      return food ? { food, mult, ...nutrients(food, mult) } : null;
+    });
+    if (items.some((x) => !x)) return null;
+    const t = items.reduce((a, it) => ({ kcal: a.kcal + it.kcal, p: a.p + it.p, c: a.c + it.c, f: a.f + it.f }), { kcal: 0, p: 0, c: 0, f: 0 });
+    return { name, items, ...t };
+  }
+  var SHARE = { desayuno: 0.25, almuerzo: 0.12, comida: 0.45, merienda: 0.15, cena: 1 };
+  function suggestMeals(meal, left, protLeft = 0, seed = 0) {
+    const pool = (IDEAS[meal] || IDEAS.cena).map(build2).filter(Boolean);
+    const cap = Math.max(150, Math.round(meal === "cena" ? left : Math.min(left, left * SHARE[meal] * 1.6)));
+    const fit = pool.filter((x) => x.kcal <= cap + 40);
+    const list = fit.length ? fit : pool.slice().sort((a, b) => a.kcal - b.kcal).slice(0, 3);
+    const score = (x) => (protLeft > 15 ? x.p / Math.max(1, x.kcal) * 400 : 0) - Math.abs(cap * 0.8 - x.kcal) / 100;
+    const sorted = list.slice().sort((a, b) => score(b) - score(a));
+    const n = sorted.length;
+    const out = [];
+    for (let i = 0; i < Math.min(3, n); i++) out.push(sorted[(i + seed * 3) % n]);
+    return { cap, ideas: [...new Map(out.map((x) => [x.name, x])).values()], tight: !fit.length };
   }
 
   // src/native.js
@@ -4071,6 +4252,7 @@
   }
   var aiParse = (text) => call("/api/parse", { text });
   var aiPhoto = (image, mime, note) => call("/api/photo", { image, mime, note }, 35e3);
+  var aiMenu = (image, mime) => call("/api/menu", { image, mime }, 5e4);
   async function aiHealth() {
     const { url } = aiConfig();
     if (!url) return null;
@@ -4890,6 +5072,7 @@
     // ── iconos finos para medallas, récords y alimentos ──
     flame: '<path d="M12 21c-3.6 0-6-2.4-6-5.7 0-3.3 2.3-5 3.4-7.6.5 1.6 1.4 2.6 2.4 3.1C12 7 13.4 4.6 15.3 3c-.3 3 3 5.5 3 9.9 0 4.6-2.7 8.1-6.3 8.1z"/><path d="M12 21c-1.6 0-2.7-1.1-2.7-2.6 0-1.7 1.6-2.6 2.3-4 .9 1.1 3.1 2 3.1 4 0 1.5-1.1 2.6-2.7 2.6z"/>',
     send: '<path d="M4.5 12 20 4.5l-4.2 15-4.3-6.2z"/><path d="M11.5 13.3 20 4.5"/>',
+    party: '<path d="M4 20.5 8.6 7.8l7.6 7.6zM14 4.2c.9 1.1.9 2.5 0 3.6M18.6 9.2c1.1-.6 2.3-.6 3.2.2M16.2 2.8l.6 1.4M20.3 5l-1.4.6M12.2 11.8c1.4-1.9 3.4-3 5.6-3.1"/>',
     drop: '<path d="M12 3.2c3.3 4 6 7.4 6 10.6a6 6 0 0 1-12 0c0-3.2 2.7-6.6 6-10.6z"/>',
     star: '<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"/>',
     run: '<circle cx="14.5" cy="4.8" r="1.8"/><path d="m9 21 2.6-5.6 2.9 2.4V22M7 11.5l3-3.3 3.6.6 2.3 3.2 2.6.7M11.6 15.4 10.2 9"/>',
@@ -5302,6 +5485,21 @@
     ${b.extra && b.share < 1 ? `<p class="hint">Se suma ${b.share ? "la mitad" : "nada"} de lo quemado a tu objetivo (lo puedes cambiar en Ajustes).</p>` : ""}
   </section>`;
   }
+  function feastNote() {
+    const y = addDays(ui.date, -1);
+    if (ui.date !== todayStr() || isFeast(ui.date) || !isFeast(y)) return "";
+    return `<section class="card note-card">${icon("party")}<p><b>Ayer fue d\xEDa de fiesta.</b> Hoy, a lo de siempre: sin compensar ni saltarte comidas. Tu racha sigue intacta.</p></section>`;
+  }
+  function seasonChips() {
+    const se = seasonFor(ui.date);
+    const feast = isFeast(ui.date);
+    if (!se && !feast) return "";
+    const ids = [.../* @__PURE__ */ new Set([...se?.foods || [], ...feast ? ANY_TIME : []])];
+    const foods = ids.map((id) => foodById(id)).filter(Boolean).slice(0, 12);
+    if (!foods.length) return "";
+    return `<section class="sugg season"><div class="sec-h">${icon("party")} ${se ? `T\xEDpico de ${esc(se.title)}` : "Para un d\xEDa de fiesta"}</div>
+    <div class="chips scroll">${foods.map((f) => `<button class="chip add" data-act="pick" data-food="${f.id}" data-name="${esc(f.name)}">${icon("plus")} ${esc(f.name)} <small>${f.kcal}</small></button>`).join("")}</div></section>`;
+  }
   function favChips() {
     const favs = getState().favorites || [];
     if (!favs.length) return "";
@@ -5329,6 +5527,7 @@
         <span class="dl">${esc(dateLabel(ui.date))}</span>
         <button class="icon-btn" data-act="day" data-d="1" aria-label="D\xEDa siguiente" ${ui.date >= todayStr() ? "disabled" : ""}>${icon("right")}</button>
       </div>
+      <button class="feast-btn ${isFeast(ui.date) ? "on" : ""}" data-act="feast" aria-pressed="${isFeast(ui.date)}">${icon("party")} ${isFeast(ui.date) ? "D\xEDa de fiesta" : "\xBFD\xEDa de fiesta?"}</button>
     </div>
     <div class="pills">
       ${s > 0 ? `<span class="pill fire" title="D\xEDas seguidos apuntando">${icon("flame")} ${s}</span>` : ""}
@@ -5336,8 +5535,8 @@
     </div>
   </header>
   <section class="summary">
-    <div class="ring-wrap">${ring(t.kcal / (b.budget || tg.kcal))}
-      <div class="ring-text"><b data-count="${Math.round(Math.abs(left))}">${n0(Math.abs(left))}</b><span>${left >= 0 ? "kcal disponibles" : "kcal de m\xE1s"}</span></div>
+    <div class="ring-wrap ${isFeast(ui.date) ? "feast" : ""}">${ring(isFeast(ui.date) ? Math.min(1, t.kcal / (b.budget || tg.kcal)) : t.kcal / (b.budget || tg.kcal))}
+      <div class="ring-text"><b data-count="${Math.round(Math.abs(left))}">${n0(Math.abs(left))}</b><span>${left >= 0 ? "kcal disponibles" : isFeast(ui.date) ? "de m\xE1s \xB7 \xA1es fiesta!" : "kcal de m\xE1s"}</span></div>
     </div>
     <div class="sum-side">
       <div class="kv"><span>Comido</span><b>${n0(t.kcal)}</b></div>
@@ -5346,7 +5545,10 @@
       <div class="kv"><span>${left >= 0 ? "Te quedan" : "Te has pasado"}</span><b>${n0(Math.abs(left))}</b></div>
     </div>
     <div class="macros">${macroBar("Prote\xEDna", t.p, tg.p, "pr")}${macroBar("Hidratos", t.c, tg.c, "hc")}${macroBar("Grasa", t.f, tg.f, "gr")}</div>
+    ${ui.date === todayStr() ? `<button class="btn suggest" data-act="suggest">${icon("spark")} \xBFQu\xE9 como ahora?${isPremium() ? "" : ' <i class="lock-mini">Premium</i>'}</button>` : ""}
   </section>
+  ${feastNote()}
+  ${seasonChips()}
   ${favChips()}
   ${sugg.length ? `<section class="sugg">
     <div class="sec-h">Lo de siempre en ${esc(mealName(curMeal).toLowerCase())}</div>
@@ -5392,7 +5594,7 @@
     <button class="tool t1" data-act="photo">${icon("camera")}<b>Foto del plato</b><small>La IA lo reconoce</small>${aiReady() ? "" : '<i class="lock">Premium</i>'}</button>
     <button class="tool t2" data-act="scan">${icon("barcode")}<b>C\xF3digo de barras</b><small>Gratis y sin anuncios</small></button>
     <button class="tool t3" data-act="recipe">${icon("pot")}<b>Receta casera</b><small>Calcula cada raci\xF3n</small></button>
-    <button class="tool t4" data-act="menu">${icon("menu")}<b>Carta del restaurante</b><small>\xBFQu\xE9 es m\xE1s ligero?</small></button>
+    <button class="tool t4" data-act="menu">${icon("menu")}<b>\xBFQu\xE9 pido?</b><small>Foto de la carta del restaurante</small></button>
   </div>
   <button class="linkish" data-act="newfood">${icon("pencil")} Crear un alimento a mano</button>
   ${custom.length ? `<div class="sec-h">Mis comidas, recetas y productos</div>${custom.slice().reverse().map(foodRow).join("")}` : ""}` : res.map(foodRow).join("")}`;
@@ -5560,6 +5762,25 @@
   <label class="fl">Nombre<input id="favname" value="${esc(s.name || "")}" placeholder="Mi desayuno" maxlength="40" autocomplete="off"></label>
   <button class="btn primary wide big" data-act="fav-do">Guardar</button>`;
   }
+  function sheetSuggest(s) {
+    const st = getState();
+    const t = totals(entriesFor(ui.date));
+    const b = dayBudget(ui.date, stepsExtra);
+    const left = Math.max(0, b.budget - t.kcal);
+    const protLeft = Math.max(0, (st.profile?.target?.p || 0) - t.p);
+    const r = suggestMeals(s.meal, left, protLeft, s.seed || 0);
+    s.ideas = r.ideas;
+    return `<h2>${icon("spark")} \xBFQu\xE9 como ahora?</h2>
+  <p class="hint">Te quedan <b>${n0(left)} kcal</b>${protLeft > 10 ? ` y te faltan <b>${n0(protLeft)} g de prote\xEDna</b>` : ""}. Para ${esc(mealName(s.meal).toLowerCase())} te propongo:</p>
+  ${mealChips(s.meal, "sug-meal")}
+  ${r.tight ? '<p class="note">Te queda poco margen hoy: estas son las opciones m\xE1s ligeras.</p>' : ""}
+  <div class="items">${r.ideas.map((x, i) => `<div class="item idea">
+    <div class="item-h"><span class="ce big">${icon("plate")}</span><div><b>${esc(x.name)}</b><div class="el">${x.items.map((it) => esc(it.food.name)).join(" \xB7 ")}</div><div class="el">P ${fmtNum(x.p)} \xB7 HC ${fmtNum(x.c)} \xB7 G ${fmtNum(x.f)}</div></div>
+      <div class="ik">${n0(x.kcal)}<small>kcal</small></div></div>
+    <button class="btn wide" data-act="sug-add" data-i="${i}">${icon("plus")} Apuntar en ${esc(mealName(s.meal).toLowerCase())}</button>
+  </div>`).join("")}</div>
+  <div class="row2"><button class="btn" data-act="sug-more">Otras ideas</button><button class="btn" data-act="menu">${icon("menu")} Estoy en un restaurante</button></div>`;
+  }
   function sheetHealth() {
     return `<h2>${icon("steps")} Pasos y entrenamientos</h2>
   <p>Con tu permiso, ${esc(APP_NAME)} lee de <b>Health Connect</b> los pasos y los entrenamientos que registran tu m\xF3vil o tu reloj.</p>
@@ -5598,6 +5819,7 @@
       exedit: sheetExEdit,
       favsave: sheetFavSave,
       health: sheetHealth,
+      suggest: sheetSuggest,
       medalla: sheetMedal,
       thinking: sheetThinking,
       photosrc: sheetPhotoSource,
@@ -5695,15 +5917,26 @@
     <button class="btn primary wide" data-act="recipe-save" ${r.items.length ? "" : "disabled"}>Guardar receta</button>` : ""}`;
   }
   function sheetMenu(s) {
-    return `<h2>Carta del restaurante</h2>
-  <p class="hint">Copia o dicta los platos de la carta (uno por l\xEDnea) y te digo cu\xE1les son m\xE1s ligeros.</p>
-  <textarea id="mtxt" rows="6" placeholder="Ensalada de la casa&#10;Lentejas estofadas&#10;Merluza a la romana&#10;Secreto ib\xE9rico con patatas&#10;Tarta de queso">${esc(s.text || "")}</textarea>
-  <div class="row2"><button class="btn" data-act="menu-voice">${icon("mic")} Dictar</button><button class="btn primary" data-act="menu-calc">Analizar</button></div>
-  ${s.result ? `<div class="items">${s.result.length ? s.result.map((d, i) => {
-      const lvl = d.kcal < 400 ? ["ligero", "l1"] : d.kcal < 750 ? ["medio", "l2"] : ["contundente", "l3"];
-      return `<div class="frow"><div class="fmain"><span class="en">${esc(d.line)}</span><span class="el"><i class="lvl ${lvl[1]}">${lvl[0]}</i> ${d.estimated ? "\u2248 " : ""}${esc(d.food.estimatedFrom || d.food.combo || d.food.name)}</span></div>
+    const t = totals(entriesFor(ui.date));
+    const b = dayBudget(ui.date, stepsExtra);
+    const left = Math.round(b.budget - t.kcal);
+    const res = s.result || [];
+    const feast = isFeast(ui.date);
+    const ranked = res.map((d, i) => ({ i, d })).filter(({ d }) => d.kcal > 120);
+    const best = new Set((left > 150 ? ranked.filter(({ d }) => d.kcal <= left).sort((a, b2) => b2.d.food.p / b2.d.kcal - a.d.food.p / a.d.kcal) : ranked.sort((a, b2) => a.d.kcal - b2.d.kcal)).slice(0, 3).map((x) => x.i));
+    return `<h2>${icon("menu")} \xBFQu\xE9 pido?</h2>
+  <p class="hint">Haz una foto a la carta o a la pizarra del men\xFA del d\xEDa y te digo qu\xE9 platos te caben en lo que te queda hoy (<b>${n0(Math.max(0, left))} kcal</b>).</p>
+  <div class="row2"><button class="btn primary" data-act="menu-photo" data-src="camera">${icon("camera")} Hacer foto${isPremium() ? "" : ' <i class="lock-mini">Premium</i>'}</button><button class="btn" data-act="menu-photo" data-src="gallery">${icon("gallery")} Elegir foto</button></div>
+  <details class="adv" ${s.text ? "open" : ""}><summary>O escribe o dicta los platos</summary>
+  <textarea id="mtxt" rows="5" placeholder="Ensalada de la casa&#10;Lentejas estofadas&#10;Merluza a la romana&#10;Secreto ib\xE9rico con patatas&#10;Tarta de queso">${esc(s.text || "")}</textarea>
+  <div class="row2"><button class="btn" data-act="menu-voice">${icon("mic")} Dictar</button><button class="btn primary" data-act="menu-calc">Analizar</button></div></details>
+  ${s.result ? `<div class="items menu-res">${res.length ? res.map((d, i) => {
+      const over = d.kcal - left;
+      const fit = feast || left <= 150 ? d.kcal < 400 ? ["ligero", "l1"] : d.kcal < 750 ? ["medio", "l2"] : ["contundente", "l3"] : over <= 0 ? ["te cabe", "l1"] : over <= 150 ? ["justo", "l2"] : [`te pasas ${n0(over)}`, "l3"];
+      return `<div class="frow ${best.has(i) ? "best" : ""}"><div class="fmain"><span class="en">${best.has(i) ? `${icon("star")} ` : ""}${esc(d.line)}</span><span class="el"><i class="lvl ${fit[1]}">${fit[0]}</i> ${d.estimated ? "\u2248 " : ""}${d.ai ? `P ${fmtNum(d.food.p)} \xB7 ${esc(d.food.portion)}` : esc(d.food.estimatedFrom || d.food.combo || d.food.name)}</span></div>
       <span class="ek">${d.estimated ? "\u2248" : ""}${n0(d.kcal)}</span><button class="icon-btn add" data-act="menu-add" data-i="${i}" aria-label="A\xF1adir">${icon("plus")}</button></div>`;
-    }).join("") : '<p class="hint">No he encontrado platos en el texto.</p>'}</div>` : ""}`;
+    }).join("") : '<p class="hint">No he encontrado platos.</p>'}</div>
+  ${best.size ? `<p class="hint">${icon("star")} ${feast ? "Es d\xEDa de fiesta: disfruta. Si quieres algo m\xE1s ligero, los marcados." : left > 150 ? "Recomendados: te caben y llevan m\xE1s prote\xEDna." : "Hoy ya vas justo: los marcados son los m\xE1s ligeros."}</p>` : ""}` : ""}`;
   }
   function sheetBarcode(s) {
     return `<h2>C\xF3digo de barras</h2>
@@ -5732,7 +5965,7 @@
     const plans = s.plans || [];
     const sel = s.sel || "anual";
     const ps = premiumStatus();
-    const reason = { foto: "La foto del plato es Premium.", ia: "Entender frases dif\xEDciles con IA es Premium.", health: "Contar los pasos y entrenamientos del m\xF3vil es Premium." }[s.reason] || "";
+    const reason = { foto: "La foto del plato es Premium.", ia: "Entender frases dif\xEDciles con IA es Premium.", health: "Contar los pasos y entrenamientos del m\xF3vil es Premium.", suggest: "\xAB\xBFQu\xE9 como ahora?\xBB es Premium.", menu: "Leer la carta del restaurante con una foto es Premium." }[s.reason] || "";
     const native = s.billing;
     const chosen = plans.find((p) => p.id === sel) || plans[0];
     let cta = native ? `Empezar ${TRIAL_DAYS} d\xEDas gratis` : "Pr\xF3ximamente en Google Play";
@@ -5740,6 +5973,7 @@
   <ul class="perks">
     <li><span>${icon("camera")}</span><div><b>Foto del plato</b><small>Haz una foto y la IA reconoce cada alimento y su cantidad.</small></div></li>
     <li><span>${icon("spark")}</span><div><b>IA que lo entiende todo</b><small>\xABMedio plato de fabada y un cul\xEDn de sidra\xBB: sin buscar nada.</small></div></li>
+    <li><span>${icon("menu")}</span><div><b>\xBFQu\xE9 pido? y \xBFQu\xE9 como ahora?</b><small>Foto de la carta del restaurante y propuestas que caben en tu d\xEDa.</small></div></li>
     <li><span>${icon("steps")}</span><div><b>Pasos y entrenamientos</b><small>Suma lo que registran tu m\xF3vil o tu reloj con Health Connect.</small></div></li>
     <li><span>${icon("chart")}</span><div><b>Todo lo gratis, sin l\xEDmites</b><small>Voz, esc\xE1ner, recetas, carta y logros siguen siendo gratis siempre.</small></div></li>
   </ul>
@@ -6014,6 +6248,58 @@
       tap();
     },
     "ex-new": () => openSheet({ type: "exnew" }),
+    feast: () => {
+      const on = !isFeast(ui.date);
+      setFeast(ui.date, on);
+      tap();
+      toast(on ? "\xA1D\xEDa de fiesta! Apunta igual: hoy no cuenta para tus rachas ni tu objetivo." : "D\xEDa normal");
+    },
+    suggest: () => {
+      if (!isPremium()) {
+        openPaywall("suggest");
+        return;
+      }
+      openSheet({ type: "suggest", meal: defaultMeal(), seed: 0 });
+    },
+    "sug-meal": (el) => {
+      ui.sheet.meal = el.dataset.meal;
+      ui.sheet.seed = 0;
+      renderSheet();
+    },
+    "sug-more": () => {
+      ui.sheet.seed = (ui.sheet.seed || 0) + 1;
+      renderSheet();
+    },
+    "sug-add": (el) => {
+      const x = ui.sheet.ideas[+el.dataset.i];
+      const meal = ui.sheet.meal;
+      const items = x.items.map((it) => {
+        const y = { food: it.food, mult: it.mult, alts: [] };
+        recalc(y);
+        return y;
+      });
+      closeSheet();
+      addEntries(items, meal);
+    },
+    "menu-photo": async (el) => {
+      if (!isPremium() || !aiReady()) {
+        openPaywall("menu");
+        return;
+      }
+      try {
+        const pic = await getFoodPhoto(el?.dataset.src || "camera");
+        if (!pic) return;
+        const keep = { ...ui.sheet };
+        openSheet({ type: "thinking", photo: pic.dataUrl, msg: "Leyendo la carta\u2026" });
+        const items = toItems(await aiMenu(pic.base64, pic.mime), ctx());
+        if (ui.sheet?.type !== "thinking") return;
+        openSheet({ ...keep, type: "menu", result: items.map((it) => ({ line: it.food.name, food: it.food, kcal: it.kcal, ai: true, alts: it.alts })) });
+        if (!items.length) toast("No he podido leer platos en la foto. Prueba con m\xE1s luz o m\xE1s cerca.");
+      } catch (e) {
+        closeSheet();
+        toast(aiErrorText(e.message, "la carta"));
+      }
+    },
     "ex-pick": (el) => {
       const a = ACTIVITIES.find((x) => x.id === el.dataset.id);
       const kg = getState().profile?.weight;
