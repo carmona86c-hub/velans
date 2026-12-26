@@ -2407,70 +2407,157 @@
     }
     return { days, lines, tip, avgKcal: Math.round(avg("kcal")), logged: logged.length };
   }
-  var pastDays = () => {
-    const t = todayStr();
-    const by = /* @__PURE__ */ new Map();
-    for (const e of state.entries) if (e.date < t) {
-      const a = by.get(e.date) || [];
-      a.push(e);
-      by.set(e.date, a);
-    }
-    return [...by.values()];
-  };
-  var ACHIEVEMENTS = [
-    { id: "primer-paso", icon: "\u{1F331}", title: "Primer paso", desc: "Apunta tu primera comida.", test: (s) => s.entries.length >= 1 },
-    { id: "dia-completo", icon: "\u{1F37D}\uFE0F", title: "D\xEDa completo", desc: "Apunta 3 comidas distintas en un d\xEDa.", test: (s) => {
-      const by = /* @__PURE__ */ new Map();
-      s.entries.forEach((e) => {
-        const m = by.get(e.date) || /* @__PURE__ */ new Set();
-        m.add(e.meal);
-        by.set(e.date, m);
-      });
-      return [...by.values()].some((m) => m.size >= 3);
-    } },
-    { id: "racha-3", icon: "\u{1F525}", title: "Tres en raya", desc: "Apunta 3 d\xEDas seguidos.", test: () => streak() >= 3 },
-    { id: "racha-7", icon: "\u{1F3C5}", title: "Semana redonda", desc: "Apunta 7 d\xEDas seguidos.", test: () => streak() >= 7 },
-    { id: "racha-30", icon: "\u{1F3C6}", title: "Un mes de constancia", desc: "Apunta 30 d\xEDas seguidos.", test: () => streak() >= 30 },
-    { id: "en-objetivo", icon: "\u{1F3AF}", title: "En el blanco", desc: "Cierra un d\xEDa a menos de un 10 % de tu objetivo.", test: (s) => {
-      const k = s.profile?.target?.kcal;
-      if (!k) return false;
-      return pastDays().some((l) => l.length >= 2 && Math.abs(totals(l).kcal - k) <= k * 0.1);
-    } },
-    { id: "proteina", icon: "\u{1F4AA}", title: "Prote\xEDna a tope", desc: "Llega a tu objetivo de prote\xEDna en un d\xEDa.", test: (s) => {
-      const p = s.profile?.target?.p;
-      if (!p) return false;
-      const by = /* @__PURE__ */ new Map();
-      s.entries.forEach((e) => by.set(e.date, (by.get(e.date) || 0) + e.p));
-      return [...by.values()].some((v) => v >= p);
-    } },
-    { id: "chef", icon: "\u{1F469}\u200D\u{1F373}", title: "Chef de casa", desc: "Guarda tu primera receta.", test: (s) => s.custom.some((f) => f.recipe) },
-    { id: "escaner", icon: "\u{1F50E}", title: "Ojo de lince", desc: "Escanea tu primer producto.", test: (s) => s.custom.some((f) => f.barcode) },
-    { id: "foto", icon: "\u{1F4F8}", title: "Foodie", desc: "Apunta un plato con una foto.", test: (s) => s.entries.some((e) => e.src === "foto") },
-    { id: "cien", icon: "\u{1F4AF}", title: "Cien", desc: "Apunta 100 alimentos.", test: (s) => s.entries.length >= 100 },
-    { id: "constante", icon: "\u2696\uFE0F", title: "Constante", desc: "Registra tu peso 4 veces.", test: (s) => s.weights.length >= 4 }
+  var TIERS = [
+    { id: "bronce", name: "Bronce" },
+    { id: "plata", name: "Plata" },
+    { id: "oro", name: "Oro" },
+    { id: "platino", name: "Platino" }
   ];
+  var dayMs = 864e5;
+  var dnum = (d) => Math.round((/* @__PURE__ */ new Date(d + "T12:00:00")).getTime() / dayMs);
+  var weekKey = (d) => {
+    const n = dnum(d);
+    return Math.floor((n + 3) / 7);
+  };
+  function progressStats() {
+    const t = todayStr();
+    const target = state.profile?.target || {};
+    const byDay = /* @__PURE__ */ new Map();
+    for (const e of state.entries) {
+      const a = byDay.get(e.date) || [];
+      a.push(e);
+      byDay.set(e.date, a);
+    }
+    const days = [...byDay.keys()].sort();
+    const closed = days.filter((d) => d < t);
+    const dayTotals = new Map(days.map((d) => [d, totals(byDay.get(d))]));
+    const onTarget = (d) => target.kcal && byDay.get(d).length >= 2 && Math.abs(dayTotals.get(d).kcal - target.kcal) <= target.kcal * 0.1;
+    let best = 0, bestEnd = null, run = 0, prev = null;
+    let bestT = 0, bestTEnd = null, runT = 0, prevT = null;
+    for (const d of days) {
+      const n = dnum(d);
+      run = prev != null && n - prev === 1 ? run + 1 : 1;
+      prev = n;
+      if (run > best) {
+        best = run;
+        bestEnd = d;
+      }
+      if (d < t && onTarget(d)) {
+        runT = prevT != null && n - prevT === 1 ? runT + 1 : 1;
+        prevT = n;
+        if (runT > bestT) {
+          bestT = runT;
+          bestTEnd = d;
+        }
+      }
+    }
+    const targetDays = closed.filter(onTarget);
+    const perWeek = /* @__PURE__ */ new Map();
+    targetDays.forEach((d) => perWeek.set(weekKey(d), (perWeek.get(weekKey(d)) || 0) + 1));
+    const perfectWeeks = [...perWeek.values()].filter((v) => v >= 5).length;
+    const bestWeek = Math.max(0, ...perWeek.values());
+    let protDays = 0, protMax = 0, protMaxDay = null;
+    for (const d of days) {
+      const pr = dayTotals.get(d).p;
+      if (target.p && pr >= target.p) protDays++;
+      if (pr > protMax) {
+        protMax = pr;
+        protMaxDay = d;
+      }
+    }
+    const fullDays = days.filter((d) => new Set(byDay.get(d).map((e) => e.meal)).size >= 3).length;
+    const foods = new Set(state.entries.map((e) => (e.food?.name || "").toLowerCase())).size;
+    const ws = [...state.weights].sort((a, b) => a.date < b.date ? -1 : 1);
+    const goal = target.goal || state.profile?.goal || "keep";
+    let weightProgress = 0, stableWeeks = 0;
+    if (ws.length >= 2) {
+      const first = ws[0].kg, last = ws[ws.length - 1].kg;
+      if (goal === "lose") weightProgress = Math.max(0, first - last);
+      else if (goal === "gain") weightProgress = Math.max(0, last - first);
+      else {
+        let i = ws.length - 1;
+        const ref = ws[i].kg;
+        let from = ws[i].date;
+        while (i > 0 && Math.abs(ws[i - 1].kg - ref) <= 1) {
+          i--;
+          from = ws[i].date;
+        }
+        stableWeeks = Math.floor((dnum(ws[ws.length - 1].date) - dnum(from)) / 7);
+      }
+    }
+    return {
+      goal,
+      days: days.length,
+      streakNow: streak(),
+      bestStreak: best,
+      bestStreakEnd: bestEnd,
+      bestTargetRun: bestT,
+      bestTargetRunEnd: bestTEnd,
+      targetDays: targetDays.length,
+      perfectWeeks,
+      bestWeek,
+      protDays,
+      protMax: Math.round(protMax),
+      protMaxDay,
+      fullDays,
+      foods,
+      entries: state.entries.length,
+      weightProgress: Math.round(weightProgress * 10) / 10,
+      stableWeeks,
+      weighIns: ws.length,
+      recipes: state.custom.filter((f) => f.recipe).length,
+      scans: state.custom.filter((f) => f.barcode).length,
+      photos: state.entries.filter((e) => e.src === "foto").length
+    };
+  }
+  var pl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+  var MEDALS = [
+    { id: "apuntador", icon: "pen", title: "Apuntador", goals: [1, 100, 500, 2e3], val: (x) => x.entries, desc: (n) => `Apunta ${pl(n, "alimento", "alimentos")}.` },
+    { id: "racha", icon: "flame", title: "Racha", goals: [7, 30, 100, 365], val: (x) => x.bestStreak, desc: (n) => `Apunta ${n} d\xEDas seguidos.` },
+    { id: "constancia", icon: "calendar", title: "Constancia", goals: [10, 50, 150, 365], val: (x) => x.days, desc: (n) => `Apunta comida en ${n} d\xEDas distintos.` },
+    { id: "diana", icon: "target", title: "En el blanco", goals: [1, 10, 50, 150], val: (x) => x.targetDays, desc: (n) => `Cierra ${pl(n, "d\xEDa", "d\xEDas")} a menos de un 10 % de tu objetivo.` },
+    { id: "semana", icon: "calcheck", title: "Semana perfecta", goals: [1, 4, 12, 52], val: (x) => x.perfectWeeks, desc: (n) => `Consigue ${pl(n, "semana", "semanas")} con 5 d\xEDas o m\xE1s en tu objetivo.` },
+    { id: "proteina", icon: "muscle", title: "Prote\xEDna a tope", goals: [1, 10, 50, 150], val: (x) => x.protDays, desc: (n) => `Llega a tu prote\xEDna en ${pl(n, "d\xEDa", "d\xEDas")}.` },
+    { id: "completo", icon: "plate", title: "D\xEDa completo", goals: [1, 10, 50, 150], val: (x) => x.fullDays, desc: (n) => `Apunta 3 comidas distintas en ${pl(n, "d\xEDa", "d\xEDas")}.` },
+    { id: "peso", icon: "scale", title: "Hacia tu objetivo", goals: [1, 3, 5, 10], val: (x) => x.goal === "keep" ? 0 : x.weightProgress, when: (x) => x.goal !== "keep", desc: (n, x) => `${x?.goal === "gain" ? "Gana" : "Pierde"} ${n} kg a un ritmo sano.` },
+    { id: "estable", icon: "lotus", title: "Peso estable", goals: [2, 4, 12, 26], val: (x) => x.stableWeeks, when: (x) => x.goal === "keep", desc: (n) => `Mant\xE9n tu peso (\xB11 kg) durante ${n} semanas.` },
+    { id: "bascula", icon: "trend", title: "B\xE1scula", goals: [4, 12, 26, 52], val: (x) => x.weighIns, desc: (n) => `Registra tu peso ${n} veces.` },
+    { id: "explorador", icon: "compass", title: "Explorador", goals: [20, 60, 150, 300], val: (x) => x.foods, desc: (n) => `Apunta ${n} alimentos distintos.` },
+    { id: "chef", icon: "chef", title: "Chef de casa", goals: [1, 3, 10, 25], val: (x) => x.recipes, desc: (n) => `Guarda ${pl(n, "receta", "recetas")}.` },
+    { id: "lince", icon: "lens", title: "Ojo de lince", goals: [1, 10, 30, 100], val: (x) => x.scans, desc: (n) => `Escanea ${pl(n, "producto", "productos")}.` },
+    { id: "foodie", icon: "camera", title: "Foodie", goals: [1, 10, 50, 150], val: (x) => x.photos, desc: (n) => `Apunta ${pl(n, "plato", "platos")} con foto.` }
+  ];
+  var medalsFor = (x) => MEDALS.filter((m) => !m.when || m.when(x));
+  function medalStatus(x = progressStats()) {
+    const got = state.medals || {};
+    return medalsFor(x).map((m) => {
+      const v = m.val(x) || 0;
+      const level = m.goals.filter((g) => v >= g).length;
+      const next = level < 4 ? m.goals[level] : null;
+      return { m, v, level, next, dates: got[m.id] || {}, desc: m.desc(next ?? m.goals[3], x) };
+    });
+  }
   function checkAchievements() {
-    if (!state.achievements) state.achievements = {};
+    if (!state.medals) state.medals = {};
+    const first = !state.medalsInit;
+    const x = progressStats();
     const fresh = [];
-    for (const a of ACHIEVEMENTS) {
-      if (state.achievements[a.id]) continue;
-      let ok = false;
-      try {
-        ok = a.test(state);
-      } catch {
-        ok = false;
-      }
-      if (ok) {
-        state.achievements[a.id] = todayStr();
-        fresh.push(a);
-      }
+    for (const m of medalsFor(x)) {
+      const v = m.val(x) || 0;
+      const rec = state.medals[m.id] || (state.medals[m.id] = {});
+      m.goals.forEach((g, i) => {
+        if (v >= g && !rec[i]) {
+          rec[i] = todayStr();
+          if (!first) fresh.push({ icon: m.icon, title: `${m.title} \xB7 ${TIERS[i].name}`, desc: m.desc(g, x), tier: TIERS[i].id, id: m.id });
+        }
+      });
     }
-    if (fresh.length) {
-      try {
-        localStorage.setItem(KEY, JSON.stringify(state));
-      } catch {
-      }
+    state.medalsInit = true;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch {
     }
+    fresh.sort((a, b) => TIERS.findIndex((t) => t.id === b.tier) - TIERS.findIndex((t) => t.id === a.tier));
     return fresh;
   }
 
@@ -3541,7 +3628,41 @@
     almuerzo: '<path d="M3 11.5c0-3 4-5.5 9-5.5s9 2.5 9 5.5zM3 14.5h18M4 17.5h16a0 0 0 0 1 0 0 2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>',
     comida: '<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="3.5"/><path d="M2.5 4v5a1.5 1.5 0 0 0 3 0V4M4 9v11M21.5 4c-1.6 0-2.5 2-2.5 5h2.5v11"/>',
     merienda: '<path d="M12 7.5c-1.5-1-4.5-1.2-6 .8-1.7 2.3-.5 6.6 1.5 9.2 1.3 1.7 2.6 2 4.5 1.2 1.9.8 3.2.5 4.5-1.2 2-2.6 3.2-6.9 1.5-9.2-1.5-2-4.5-1.8-6-.8zM12 7.5c0-2 1-3.5 3-4"/>',
-    cena: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>'
+    cena: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+    // ── iconos finos para medallas, récords y alimentos ──
+    flame: '<path d="M12 21c-3.6 0-6-2.4-6-5.7 0-3.3 2.3-5 3.4-7.6.5 1.6 1.4 2.6 2.4 3.1C12 7 13.4 4.6 15.3 3c-.3 3 3 5.5 3 9.9 0 4.6-2.7 8.1-6.3 8.1z"/><path d="M12 21c-1.6 0-2.7-1.1-2.7-2.6 0-1.7 1.6-2.6 2.3-4 .9 1.1 3.1 2 3.1 4 0 1.5-1.1 2.6-2.7 2.6z"/>',
+    send: '<path d="M4.5 12 20 4.5l-4.2 15-4.3-6.2z"/><path d="M11.5 13.3 20 4.5"/>',
+    bolt: '<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>',
+    pen: '<path d="M4 20l1.2-4.6L16 4.6a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14.5 6.1l3.4 3.4M4 20h7"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    calcheck: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8.8 15.2l2.2 2.2 4.3-4.6"/>',
+    target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+    muscle: '<path d="M6.5 20c-1.8-2.4-2.6-5.3-2-8.3.4-2 1.7-3.4 3.4-3.6L9.6 4h3.2l-.9 3.6-2.2.6c.8 1.5 2.5 2.2 4.3 1.8 2.9-.7 5.8.9 6.4 3.7.7 3.2-1.3 6.3-4.6 6.3z"/>',
+    plate: '<circle cx="12" cy="12.5" r="6.5"/><circle cx="12" cy="12.5" r="3.6"/><path d="M2.5 4v5a1.5 1.5 0 0 0 3 0V4M4 9v11M21.5 4c-1.6 0-2.5 2-2.5 5h2.5v11"/>',
+    scale: '<path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6a2.8 2.8 0 0 0 5 0zM19 7l-2.5 6a2.8 2.8 0 0 0 5 0z"/><circle cx="12" cy="4" r="1"/>',
+    lotus: '<path d="M12 19c-4.5 0-8-2.4-9-5.5 2.6-.4 5 .4 6.5 2M12 19c4.5 0 8-2.4 9-5.5-2.6-.4-5 .4-6.5 2M12 19c-2.6-1.8-3.8-4.6-3-8.2.8-2.4 1.8-3.9 3-5.3 1.2 1.4 2.2 2.9 3 5.3.8 3.6-.4 6.4-3 8.2z"/>',
+    trend: '<path d="M3.5 17.5l5.5-5.5 4 4 7.5-8"/><path d="M15.5 8h5v5"/>',
+    compass: '<circle cx="12" cy="12" r="8.5"/><path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1z"/>',
+    chef: '<path d="M7 13.5V19h10v-5.5M7 13.5a4 4 0 0 1-1.3-7.6 4.5 4.5 0 0 1 8.5-1.2 4 4 0 0 1 4.1 6.4 3.9 3.9 0 0 1-1.3 2.4M7 16h10"/>',
+    lens: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5M8 10.5a2.5 2.5 0 0 1 2.5-2.5"/>',
+    trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5v1.5A3.5 3.5 0 0 0 8 11M16 6h3.5v1.5A3.5 3.5 0 0 1 16 11M12 13v3.5M8.5 20h7M9.5 20l.5-3.5h4l.5 3.5"/>',
+    coffee: '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M7 3.5c0 1.2 1 1.3 1 2.5M11 3.5c0 1.2 1 1.3 1 2.5"/>',
+    glass: '<path d="M6.5 4h11l-1.5 15a1.6 1.6 0 0 1-1.6 1.5H9.6A1.6 1.6 0 0 1 8 19z"/><path d="M7.3 9.5h9.4"/>',
+    wine: '<path d="M8 3.5h8c.4 3.6-.2 6.8-4 7.6-3.8-.8-4.4-4-4-7.6zM12 11v8.5M8.5 20.5h7M8.2 7h7.6"/>',
+    beer: '<path d="M6 7.5h9.5V19a1.5 1.5 0 0 1-1.5 1.5H7.5A1.5 1.5 0 0 1 6 19zM15.5 10h2a1.5 1.5 0 0 1 1.5 1.5V15a1.5 1.5 0 0 1-1.5 1.5h-2M6 7.5c-.3-2 1-3.5 3-3.5.6-1 1.6-1.5 2.8-1.2 1 .3 1.6 1 1.8 1.8 1.6 0 2.4 1.4 1.9 2.9"/>',
+    bread: '<path d="M4.5 11.5c-1.4-.6-2-1.7-2-2.9C2.5 6.3 5.5 4.5 12 4.5s9.5 1.8 9.5 4.1c0 1.2-.6 2.3-2 2.9V19a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1z"/>',
+    egg: '<path d="M12 3.5c3.3 0 6 5.4 6 9.8a6 6 0 0 1-12 0c0-4.4 2.7-9.8 6-9.8z"/>',
+    fish: '<path d="M3 12c3-4 6.5-5.5 10-5.5 3.4 0 5.7 2.3 7 5.5-1.3 3.2-3.6 5.5-7 5.5-3.5 0-7-1.5-10-5.5zM3 12l-1 3.5M3 12 2 8.5"/><circle cx="16.5" cy="11" r=".9"/>',
+    meat: '<path d="M14.5 4.5c3.3 0 5.5 2.6 5.5 5.6 0 4.3-4.8 9.4-10.2 9.4-3 0-5.3-2.1-5.3-4.9 0-3 2.3-4.6 3.8-6.8 1.4-2 3.3-3.3 6.2-3.3z"/><circle cx="14" cy="10" r="2"/>',
+    leaf: '<path d="M5 19c-.5-7.5 4-14 15-14.5C19.8 15 13 19.6 5 19zM5 19c3-5 6.5-8 10-10"/>',
+    pot2: '<path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 10h2M20 10h2M9 6.5c0-1 1-1 1-2M13 6.5c0-1 1-1 1-2"/>',
+    apple: '<path d="M12 7.5c-1.5-1-4.5-1.2-6 .8-1.7 2.3-.5 6.6 1.5 9.2 1.3 1.7 2.6 2 4.5 1.2 1.9.8 3.2.5 4.5-1.2 2-2.6 3.2-6.9 1.5-9.2-1.5-2-4.5-1.8-6-.8zM12 7.5c0-2 1-3.5 3-4"/>',
+    cheese: '<path d="M3 17.5V11l13-6.5 5 6.5v6.5z"/><path d="M3 11h18"/><circle cx="8" cy="14.5" r="1.2"/><circle cx="15" cy="15" r="1.5"/>',
+    cake: '<path d="M4 20.5h16V13a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2zM4 15.5c1.3 1 2.7 1 4 0s2.7-1 4 0 2.7 1 4 0 2.7-1 4 0M12 11V8M12 8c-.9 0-1.3-.7-1.3-1.4 0-.9 1.3-2.1 1.3-2.1s1.3 1.2 1.3 2.1c0 .7-.4 1.4-1.3 1.4z"/>',
+    sandwich: '<path d="M3 10.5 12 5l9 5.5zM3.5 13.5h17M4 16.5h16l-1 2.5H5z"/>',
+    burger: '<path d="M4 11a8 8 0 0 1 16 0zM3.5 14h17M4.5 17h15a1.5 1.5 0 0 1-1.5 2h-12a1.5 1.5 0 0 1-1.5-2z"/>',
+    bowl: '<path d="M3 11h18a9 9 0 0 1-18 0zM8 20h8M9 7.5c0-1 1-1 1-2M13 7.5c0-1 1-1 1-2"/>',
+    olive: '<ellipse cx="9.5" cy="14" rx="4" ry="5.5" transform="rotate(-25 9.5 14)"/><path d="M12 8.5c1.5-3 4-4.5 8-4.5-.5 3-2.5 5-6 5.5"/>'
   };
   function icon(name, cls = "") {
     return `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ""}</svg>`;
@@ -3562,17 +3683,6 @@
     <path d="M136 108h34a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6h-34a6 6 0 0 1-6-6v-8a6 6 0 0 1 6-6z" fill="#E7B66A" transform="rotate(-12 153 118)"/>
     <path d="M140 112h26" stroke="#C99448" stroke-width="2.5" stroke-linecap="round" transform="rotate(-12 153 118)"/>
     <circle cx="190" cy="40" r="5" fill="#F2B544"/><circle cx="48" cy="52" r="3.5" fill="#E98A4D"/><circle cx="206" cy="128" r="3" fill="#8DA65A"/>
-  </svg>`;
-  }
-  function premiumArt() {
-    return `<svg class="prem-art" viewBox="0 0 320 120" aria-hidden="true">
-    <circle cx="70" cy="70" r="46" fill="rgba(255,255,255,.14)"/><circle cx="255" cy="40" r="28" fill="rgba(255,255,255,.12)"/>
-    <rect x="128" y="22" width="64" height="80" rx="12" fill="#fff"/>
-    <rect x="136" y="30" width="48" height="40" rx="6" fill="#F3EEE4"/>
-    <circle cx="160" cy="50" r="12" fill="#E0522F"/><ellipse cx="150" cy="58" rx="5" ry="3.5" fill="#5D7A2E"/>
-    <rect x="136" y="76" width="34" height="5" rx="2.5" fill="#D4572B"/><rect x="136" y="86" width="24" height="5" rx="2.5" fill="#C9C1B2"/>
-    <path d="M214 70l3.6 10.4L228 84l-10.4 3.6L214 98l-3.6-10.4L200 84l10.4-3.6z" fill="#FFD27A"/>
-    <path d="M98 30l2.2 6.3L106.5 38.5l-6.3 2.2L98 47l-2.2-6.3L89.5 38.5l6.3-2.2z" fill="#FFD27A"/>
   </svg>`;
   }
 
@@ -3605,74 +3715,58 @@
   var defaultMeal = () => ui.forcedMeal || (ui.date === todayStr() ? mealForTime() : "comida");
   var PORTIONS = [0.5, 0.75, 1, 1.5, 2, 3];
   var CAT_ICON = {
-    bebida: "\u{1F964}",
-    desayuno: "\u{1F950}",
-    pan: "\u{1F956}",
-    bolleria: "\u{1F950}",
-    lacteo: "\u{1F95B}",
-    embutido: "\u{1F953}",
-    huevo: "\u{1F373}",
-    basico: "\u{1FAD2}",
-    bocadillo: "\u{1F96A}",
-    plato: "\u{1F372}",
-    arroz: "\u{1F958}",
-    cuchara: "\u{1F372}",
-    pasta: "\u{1F35D}",
-    verdura: "\u{1F957}",
-    carne: "\u{1F356}",
-    pescado: "\u{1F41F}",
-    tapa: "\u{1F364}",
-    snack: "\u{1F95C}",
-    rapida: "\u{1F354}",
-    fruta: "\u{1F34E}",
-    postre: "\u{1F36E}",
-    dulce: "\u{1F36B}",
-    receta: "\u{1F469}\u200D\u{1F373}",
-    producto: "\u{1F3F7}\uFE0F",
-    propio: "\u270F\uFE0F",
-    ia: "\u2728"
+    bebida: "glass",
+    desayuno: "coffee",
+    pan: "bread",
+    bolleria: "cake",
+    lacteo: "glass",
+    embutido: "meat",
+    huevo: "egg",
+    basico: "olive",
+    bocadillo: "sandwich",
+    plato: "bowl",
+    arroz: "bowl",
+    cuchara: "pot2",
+    pasta: "bowl",
+    verdura: "leaf",
+    carne: "meat",
+    pescado: "fish",
+    tapa: "olive",
+    snack: "olive",
+    rapida: "burger",
+    fruta: "apple",
+    postre: "cake",
+    dulce: "cake",
+    receta: "chef",
+    producto: "barcode",
+    propio: "pen",
+    ia: "spark"
   };
   var DRINK_ICONS = [
-    [/caf|cortado|t[eé] |infusi|chocolate|cacao|colacao/i, "\u2615"],
-    [/leche|batido|horchata|yogur l/i, "\u{1F95B}"],
-    [/cerveza|caña|tercio/i, "\u{1F37A}"],
-    [/vino|tinto|vermut|cava/i, "\u{1F377}"],
-    [/gin|cubata|copa/i, "\u{1F378}"],
-    [/zumo|néctar/i, "\u{1F9C3}"],
-    [/agua/i, "\u{1F4A7}"]
+    [/caf|cortado|t[eé] |infusi|chocolate|cacao|colacao/i, "coffee"],
+    [/cerveza|caña|tercio/i, "beer"],
+    [/vino|tinto|vermut|cava|gin|cubata|copa/i, "wine"]
   ];
   var FOOD_ICONS = [
-    [/gamba|langostino|marisco|carabinero/i, "\u{1F990}"],
-    [/mejill|almeja|berberecho|navaja|ostra|vieira/i, "\u{1F9AA}"],
-    [/pulpo|calamar|sepia|chipir|choco/i, "\u{1F991}"],
-    [/judías|alubias|lentejas|garbanzos|fabada|potaje|cocido/i, "\u{1F372}"],
-    [/huevo|tortilla francesa|revuelto/i, "\u{1F373}"],
-    [/pizza/i, "\u{1F355}"],
-    [/hamburguesa/i, "\u{1F354}"],
-    [/sushi/i, "\u{1F363}"],
-    [/pollo|alitas|nuggets/i, "\u{1F357}"],
-    [/helado/i, "\u{1F368}"],
-    [/queso/i, "\u{1F9C0}"],
-    [/pan |tostada|baguette/i, "\u{1F35E}"],
-    [/ensalada/i, "\u{1F957}"],
-    [/plátano/i, "\u{1F34C}"],
-    [/naranja|mandarina/i, "\u{1F34A}"],
-    [/fresa|frutos rojos/i, "\u{1F353}"],
-    [/sandía|melón/i, "\u{1F349}"],
-    [/uva/i, "\u{1F347}"],
-    [/aguacate/i, "\u{1F951}"],
-    [/tomate$/i, "\u{1F345}"]
+    [/gamba|langostino|marisco|carabinero|mejill|almeja|berberecho|navaja|ostra|vieira|pulpo|calamar|sepia|chipir|choco|merluza|bacalao|atún|salmón|boquer|sardina|pescado|dorada|lubina/i, "fish"],
+    [/judías|alubias|lentejas|garbanzos|fabada|potaje|cocido|sopa|crema|caldo/i, "pot2"],
+    [/huevo|tortilla|revuelto/i, "egg"],
+    [/hamburguesa|pizza|perrito|kebab/i, "burger"],
+    [/pollo|alitas|nuggets|lomo|filete|entrecot|secreto|chuleta|jamón|chorizo/i, "meat"],
+    [/helado|tarta|flan|natillas|bizcocho|turrón|polvorón|roscón|churro/i, "cake"],
+    [/queso/i, "cheese"],
+    [/pan |tostada|baguette/i, "bread"],
+    [/ensalada|verdura|menestra|pimiento/i, "leaf"],
+    [/plátano|naranja|mandarina|fresa|sandía|melón|uva|manzana|pera|kiwi|fruta/i, "apple"],
+    [/aceituna|aguacate/i, "olive"],
+    [/bocadillo|montadito|sándwich|bocata/i, "sandwich"]
   ];
   var catIcon = (f) => {
     const name = `${f?.name || ""} `;
-    if (f?.cat === "bebida") {
-      const hit = DRINK_ICONS.find(([re]) => re.test(name));
-      if (hit) return hit[1];
-    } else {
-      const hit = FOOD_ICONS.find(([re]) => re.test(name));
-      if (hit) return hit[1];
-    }
-    return CAT_ICON[f?.cat] || "\u{1F37D}\uFE0F";
+    let k = null;
+    if (f?.cat === "bebida") k = DRINK_ICONS.find(([re]) => re.test(name))?.[1];
+    else k = FOOD_ICONS.find(([re]) => re.test(name))?.[1];
+    return icon(k || CAT_ICON[f?.cat] || "plate", "gi");
   };
   function greeting() {
     const h = (/* @__PURE__ */ new Date()).getHours();
@@ -3697,7 +3791,7 @@
   }
   function confetti() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const colors = ["#D4572B", "#F2B544", "#8DA65A", "#E98A4D", "#5D7A2E", "#F07050"];
+    const colors = ["#F6E7C1", "#D9BC82", "#A9884B", "#E6E8EB", "#B9BCC2", "#F2D78E"];
     $fx.innerHTML = Array.from({ length: 60 }, (_, i) => {
       const x = Math.random() * 100, d = 1.6 + Math.random() * 1.4, delay = Math.random() * 0.4, r = Math.random() * 360, s = 6 + Math.random() * 6;
       return `<i style="left:${x}%;width:${s}px;height:${s * 0.45}px;background:${colors[i % colors.length]};animation-duration:${d}s;animation-delay:${delay}s;transform:rotate(${r}deg)"></i>`;
@@ -3770,7 +3864,7 @@
     </section>
     <section class="step" data-s="2">
       <h2 class="step-h">\xBFCu\xE1nto te mueves?</h2>
-      <div class="cards">${ACTIVITY.map((a, i) => `<label class="card-radio"><input type="radio" name="activity" value="${a.id}" ${v.activity === a.id ? "checked" : ""}><span><b>${["\u{1F6CB}\uFE0F", "\u{1F6B6}", "\u{1F3C3}", "\u{1F3CB}\uFE0F"][i]} ${a.name}</b><small>${a.desc}</small></span></label>`).join("")}</div>
+      <div class="cards">${ACTIVITY.map((a, i) => `<label class="card-radio"><input type="radio" name="activity" value="${a.id}" ${v.activity === a.id ? "checked" : ""}><span><b>${a.name}</b><small>${a.desc}</small></span></label>`).join("")}</div>
     </section>
     <section class="step" data-s="3">
       <h2 class="step-h">\xBFCu\xE1l es tu objetivo?</h2>
@@ -3850,7 +3944,7 @@
     const r = 54, c = 2 * Math.PI * r;
     const p = Math.max(0, Math.min(1, pct));
     return `<svg viewBox="0 0 128 128" class="ring ${pct > 1.05 ? "over" : ""}" aria-hidden="true">
-    <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD27A"/><stop offset="1" stop-color="#F2B544"/></linearGradient></defs>
+    <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E7C1"/><stop offset=".55" stop-color="#D9BC82"/><stop offset="1" stop-color="#A9884B"/></linearGradient></defs>
     <circle cx="64" cy="64" r="${r}" class="track"/>
     <circle cx="64" cy="64" r="${r}" class="bar" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}" transform="rotate(-90 64 64)"/>
   </svg>`;
@@ -3858,6 +3952,9 @@
   function macroBar(label, val, target, cls) {
     const pct = target ? Math.min(100, val / target * 100) : 0;
     return `<div class="mb ${cls}"><div class="mb-top"><span>${label}</span><span>${Math.round(val)}<small>/${target} g</small></span></div><div class="mb-track"><i style="width:${pct}%"></i></div></div>`;
+  }
+  function vMark(size = 22) {
+    return `<svg class="vmark" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="vm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FAFAF8"/><stop offset=".3" stop-color="#B9BCC2"/><stop offset=".52" stop-color="#5E636B"/><stop offset=".72" stop-color="#DCDEE2"/><stop offset="1" stop-color="#7E838B"/></linearGradient></defs><path d="M10 12h12l10 29 10-29h12L38 53H26z" fill="url(#vm)"/></svg>`;
   }
   function renderHoy() {
     const st = getState();
@@ -3870,6 +3967,7 @@
     const s = streak();
     const ps = premiumStatus();
     return `
+  <div class="brandbar">${vMark()}<span class="metal-text">VELAN\u2019S</span><span class="bt">FITNESS</span></div>
   <header class="hello">
     <div>
       <h1>${esc(greeting())}</h1>
@@ -3880,8 +3978,8 @@
       </div>
     </div>
     <div class="pills">
-      ${s > 0 ? `<span class="pill fire" title="D\xEDas seguidos apuntando">\u{1F525} ${s}</span>` : ""}
-      ${ps.kind === "active" || ps.kind === "trial" ? `<span class="pill gold">${icon("crown")} ${ps.kind === "trial" ? `${ps.left} d` : "Premium"}</span>` : `<button class="pill gold" data-act="paywall">${icon("crown")} Premium</button>`}
+      ${s > 0 ? `<span class="pill fire" title="D\xEDas seguidos apuntando">${icon("flame")} ${s}</span>` : ""}
+      ${ps.kind === "active" || ps.kind === "trial" || ps.kind === "promo" ? `<span class="pill gold">${icon("crown")} ${ps.kind === "trial" ? `${ps.left} d` : "Premium"}</span>` : `<button class="pill gold" data-act="paywall">${icon("crown")} Premium</button>`}
     </div>
   </header>
   <section class="summary">
@@ -3961,7 +4059,9 @@
     const ws = weekSummary();
     const tg = st.profile.target;
     const max = Math.max(tg.kcal * 1.3, ...ws.days.map((d) => d.kcal));
-    const got = st.achievements || {};
+    const px = progressStats();
+    const medals = medalStatus(px);
+    const earned = medals.reduce((a, s) => a + s.level, 0);
     const weights = st.weights.slice(-30);
     return `
   <header class="page-h"><h1>Tu semana</h1></header>
@@ -3973,11 +4073,16 @@
       return `<div class="bar-col ${d.date === todayStr() ? "today" : ""}"><div class="bt"><span class="bv">${d.kcal ? n0(d.kcal) : ""}</span><i class="${cls}" style="height:${Math.max(h, d.kcal ? 3 : 0)}%"></i></div><span class="bl">${lbl}</span></div>`;
     }).join("")}<div class="goal-line" style="bottom:calc(22px + (100% - 22px) * ${(tg.kcal / max).toFixed(3)})"><span>Objetivo ${n0(tg.kcal)}</span></div></div>
     ${ws.lines.map((l) => `<p>${esc(l)}</p>`).join("")}
-    ${ws.tip ? `<p class="tip">\u{1F4A1} ${esc(ws.tip)}</p>` : ""}
+    ${ws.tip ? `<p class="tip">${icon("spark")} ${esc(ws.tip)}</p>` : ""}
   </section>
   <section class="card">
-    <div class="card-h"><h3>Logros</h3><small>${Object.keys(got).length} de ${ACHIEVEMENTS.length}</small></div>
-    <div class="badges">${ACHIEVEMENTS.map((a) => `<button class="badge-c ${got[a.id] ? "got" : ""}" data-act="ach" data-id="${a.id}"><span class="bi">${a.icon}</span><span class="bn">${esc(a.title)}</span></button>`).join("")}</div>
+    <div class="card-h"><h3>R\xE9cords personales</h3></div>
+    ${recordsGrid(px)}
+  </section>
+  <section class="card vitrina">
+    <div class="card-h"><h3>Vitrina de medallas</h3><small>${earned} de ${medals.length * 4}</small></div>
+    <div class="tier-legend">${TIERS.map((t) => `<span><i class="tdot ${t.id}"></i>${t.name}</span>`).join("")}</div>
+    <div class="medals">${medals.map(medalRow).join("")}</div>
   </section>
   <section class="card">
     <h3>Peso</h3>
@@ -4074,6 +4179,7 @@
       newfood: sheetNewFood,
       paywall: sheetPaywall,
       promo: sheetPromo,
+      medalla: sheetMedal,
       thinking: sheetThinking,
       photosrc: sheetPhotoSource,
       achievement: sheetAchievement,
@@ -4194,7 +4300,7 @@
     const native = s.billing;
     const chosen = plans.find((p) => p.id === sel) || plans[0];
     let cta = native ? `Empezar ${TRIAL_DAYS} d\xEDas gratis` : "Pr\xF3ximamente en Google Play";
-    return `<div class="prem-head">${premiumArt()}<h2>${esc(APP_NAME)} Premium</h2>${reason ? `<p>${esc(reason)}</p>` : "<p>Apunta en segundos, sin pensar.</p>"}</div>
+    return `<div class="prem-head"><div class="prem-v">${vMark(72)}</div><h2>${esc(APP_NAME)} Premium</h2>${reason ? `<p>${esc(reason)}</p>` : "<p>Apunta en segundos, sin pensar.</p>"}</div>
   <ul class="perks">
     <li><span>${icon("camera")}</span><div><b>Foto del plato</b><small>Haz una foto y la IA reconoce cada alimento y su cantidad.</small></div></li>
     <li><span>${icon("spark")}</span><div><b>IA que lo entiende todo</b><small>\xABMedio plato de fabada y un cul\xEDn de sidra\xBB: sin buscar nada.</small></div></li>
@@ -4231,13 +4337,50 @@
   <div class="row2 tall"><button class="tool t1" data-act="photo-go" data-src="camera">${icon("camera")}<b>Hacer foto</b></button>
   <button class="tool t3" data-act="photo-go" data-src="gallery">${icon("gallery")}<b>Elegir de la galer\xEDa</b></button></div>`;
   }
+  var fmtD = (d) => d ? dateObj(d).toLocaleDateString("es-ES", { day: "numeric", month: "short" }) : "";
+  function recordsGrid(x) {
+    const recs = [
+      ["flame", x.bestStreak, x.bestStreak === 1 ? "d\xEDa" : "d\xEDas", "Mejor racha", x.bestStreakEnd ? `hasta el ${fmtD(x.bestStreakEnd)}` : ""],
+      ["bolt", x.streakNow, x.streakNow === 1 ? "d\xEDa" : "d\xEDas", "Racha actual", x.streakNow && x.streakNow >= x.bestStreak && x.streakNow > 1 ? "\xA1Es tu r\xE9cord!" : ""],
+      ["target", x.bestTargetRun, x.bestTargetRun === 1 ? "d\xEDa" : "d\xEDas", "Seguidos en objetivo", x.bestTargetRunEnd ? `hasta el ${fmtD(x.bestTargetRunEnd)}` : ""],
+      ["muscle", x.protMax, "g", "M\xE1s prote\xEDna en un d\xEDa", x.protMaxDay ? fmtD(x.protMaxDay) : ""],
+      ["calcheck", x.bestWeek, "de 7", "Mejor semana en objetivo", ""],
+      x.goal === "keep" ? ["lotus", x.stableWeeks, "semanas", "Peso estable", ""] : ["scale", fmtNum(x.weightProgress), "kg", x.goal === "gain" ? "Ganados" : "Perdidos", x.weighIns < 2 ? "P\xE9sate para verlo" : ""],
+      ["calendar", x.days, "d\xEDas", "D\xEDas apuntados", ""],
+      ["compass", x.foods, "alimentos", "Distintos", ""]
+    ];
+    return `<div class="records">${recs.map(([ic, v, u, l, sub]) => `<div class="rec"><span class="ri">${icon(ic)}</span><b>${v || 0}<small> ${esc(u)}</small></b><span class="rl">${esc(l)}</span>${sub ? `<span class="rs">${esc(sub)}</span>` : ""}</div>`).join("")}</div>`;
+  }
+  function medalRow(s) {
+    const pct = s.next ? Math.min(100, Math.round(s.v / s.next * 100)) : 100;
+    const tierNow = s.level ? TIERS[s.level - 1] : null;
+    return `<button class="mrow" data-act="ach" data-id="${s.m.id}">
+    <span class="medal ${tierNow ? tierNow.id : "none"}"><span>${icon(s.m.icon)}</span></span>
+    <span class="mbody"><b>${esc(s.m.title)}</b>
+      <span class="tiers">${TIERS.map((t, i) => `<i class="tdot ${i < s.level ? t.id : ""}"></i>`).join("")}<small>${s.next ? `${fmtNum(s.v)} / ${s.next} \xB7 ${TIERS[s.level].name}` : "Platino conseguido"}</small></span>
+      <span class="mbar"><i style="width:${pct}%"></i></span>
+    </span>
+  </button>`;
+  }
+  function sheetMedal(s) {
+    const st = medalStatus().find((x2) => x2.m.id === s.id);
+    if (!st) return "";
+    const x = progressStats();
+    return `<div class="ach">
+    <div class="medal big ${st.level ? TIERS[st.level - 1].id : "none"}"><span>${icon(st.m.icon)}</span></div>
+    <h2>${esc(st.m.title)}</h2>
+    <p class="muted">${st.next ? `Llevas ${fmtNum(st.v)}. Siguiente nivel: ${TIERS[st.level].name}.` : "\xA1Has llegado a platino!"}</p>
+    <ul class="tier-list">${TIERS.map((t, i) => `<li class="${i < st.level ? "on" : ""}"><i class="tdot ${i < st.level ? t.id : ""}"></i><span><b>${t.name}</b> \xB7 ${esc(st.m.desc(st.m.goals[i], x))}</span><small>${st.dates[i] ? fmtD(st.dates[i]) : ""}</small></li>`).join("")}</ul>
+    <button class="btn primary wide" data-act="close">Cerrar</button>
+  </div>`;
+  }
   function sheetAchievement(s) {
     return `<div class="ach">
-    <div class="ach-icon">${s.a.icon}</div>
-    <p class="ach-k">\xA1Logro conseguido!</p>
+    <div class="medal big ${s.a.tier || "oro"} shine"><span>${icon(s.a.icon)}</span></div>
+    <p class="ach-k">\xA1Medalla conseguida!</p>
     <h2>${esc(s.a.title)}</h2>
     <p>${esc(s.a.desc)}</p>
-    ${s.more > 0 ? `<p class="hint">Y ${s.more} ${s.more === 1 ? "logro m\xE1s" : "logros m\xE1s"}: m\xEDralos en Progreso.</p>` : ""}
+    ${s.more > 0 ? `<p class="hint">Y ${s.more} ${s.more === 1 ? "medalla m\xE1s" : "medallas m\xE1s"}: m\xEDralas en tu vitrina, en Progreso.</p>` : ""}
     <button class="btn primary wide" data-act="close">\xA1Genial!</button>
   </div>`;
   }
@@ -4257,7 +4400,7 @@
       <input id="say" name="say" placeholder="${ui.forcedMeal ? `A\xF1adir a ${esc(mealName(ui.forcedMeal).toLowerCase())}\u2026` : "\xBFQu\xE9 has comido?"}" value="${esc(ui.composer)}" autocomplete="off" enterkeyhint="send">
       <button type="button" class="cam" data-act="photo" aria-label="Foto del plato">${icon("camera")}</button>
     </div>
-    <button type="button" class="mic ${ui.busy ? "busy" : ""}" data-act="voice" aria-label="Dictar">${icon("mic")}</button>
+    ${sendOrMic()}
   </form>` : ""}
   <nav class="tabs">${tabs.map(([k, i, t]) => `<button class="${ui.tab === k ? "on" : ""}" data-act="tab" data-tab="${k}">${icon(i)}<span>${t}</span></button>`).join("")}</nav>`;
     ui.flash = null;
@@ -4274,6 +4417,10 @@
       }
     }
     countUp();
+  }
+  function sendOrMic() {
+    const has = !!(ui.composer || "").trim();
+    return has ? `<button type="submit" class="mic send" aria-label="Enviar">${icon("send")}</button>` : `<button type="button" class="mic ${ui.busy ? "busy" : ""}" data-act="voice" aria-label="Dictar">${icon("mic")}</button>`;
   }
   function countUp() {
     const el = $root.querySelector("[data-count]");
@@ -4670,11 +4817,7 @@
     },
     newfood: () => openSheet({ type: "newfood", v: { name: ui.searchQ }, code: ui.sheet?.code }),
     "edit-profile": () => openSheet({ type: "profile" }),
-    ach: (el) => {
-      const a = ACHIEVEMENTS.find((x) => x.id === el.dataset.id);
-      const got = getState().achievements?.[a.id];
-      toast(got ? `${a.title}: conseguido el ${dateObj(got).toLocaleDateString("es-ES", { day: "numeric", month: "long" })}` : `${a.title}: ${a.desc}`);
-    },
+    ach: (el) => openSheet({ type: "medalla", id: el.dataset.id }),
     reminders: async (el) => {
       const on = el.checked;
       const r = await setReminders(on, typicalTimes());
@@ -4776,7 +4919,14 @@
         render();
       }, 180);
     }
-    if (el.id === "say") ui.composer = el.value;
+    if (el.id === "say") {
+      const had = !!(ui.composer || "").trim();
+      ui.composer = el.value;
+      if (had !== !!el.value.trim()) {
+        const b = el.form?.querySelector(".mic");
+        if (b) b.outerHTML = sendOrMic();
+      }
+    }
     if (el.id === "rq" || el.id === "eq") {
       ui.sheet.findQ = el.value;
       const pos = el.selectionStart;
@@ -4930,6 +5080,7 @@
   onChange(() => {
     if (!ui.sheet || ui.sheet.type !== "profile") render();
   });
+  if (getState().onboarded && !getState().medalsInit) checkAchievements();
   render();
   if (aiReady()) aiHealth();
 })();
