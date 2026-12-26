@@ -4373,6 +4373,13 @@
       clearTimeout(t);
     }
   }
+  async function sendReport(data) {
+    const { url } = aiConfig();
+    if (!url) throw new Error("sin-servidor");
+    const r = await fetch(`${url}/api/report`, { method: "POST", headers: { "Content-Type": "application/json", "X-Device": deviceId() }, body: JSON.stringify(data) });
+    if (!r.ok) throw new Error("http-" + r.status);
+    return true;
+  }
 
   // node_modules/@capacitor/camera/dist/esm/index.js
   init_dist();
@@ -5926,6 +5933,7 @@
       medalla: sheetMedal,
       thinking: sheetThinking,
       photosrc: sheetPhotoSource,
+      report: sheetReport,
       achievement: sheetAchievement,
       profile: () => `<h2>Tus datos</h2>${profileForm(s.draft || getState().profile, true)}`,
       export: () => `<h2>Exportar datos</h2><p class="hint">Copia este texto y gu\xE1rdalo (por ejemplo, env\xEDatelo por correo).</p><textarea class="code" readonly>${esc(JSON.stringify(getState()))}</textarea><button class="btn primary wide" data-act="copy-export">Copiar</button>`,
@@ -5969,7 +5977,7 @@
     return `<h2>${items.length ? "\xBFEst\xE1 bien as\xED?" : "No he encontrado nada que apuntar"}</h2>
   ${s.photo ? `<img class="shot" src="${s.photo}" alt="Tu foto">` : ""}
   ${s.text ? `<p class="said">\xAB${esc(s.text)}\xBB</p>` : ""}
-  ${s.aiUsed ? `<p class="ai-note">${icon("spark")} Interpretado con IA. Revisa las cantidades: son estimaciones. <a class="ai-report" href="mailto:contacto@velans.es?subject=${encodeURIComponent("Resultado de la IA incorrecto")}&body=${encodeURIComponent("Lo que escrib\xED o fotografi\xE9: " + (s.text || "(foto)") + "\n\nLo que sali\xF3: " + (s.items || []).map((it) => it.food?.name).join(", "))}">\xBFAlgo mal? Av\xEDsanos</a></p>` : ""}
+  ${s.aiUsed ? `<p class="ai-note">${icon("spark")} Interpretado con IA. Revisa las cantidades: son estimaciones. <button class="linkish ai-report" data-act="report-open">\xBFAlgo mal? Av\xEDsanos</button></p>` : ""}
   ${mealChips(s.meal, "review-meal")}
   <div class="items">
   ${items.map((it, i) => `<div class="item">
@@ -6089,7 +6097,7 @@
   <div class="plans">${plans.map((p) => `<button class="plan ${p.id === sel ? "on" : ""}" data-act="plan" data-id="${p.id}">
       ${p.badge ? `<i class="pbadge">${esc(p.badge)}</i>` : ""}<b>${esc(p.label)}</b><span class="pp">${esc(p.price)}</span><small>${esc(p.perMonth)}</small></button>`).join("")}</div>
   <button class="btn primary wide big" data-act="subscribe" ${native ? "" : "disabled"}>${cta}</button>
-  <p class="fine center">${native ? `${TRIAL_DAYS} d\xEDas gratis; despu\xE9s ${esc(chosen?.price || "")} ${{ anual: "al a\xF1o", mensual: "al mes", semanal: "a la semana" }[chosen?.id] || ""}. Cancela cuando quieras desde Google Play.` : "Premium se contrata desde la app de Android en Google Play. Voz, esc\xE1ner, recetas y todo lo dem\xE1s siguen siendo gratis aqu\xED."}</p>
+  <p class="fine center">${native ? `${TRIAL_DAYS} d\xEDas gratis; despu\xE9s ${esc(chosen?.price || "")} ${{ anual: "al a\xF1o", mensual: "al mes", semanal: "a la semana" }[chosen?.id] || ""}. Se renueva autom\xE1ticamente hasta que la canceles; puedes cancelarla cuando quieras desde Google Play (Suscripciones), sin coste antes de que acabe la prueba.` : "Premium se contrata desde la app de Android en Google Play. Voz, esc\xE1ner, recetas y todo lo dem\xE1s siguen siendo gratis aqu\xED."}</p>
   ${native ? '<button class="linkish center" data-act="restore">Restaurar compras</button>' : ""}
   <button class="linkish center" data-act="promo">\xBFTienes un c\xF3digo de promotor?</button>`;
   }
@@ -6110,6 +6118,13 @@
     <div class="dots"><i></i><i></i><i></i></div>
     <p>${esc(s.msg || "Pensando\u2026")}</p>
   </div>`;
+  }
+  function sheetReport(s) {
+    return `<h2>Avisar de un error</h2>
+  <p class="hint">Cu\xE9ntanos qu\xE9 ha salido mal o si algo es inapropiado. Lo revisamos para mejorar la IA.</p>
+  <p class="fine">Lo que pusiste: ${esc(s.input || "(foto)")}<br>Lo que sali\xF3: ${esc(s.result || "")}</p>
+  <label class="fl">Comentario (opcional)<textarea id="rnote" rows="3" maxlength="500" placeholder="Ej.: eran 2 croquetas, no 6"></textarea></label>
+  <button class="btn primary wide" data-act="report-send">Enviar aviso</button>`;
   }
   function sheetPhotoSource() {
     return `<h2>Foto del plato</h2>
@@ -6827,6 +6842,24 @@
       }
     },
     "barcode-manual": () => openSheet({ type: "barcode" }),
+    "report-open": () => {
+      const s = ui.sheet || {};
+      ui.reportBack = s;
+      openSheet({ type: "report", input: s.text || "(foto)", result: (s.items || []).map((it) => it.food?.name).filter(Boolean).join(", "), kind: "ia" });
+    },
+    "report-send": async () => {
+      const s = ui.sheet;
+      const note = (document.getElementById("rnote")?.value || "").trim();
+      try {
+        await sendReport({ kind: s.kind, input: s.input, result: s.result, note });
+        toast("Gracias. Lo revisaremos.");
+      } catch {
+        toast("No se ha podido enviar. Prueba m\xE1s tarde.");
+        return;
+      }
+      if (ui.reportBack?.type) openSheet(ui.reportBack);
+      else closeSheet();
+    },
     "label-photo": async (el) => {
       const s = ui.sheet;
       const code = s.code || (document.getElementById("bcode")?.value || "").replace(/\D/g, "");
