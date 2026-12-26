@@ -3879,7 +3879,10 @@
   };
   function deviceId() {
     const st = getState();
-    if (!st.settings.deviceId) st.settings.deviceId = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    if (!st.settings.deviceId) {
+      st.settings.deviceId = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      save();
+    }
     return st.settings.deviceId;
   }
   async function call(path, body, timeout = 2e4) {
