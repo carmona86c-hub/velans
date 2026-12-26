@@ -542,3 +542,4 @@ h1, h2, .page-h h1, .hello h1, #sheet h2, .card-h h3, .card > h3 { font-family: 
 .w-art { background: radial-gradient(120% 90% at 50% 0%, #3A3020 0%, #1A1C21 55%, #111216 100%); border-bottom: 1px solid rgba(217, 188, 130, .35); }
 .w-art .plate { filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .55)) drop-shadow(0 0 30px rgba(217, 188, 130, .18)); }
 .dnav .icon-btn { flex: none; min-width: 40px; }
+.ai-note .ai-report { color: inherit; text-decoration: underline; white-space: nowrap; }

@@ -1981,7 +1981,7 @@
     ["pan-blanco", "Pan blanco", "pan|barra|trozo de pan", "1 trozo", 40, 105, 3.5, 21, 0.6, "pan"],
     ["pan-integral", "Pan integral", "pan integral", "1 trozo", 40, 100, 4.5, 17, 1.4, "pan"],
     ["pan-molde", "Pan de molde", "pan de molde|pan bimbo|rebanada de pan", "1 rebanada", 25, 66, 2.3, 12, 1, "pan"],
-    ["croissant", "Cruas\xE1n", "croissant|cruasan|curasan|cruasan a la plancha", "1 unidad", 60, 250, 5, 26, 14, "bolleria"],
+    ["croissant", "Croissant", "croissant|cruasan|curasan|croasan|cruasan a la plancha", "1 unidad", 60, 250, 5, 26, 14, "bolleria"],
     ["napolitana", "Napolitana de chocolate", "napolitana|napolitana de chocolate", "1 unidad", 90, 360, 6, 42, 18, "bolleria"],
     ["magdalena", "Magdalena", "magdalena|madalena", "1 unidad", 35, 150, 2, 18, 8, "bolleria"],
     ["churros", "Churros", "churros|churro", "1 raci\xF3n (4)", 100, 380, 4, 42, 22, "bolleria"],
@@ -3435,12 +3435,14 @@
     const s = getState().settings || {};
     const key = s.aiKey || (getState().premium?.active ? AI_APP_KEY : "");
     const promo = s.promo?.ok ? s.promo.code : "";
+    const prem2 = getState().premium || {};
+    const play = prem2.active ? prem2.token || "" : "";
     const own = s.aiUrl && !/onrender\.com/i.test(s.aiUrl) ? s.aiUrl : "";
-    return { url: (own || AI_URL || "").replace(/\/+$/, ""), key: key || "", promo };
+    return { url: (own || AI_URL || "").replace(/\/+$/, ""), key: key || "", promo, play };
   }
   var aiReady = () => {
     const c = aiConfig();
-    return !!(c.url && (c.key || c.promo));
+    return !!(c.url && (c.key || c.promo || c.play));
   };
   function deviceId() {
     const st = getState();
@@ -3448,7 +3450,7 @@
     return st.settings.deviceId;
   }
   async function call(path, body, timeout = 2e4) {
-    const { url, key, promo } = aiConfig();
+    const { url, key, promo, play } = aiConfig();
     if (!url) throw new Error("sin-servidor");
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), timeout);
@@ -3456,7 +3458,7 @@
       const r = await fetch(url + path, {
         method: "POST",
         signal: ctrl.signal,
-        headers: { "Content-Type": "application/json", "X-App-Key": key, "X-Device": deviceId(), ...promo ? { "X-Promo": promo } : {} },
+        headers: { "Content-Type": "application/json", "X-App-Key": key, "X-Device": deviceId(), ...promo ? { "X-Promo": promo } : {}, ...play ? { "X-Play-Token": play } : {} },
         body: JSON.stringify(body)
       });
       if (r.status === 429) throw new Error("limite");
@@ -4273,6 +4275,7 @@
       p.active = !!live;
       p.plan = live?.planIdentifier || p.plan;
       p.checkedAt = Date.now();
+      p.token = live ? live.purchaseToken || live.transactionId || "" : "";
       save();
     } catch {
     }
@@ -4835,15 +4838,14 @@
     <label class="switch"><input type="checkbox" data-act="reminders" ${st.settings.reminders ? "checked" : ""} ${isNative ? "" : "disabled"}><span>Recordarme apuntar desayuno, comida y cena</span></label>
     <p class="hint">${isNative ? "Llegan un rato despu\xE9s de tu hora habitual y se ajustan solos con el tiempo." : "Los avisos funcionan en la app instalada."}</p>
   </section>
-  <section class="card">
-    <h3>Inteligencia artificial</h3>
-    <p class="hint">${ai.url ? "Servidor configurado." : "A\xFAn sin servidor: la app usa el motor r\xE1pido del m\xF3vil, que funciona sin conexi\xF3n."}</p>
-    <details class="adv"><summary>Opciones avanzadas</summary>
-      <label class="fl">Direcci\xF3n del servidor<input id="aiurl" value="${esc(st.settings.aiUrl || "")}" placeholder="${esc(ai.url || "https://\u2026")}" autocomplete="off" inputmode="url"></label>
-      <label class="fl">Clave de la app<input id="aikey" value="${esc(st.settings.aiKey || "")}" autocomplete="off"></label>
-      <div class="row2"><button class="btn" data-act="ai-save">Guardar</button><button class="btn" data-act="ai-test">Probar conexi\xF3n</button></div>
-    </details>
-  </section>
+  ${st.settings.dev ? `<section class="card">
+    <h3>Opciones de desarrollador</h3>
+    <p class="hint">${ai.url ? "Servidor configurado." : "Sin servidor."}</p>
+    <label class="fl">Direcci\xF3n del servidor<input id="aiurl" value="${esc(st.settings.aiUrl || "")}" placeholder="${esc(ai.url || "https://\u2026")}" autocomplete="off" inputmode="url"></label>
+    <label class="fl">Clave de la app<input id="aikey" value="${esc(st.settings.aiKey || "")}" autocomplete="off"></label>
+    <div class="row2"><button class="btn" data-act="ai-save">Guardar</button><button class="btn" data-act="ai-test">Probar conexi\xF3n</button></div>
+    <button class="linkish" data-act="dev-off">Ocultar estas opciones</button>
+  </section>` : ""}
   <section class="card">
     <h3>Copia de seguridad</h3>
     <p class="hint">Tus datos se guardan solo en este m\xF3vil. Exporta una copia si vas a cambiar de tel\xE9fono.</p>
@@ -4855,7 +4857,7 @@
     ${PRIVACY_URL ? `<p><a href="${esc(PRIVACY_URL)}" target="_blank" rel="noopener">Pol\xEDtica de privacidad</a></p>` : ""}
     <button class="btn danger ${ui.confirmReset ? "armed" : ""}" data-act="reset">${ui.confirmReset ? "Pulsa otra vez para borrarlo todo" : "Borrar todos los datos"}</button>
   </section>
-  <p class="fine center">${esc(APP_NAME)} \xB7 versi\xF3n 1.0</p>`;
+  <p class="fine center" data-act="ver-tap">${esc(APP_NAME)} \xB7 versi\xF3n 1.0</p>`;
   }
   function openSheet(s) {
     ui.sheet = s;
@@ -4923,7 +4925,7 @@
     return `<h2>${items.length ? "\xBFEst\xE1 bien as\xED?" : "No he encontrado nada que apuntar"}</h2>
   ${s.photo ? `<img class="shot" src="${s.photo}" alt="Tu foto">` : ""}
   ${s.text ? `<p class="said">\xAB${esc(s.text)}\xBB</p>` : ""}
-  ${s.aiUsed ? `<p class="ai-note">${icon("spark")} Interpretado con IA. Revisa las cantidades: son estimaciones.</p>` : ""}
+  ${s.aiUsed ? `<p class="ai-note">${icon("spark")} Interpretado con IA. Revisa las cantidades: son estimaciones. <a class="ai-report" href="mailto:contacto@velans.es?subject=${encodeURIComponent("Resultado de la IA incorrecto")}&body=${encodeURIComponent("Lo que escrib\xED o fotografi\xE9: " + (s.text || "(foto)") + "\n\nLo que sali\xF3: " + (s.items || []).map((it) => it.food?.name).join(", "))}">\xBFAlgo mal? Av\xEDsanos</a></p>` : ""}
   ${mealChips(s.meal, "review-meal")}
   <div class="items">
   ${items.map((it, i) => `<div class="item">
@@ -5557,6 +5559,25 @@
       getState().settings.reminders = on;
       save();
       toast(on ? "Avisos activados" : "Avisos desactivados");
+    },
+    "ver-tap": () => {
+      const now = Date.now();
+      ui.verTaps = (ui.verTapAt && now - ui.verTapAt < 1500 ? ui.verTaps || 0 : 0) + 1;
+      ui.verTapAt = now;
+      if (ui.verTaps >= 7) {
+        ui.verTaps = 0;
+        const st = getState();
+        st.settings.dev = true;
+        save();
+        render();
+        toast("Opciones de desarrollador activadas");
+      }
+    },
+    "dev-off": () => {
+      const st = getState();
+      st.settings.dev = false;
+      save();
+      render();
     },
     "ai-save": () => {
       const st = getState();
