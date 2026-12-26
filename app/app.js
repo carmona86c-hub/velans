@@ -2671,11 +2671,12 @@
   // src/config.js
   var APP_NAME = "Velan\u2019s Fitness";
   var AI_URL = "https://control-fitness-ia.onrender.com";
-  var AI_APP_KEY = "";
+  var AI_APP_KEY = true ? "" : "";
   var SUBSCRIPTION_ID = "premium";
   var PLANS = [
-    { id: "anual", label: "Anual", price: "24,99 \u20AC", perMonth: "2,08 \u20AC al mes", badge: "Ahorra un 48 %" },
-    { id: "mensual", label: "Mensual", price: "3,99 \u20AC", perMonth: "al mes" }
+    { id: "semanal", label: "Semanal", price: "3,99 \u20AC", perMonth: "a la semana" },
+    { id: "anual", label: "Anual", price: "49,99 \u20AC", perMonth: "4,17 \u20AC al mes", badge: "Ahorra 68 %" },
+    { id: "mensual", label: "Mensual", price: "12,99 \u20AC", perMonth: "al mes" }
   ];
   var TRIAL_DAYS = 7;
   var PRIVACY_URL = "https://velans.es/privacidad-app.html";
@@ -2683,16 +2684,21 @@
   // src/ai.js
   function aiConfig() {
     const s = getState().settings || {};
-    return { url: (s.aiUrl || AI_URL || "").replace(/\/+$/, ""), key: s.aiKey || AI_APP_KEY || "" };
+    const key = s.aiKey || (getState().premium?.active ? AI_APP_KEY : "");
+    const promo = s.promo?.ok ? s.promo.code : "";
+    return { url: (s.aiUrl || AI_URL || "").replace(/\/+$/, ""), key: key || "", promo };
   }
-  var aiReady = () => !!aiConfig().url;
+  var aiReady = () => {
+    const c = aiConfig();
+    return !!(c.url && (c.key || c.promo));
+  };
   function deviceId() {
     const st = getState();
     if (!st.settings.deviceId) st.settings.deviceId = Math.random().toString(36).slice(2) + Date.now().toString(36);
     return st.settings.deviceId;
   }
   async function call(path, body, timeout = 2e4) {
-    const { url, key } = aiConfig();
+    const { url, key, promo } = aiConfig();
     if (!url) throw new Error("sin-servidor");
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), timeout);
@@ -2700,7 +2706,7 @@
       const r = await fetch(url + path, {
         method: "POST",
         signal: ctrl.signal,
-        headers: { "Content-Type": "application/json", "X-App-Key": key, "X-Device": deviceId() },
+        headers: { "Content-Type": "application/json", "X-App-Key": key, "X-Device": deviceId(), ...promo ? { "X-Promo": promo } : {} },
         body: JSON.stringify(body)
       });
       if (r.status === 429) throw new Error("limite");
@@ -2757,6 +2763,21 @@
     } catch {
       return null;
     }
+  }
+  async function checkPromo(code) {
+    const { url } = aiConfig();
+    if (!url) throw new Error("sin-servidor");
+    const clean = String(code || "").toUpperCase().replace(/\s+/g, "");
+    const r = await fetch(url + "/api/promo/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Device": deviceId(), "X-Promo": clean },
+      body: "{}"
+    });
+    if (r.status === 401) return false;
+    if (!r.ok) throw new Error(`http-${r.status}`);
+    const st = getState();
+    st.settings.promo = { code: clean, ok: true, since: Date.now() };
+    return true;
   }
 
   // node_modules/@capacitor/camera/dist/esm/index.js
@@ -3418,29 +3439,18 @@
   });
 
   // src/premium.js
-  var DAY = 864e5;
   function prem() {
     const st = getState();
     if (!st.premium) st.premium = { active: false, trialStart: null, plan: null };
     return st.premium;
   }
-  function trialDaysLeft() {
-    const p = prem();
-    if (!p.trialStart) return null;
-    return Math.max(0, Math.ceil((p.trialStart + TRIAL_DAYS * DAY - Date.now()) / DAY));
-  }
   function isPremium() {
-    const p = prem();
-    if (p.active) return true;
-    const left = trialDaysLeft();
-    return left != null && left > 0;
+    return !!prem().active || !!getState().settings?.promo?.ok;
   }
   function premiumStatus() {
     const p = prem();
     if (p.active) return { kind: "active", plan: p.plan };
-    const left = trialDaysLeft();
-    if (left > 0) return { kind: "trial", left };
-    if (left === 0) return { kind: "expired" };
+    if (getState().settings?.promo?.ok) return { kind: "promo" };
     return { kind: "free" };
   }
   var billing = null;
@@ -3503,13 +3513,6 @@
       } catch {
       }
     }
-  }
-  function startLocalTrial() {
-    const p = prem();
-    if (p.trialStart) return false;
-    p.trialStart = Date.now();
-    save();
-    return true;
   }
 
   // src/icons.js
@@ -3930,7 +3933,7 @@
   <header class="page-h"><h1>Buscar y a\xF1adir</h1></header>
   <div class="searchbar">${icon("search")}<input id="q" type="search" placeholder="Croquetas, bocata de lomo, k\xE9fir\u2026" value="${esc(q)}" autocomplete="off"></div>
   ${!q ? `<div class="tools">
-    <button class="tool t1" data-act="photo">${icon("camera")}<b>Foto del plato</b><small>La IA lo reconoce</small>${isPremium() ? "" : '<i class="lock">Premium</i>'}</button>
+    <button class="tool t1" data-act="photo">${icon("camera")}<b>Foto del plato</b><small>La IA lo reconoce</small>${aiReady() ? "" : '<i class="lock">Premium</i>'}</button>
     <button class="tool t2" data-act="scan">${icon("barcode")}<b>C\xF3digo de barras</b><small>Gratis y sin anuncios</small></button>
     <button class="tool t3" data-act="recipe">${icon("pot")}<b>Receta casera</b><small>Calcula cada raci\xF3n</small></button>
     <button class="tool t4" data-act="menu">${icon("menu")}<b>Carta del restaurante</b><small>\xBFQu\xE9 es m\xE1s ligero?</small></button>
@@ -4006,13 +4009,14 @@
     const p = st.profile;
     const ps = premiumStatus();
     const ai = aiConfig();
-    const premText = ps.kind === "active" ? "Tienes Premium activo. \xA1Gracias!" : ps.kind === "trial" ? `Prueba gratis: te quedan ${ps.left} ${ps.left === 1 ? "d\xEDa" : "d\xEDas"}.` : ps.kind === "expired" ? "Tu prueba gratis ha terminado." : "Foto del plato e IA que entiende cualquier frase.";
+    const premText = ps.kind === "promo" ? "Tienes Premium de promotor: todo gratis, para siempre en este m\xF3vil. \xA1Gracias por recomendarnos!" : ps.kind === "active" ? "Tienes Premium activo. \xA1Gracias!" : ps.kind === "trial" ? `Prueba gratis: te quedan ${ps.left} ${ps.left === 1 ? "d\xEDa" : "d\xEDas"}.` : ps.kind === "expired" ? "Tu prueba gratis ha terminado." : "Foto del plato e IA que entiende cualquier frase.";
     return `
   <header class="page-h"><h1>Ajustes</h1></header>
   <section class="card prem-card">
     <div class="card-h"><h3>${icon("crown")} ${esc(APP_NAME)} Premium</h3></div>
     <p>${premText}</p>
-    ${ps.kind === "active" ? '<button class="btn" data-act="manage">Gestionar suscripci\xF3n</button>' : '<button class="btn primary" data-act="paywall">Ver Premium</button>'}
+    ${ps.kind === "active" ? '<button class="btn" data-act="manage">Gestionar suscripci\xF3n</button>' : ps.kind === "promo" ? "" : '<button class="btn primary" data-act="paywall">Ver Premium</button>'}
+    ${ps.kind === "promo" ? "" : '<button class="linkish" data-act="promo">\xBFEres promotor? Activa tu c\xF3digo</button>'}
   </section>
   <section class="card">
     <h3>${p.name ? esc(p.name) : "Tu perfil"}</h3>
@@ -4069,6 +4073,7 @@
       barcode: sheetBarcode,
       newfood: sheetNewFood,
       paywall: sheetPaywall,
+      promo: sheetPromo,
       thinking: sheetThinking,
       photosrc: sheetPhotoSource,
       achievement: sheetAchievement,
@@ -4187,11 +4192,8 @@
     const ps = premiumStatus();
     const reason = { foto: "La foto del plato es Premium.", ia: "Entender frases dif\xEDciles con IA es Premium." }[s.reason] || "";
     const native = s.billing;
-    const usedTrial = ps.kind === "expired";
     const chosen = plans.find((p) => p.id === sel) || plans[0];
-    let cta = `Empezar ${TRIAL_DAYS} d\xEDas gratis`;
-    if (!native && usedTrial) cta = "Prueba gratis terminada";
-    if (ps.kind === "trial") cta = native ? "Suscribirme" : `Prueba activa: ${ps.left} d\xEDas`;
+    let cta = native ? `Empezar ${TRIAL_DAYS} d\xEDas gratis` : "Pr\xF3ximamente en Google Play";
     return `<div class="prem-head">${premiumArt()}<h2>${esc(APP_NAME)} Premium</h2>${reason ? `<p>${esc(reason)}</p>` : "<p>Apunta en segundos, sin pensar.</p>"}</div>
   <ul class="perks">
     <li><span>${icon("camera")}</span><div><b>Foto del plato</b><small>Haz una foto y la IA reconoce cada alimento y su cantidad.</small></div></li>
@@ -4200,9 +4202,21 @@
   </ul>
   <div class="plans">${plans.map((p) => `<button class="plan ${p.id === sel ? "on" : ""}" data-act="plan" data-id="${p.id}">
       ${p.badge ? `<i class="pbadge">${esc(p.badge)}</i>` : ""}<b>${esc(p.label)}</b><span class="pp">${esc(p.price)}</span><small>${esc(p.perMonth)}</small></button>`).join("")}</div>
-  <button class="btn primary wide big" data-act="subscribe" ${!native && (usedTrial || ps.kind === "trial") ? "disabled" : ""}>${cta}</button>
-  <p class="fine center">${native ? `${TRIAL_DAYS} d\xEDas gratis; despu\xE9s ${esc(chosen?.price || "")} ${chosen?.id === "anual" ? "al a\xF1o" : "al mes"}. Cancela cuando quieras desde Google Play.` : `Prueba de ${TRIAL_DAYS} d\xEDas en este m\xF3vil. La suscripci\xF3n se podr\xE1 contratar cuando la app est\xE9 en Google Play.`}</p>
-  ${native ? '<button class="linkish center" data-act="restore">Restaurar compras</button>' : ""}`;
+  <button class="btn primary wide big" data-act="subscribe" ${native ? "" : "disabled"}>${cta}</button>
+  <p class="fine center">${native ? `${TRIAL_DAYS} d\xEDas gratis; despu\xE9s ${esc(chosen?.price || "")} ${{ anual: "al a\xF1o", mensual: "al mes", semanal: "a la semana" }[chosen?.id] || ""}. Cancela cuando quieras desde Google Play.` : "Premium se contrata desde la app de Android en Google Play. Voz, esc\xE1ner, recetas y todo lo dem\xE1s siguen siendo gratis aqu\xED."}</p>
+  ${native ? '<button class="linkish center" data-act="restore">Restaurar compras</button>' : ""}
+  <button class="linkish center" data-act="promo">\xBFTienes un c\xF3digo de promotor?</button>`;
+  }
+  function sheetPromo(s) {
+    const id = deviceId();
+    return `<h2>C\xF3digo de promotor</h2>
+  <p class="muted">Cada c\xF3digo es personal y funciona solo en este m\xF3vil. Si a\xFAn no lo tienes, env\xEDa este identificador a Velan\u2019s Fitness:</p>
+  <div class="promo-id"><code>${esc(id)}</code><button class="btn small" data-act="copy-id">Copiar</button></div>
+  <form data-form="promo" class="stack">
+    <label class="field"><span>Tu c\xF3digo</span><input name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="VF-XXXXX-XXXXX" value="${esc(s.code || "")}"></label>
+    ${s.err ? `<p class="err">${esc(s.err)}</p>` : ""}
+    <button class="btn primary wide" ${s.busy ? "disabled" : ""}>${s.busy ? "Comprobando\u2026" : "Activar"}</button>
+  </form>`;
   }
   function sheetThinking(s) {
     return `<div class="thinking">
@@ -4280,7 +4294,7 @@
     const m = meal || defaultMeal();
     const local = parseMeal(text, ctx());
     const doubtful = !local.length || local.some((it) => it.estimated);
-    if (doubtful && aiReady() && isPremium()) {
+    if (doubtful && aiReady()) {
       openSheet({ type: "thinking", msg: "Entendiendo lo que has comido\u2026" });
       try {
         const ai = toItems(await aiParse(text), ctx());
@@ -4530,12 +4544,8 @@
       if (f) addEntries([{ food: f, mult: 1, estimated: f.estimated }], defaultMeal());
     },
     photo: () => {
-      if (!isPremium()) {
-        openPaywall("foto");
-        return;
-      }
       if (!aiReady()) {
-        toast("La foto necesita el servidor de IA. Config\xFAralo en Ajustes \u203A Inteligencia artificial.");
+        openPaywall("foto");
         return;
       }
       openSheet({ type: "photosrc" });
@@ -4557,6 +4567,15 @@
       }
     },
     paywall: () => openPaywall(),
+    promo: () => openSheet({ type: "promo" }),
+    "copy-id": async () => {
+      try {
+        await navigator.clipboard.writeText(deviceId());
+        toast("Identificador copiado");
+      } catch {
+        toast("Mant\xE9n pulsado el identificador para copiarlo");
+      }
+    },
     plan: (el) => {
       ui.sheet.sel = el.dataset.id;
       renderSheet();
@@ -4564,12 +4583,6 @@
     subscribe: async () => {
       const s = ui.sheet;
       if (!s.billing) {
-        if (startLocalTrial()) {
-          closeSheet();
-          confetti();
-          toast(`\xA1Premium activado! Tienes ${TRIAL_DAYS} d\xEDas para probarlo.`);
-          render();
-        }
         return;
       }
       try {
@@ -4786,6 +4799,40 @@
     const form = ev.target;
     ev.preventDefault();
     const kind = form.dataset.form;
+    if (kind === "promo") {
+      const code = String(new FormData(form).get("code") || "").trim();
+      const s = ui.sheet;
+      if (!/^VF-?[A-Z0-9]{5}-?[A-Z0-9]{5}$/i.test(code.replace(/\s+/g, ""))) {
+        s.code = code;
+        s.err = "El c\xF3digo tiene esta forma: VF-XXXXX-XXXXX.";
+        renderSheet();
+        return;
+      }
+      s.code = code;
+      s.err = "";
+      s.busy = true;
+      renderSheet();
+      checkPromo(code).then((ok) => {
+        if (ui.sheet?.type !== "promo") return;
+        if (ok) {
+          save();
+          closeSheet();
+          confetti();
+          toast("\xA1Premium de promotor activado!");
+          render();
+        } else {
+          s.busy = false;
+          s.err = "Ese c\xF3digo no vale para este m\xF3vil. Revisa que est\xE9 bien escrito o pide uno nuevo con tu identificador.";
+          renderSheet();
+        }
+      }).catch(() => {
+        if (ui.sheet?.type !== "promo") return;
+        s.busy = false;
+        s.err = "No hay conexi\xF3n con el servidor. Prueba otra vez en un minuto.";
+        renderSheet();
+      });
+      return;
+    }
     if (kind === "compose") {
       const text = (ui.composer || "").trim();
       if (!text) {

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Códigos de promotor · Velan’s Fitness</title>
+<style>
+@font-face{font-family:"Outfit";src:url("fitness/fonts/outfit.woff2") format("woff2");font-weight:100 900}
+body{margin:0;background:#111216;color:#F2F1EE;font:17px/1.5 "Outfit",system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:30px;margin:0 0 6px}p{color:#A3A5AD;margin:0 0 18px}
+label{display:block;font-weight:600;margin:18px 0 6px}
+input,textarea{width:100%;box-sizing:border-box;background:#1C1E24;color:#F2F1EE;border:2px solid #2A2C33;border-radius:14px;padding:13px 14px;font:inherit}
+input:focus,textarea:focus{outline:none;border-color:#EC6A3C}
+button{min-height:48px;padding:0 20px;border:0;border-radius:999px;background:#EC6A3C;color:#fff;font:600 16px "Outfit",sans-serif;margin-top:14px}
+button.sec{background:#2A2C33}
+.code{font-size:34px;font-weight:700;letter-spacing:.06em;margin:22px 0 4px;color:#C3DB8E;user-select:all;-webkit-user-select:all}
+.box{background:#1C1E24;border:1px solid #2A2C33;border-radius:18px;padding:18px;margin-top:20px}
+small{color:#6F727B}.ok{color:#A3C06A}.hide{display:none}
+</style></head><body><main>
+<h1>Códigos de promotor</h1>
+<p>Crea un código que da Premium gratis para siempre, solo en el móvil de esa persona. Esta página no está enlazada en la web y el secreto se queda solo en tu navegador.</p>
+
+<div id="cfg" class="box">
+  <label for="sec">Secreto de promotores (PROMO_SECRET de Render)</label>
+  <input id="sec" type="password" autocomplete="off" spellcheck="false">
+  <small>Render › control-fitness-ia › Environment › PROMO_SECRET (pulsa el ojo y cópialo). Se guarda en este navegador.</small><br>
+  <button id="guardar">Guardar</button>
+</div>
+
+<div class="box">
+  <label for="nombre">Nombre del promotor (solo para el mensaje)</label>
+  <input id="nombre" placeholder="Laura" autocomplete="off">
+  <label for="dev">Identificador de su móvil</label>
+  <input id="dev" placeholder="Lo ve en la app: Premium › ¿Tienes un código de promotor?" autocomplete="off" spellcheck="false">
+  <button id="crear">Crear código</button>
+  <div id="res" class="hide">
+    <div class="code" id="code"></div>
+    <small>Solo funciona en el móvil con ese identificador.</small>
+    <label for="msg">Mensaje para enviarle</label>
+    <textarea id="msg" rows="6"></textarea>
+    <button id="copiar" class="sec">Copiar mensaje</button>
+  </div>
+</div>
+<p style="margin-top:24px"><small>Para anular un código, pide que se añada el identificador de ese móvil a la lista de anulados del servidor.</small></p>
+</main>
+<script>
+const B32='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const $=id=>document.getElementById(id);
+function getSec(){try{return localStorage.getItem('vf.promo.secret')||''}catch{return ''}}
+function setSec(v){try{localStorage.setItem('vf.promo.secret',v)}catch{}}
+if(getSec()){$('cfg').querySelector('small').insertAdjacentHTML('beforebegin','<div class="ok">✓ Secreto guardado en este navegador</div>');}
+$('guardar').onclick=()=>{const v=$('sec').value.trim();if(!v)return;setSec(v);$('sec').value='';alertish('Secreto guardado');};
+function alertish(t){const b=$('guardar');const o=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,1500)}
+async function promoCode(device,secret){
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const mac=new Uint8Array(await crypto.subtle.sign('HMAC',k,new TextEncoder().encode('promo:'+device)));
+  let bits=0,val=0,out='';
+  for(const b of mac){val=((val<<8)|b)>>>0;bits+=8;while(bits>=5&&out.length<10){out+=B32[(val>>>(bits-5))&31];bits-=5;}if(out.length>=10)break;}
+  return 'VF-'+out.slice(0,5)+'-'+out.slice(5,10);
+}
+$('crear').onclick=async()=>{
+  const sec=getSec(),dev=$('dev').value.trim();
+  if(!sec){$('sec').focus();return;} if(!dev){$('dev').focus();return;}
+  const code=await promoCode(dev,sec);
+  const n=$('nombre').value.trim();
+  $('code').textContent=code;
+  $('msg').value=`¡Hola${n?' '+n:''}! Aquí tienes tu código de promotor de Velan’s Fitness: ${code}\n\nÁbrelo en la app: Premium › «¿Tienes un código de promotor?», pégalo y pulsa Activar. Tendrás Premium gratis para siempre en tu móvil. ¡Gracias por recomendarnos!`;
+  $('res').classList.remove('hide');
+};
+$('copiar').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').value);$('copiar').textContent='Copiado'}catch{$('msg').select()}};
+</script>
+</body></html>
