@@ -3773,6 +3773,19 @@
     web: () => Promise.resolve().then(() => (init_web5(), web_exports5)).then((m) => new m.HapticsWeb())
   });
 
+  // src/config.js
+  var APP_NAME = "Velan\u2019s Fitness";
+  var AI_URL = "https://velans-fitness-ia.carmona86c.workers.dev";
+  var AI_APP_KEY = true ? "" : "";
+  var SUBSCRIPTION_ID = "premium";
+  var PLANS = [
+    { id: "semanal", label: "Semanal", price: "3,99 \u20AC", perMonth: "a la semana" },
+    { id: "anual", label: "Anual", price: "49,99 \u20AC", perMonth: "4,17 \u20AC al mes", badge: "Ahorra 68 %" },
+    { id: "mensual", label: "Mensual", price: "12,99 \u20AC", perMonth: "al mes" }
+  ];
+  var TRIAL_DAYS = 7;
+  var PRIVACY_URL = "https://velans.es/privacidad-app.html";
+
   // node_modules/@capacitor/preferences/dist/esm/index.js
   init_dist();
   var Preferences = registerPlugin("Preferences", {
@@ -3879,7 +3892,47 @@
     });
     return { code: barcodes[0]?.rawValue || null };
   }
-  async function lookupProduct(code) {
+  function productToFood(prod) {
+    const grams = prod.serving > 0 ? prod.serving : 100;
+    const k = grams / 100;
+    const name = [prod.name || "Producto", prod.brand ? `(${prod.brand})` : ""].join(" ").trim();
+    return {
+      id: `vf-${prod.code}`,
+      name,
+      syn: [],
+      barcode: prod.code,
+      portion: prod.serving > 0 ? `1 raci\xF3n (${Math.round(grams)} g)` : "100 g",
+      grams,
+      kcal: Math.round(prod.per100.kcal * k),
+      p: round1(prod.per100.p * k),
+      c: round1(prod.per100.c * k),
+      f: round1(prod.per100.f * k),
+      cat: "producto",
+      custom: true,
+      source: "Velan\u2019s Fitness"
+    };
+  }
+  async function lookupOwn(code, base = AI_URL) {
+    if (!base) return null;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 6e3);
+    try {
+      const r = await fetch(`${base.replace(/\/+$/, "")}/api/product/${encodeURIComponent(code)}`, { signal: ctrl.signal });
+      if (!r.ok) return null;
+      const j = await r.json();
+      return j.product ? productToFood(j.product) : null;
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  async function lookupProduct(code, base) {
+    const own = await lookupOwn(code, base);
+    if (own) return own;
+    return lookupOFF(code);
+  }
+  async function lookupOFF(code) {
     const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_es,brands,nutriments,serving_size,serving_quantity,quantity`;
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 12e3);
@@ -4146,19 +4199,6 @@
     return Math.max(1500, Math.min(3500, ml));
   }
 
-  // src/config.js
-  var APP_NAME = "Velan\u2019s Fitness";
-  var AI_URL = "https://velans-fitness-ia.carmona86c.workers.dev";
-  var AI_APP_KEY = true ? "" : "";
-  var SUBSCRIPTION_ID = "premium";
-  var PLANS = [
-    { id: "semanal", label: "Semanal", price: "3,99 \u20AC", perMonth: "a la semana" },
-    { id: "anual", label: "Anual", price: "49,99 \u20AC", perMonth: "4,17 \u20AC al mes", badge: "Ahorra 68 %" },
-    { id: "mensual", label: "Mensual", price: "12,99 \u20AC", perMonth: "al mes" }
-  ];
-  var TRIAL_DAYS = 7;
-  var PRIVACY_URL = "https://velans.es/privacidad-app.html";
-
   // src/ai.js
   function aiConfig() {
     const s = getState().settings || {};
@@ -4290,9 +4330,48 @@
       modelo: "El servidor de IA est\xE1 mal configurado (modelo). Avisa al soporte de Velan\u2019s Fitness.",
       saturado: "La IA est\xE1 saturada ahora mismo. Prueba en un minuto.",
       imagen: "No se ha podido leer la imagen. Prueba con otra foto.",
+      limite_dia: "Ya has usado tus 3 fotos de etiqueta gratis de hoy. Ma\xF1ana tendr\xE1s 3 m\xE1s, o con Premium tienes 20 al d\xEDa. Tambi\xE9n puedes a\xF1adirlo a mano.",
+      limite_dia_premium: "Ya has usado tus 20 fotos de etiqueta de hoy. Ma\xF1ana tendr\xE1s m\xE1s. Tambi\xE9n puedes a\xF1adirlo a mano.",
+      ilegible: "No he podido leer la tabla nutricional. Haz la foto m\xE1s cerca, recta y con buena luz.",
       too_big: "La foto es demasiado grande. Prueba con otra.",
       "sin-servidor": "No hay servidor de IA configurado."
     }[code] || `No se ha podido analizar ${what}. Revisa la conexi\xF3n. (${code})`;
+  }
+  async function readLabelPhoto(code, image, mime, name) {
+    const { url, key, promo, play } = aiConfig();
+    if (!url) throw new Error("sin-servidor");
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 4e4);
+    try {
+      const r = await fetch(`${url}/api/label`, {
+        method: "POST",
+        signal: ctrl.signal,
+        headers: { "Content-Type": "application/json", "X-Device": deviceId(), ...key ? { "X-App-Key": key } : {}, ...promo ? { "X-Promo": promo } : {}, ...play ? { "X-Play-Token": play } : {} },
+        body: JSON.stringify({ code, image, mime, name })
+      });
+      if (r.status === 429) {
+        let j = {};
+        try {
+          j = await r.json();
+        } catch {
+        }
+        throw new Error(j.error === "limite_dia" ? j.premium ? "limite_dia_premium" : "limite_dia" : "limite");
+      }
+      if (!r.ok) {
+        let c = `http-${r.status}`;
+        try {
+          c = (await r.json()).error || c;
+        } catch {
+        }
+        throw new Error(c);
+      }
+      return (await r.json()).product;
+    } catch (e) {
+      if (e.name === "AbortError") throw new Error("tiempo");
+      throw e;
+    } finally {
+      clearTimeout(t);
+    }
   }
 
   // node_modules/@capacitor/camera/dist/esm/index.js
@@ -5966,9 +6045,15 @@
     return `<h2>C\xF3digo de barras</h2>
   ${s.loading ? '<p class="hint">Buscando el producto\u2026</p>' : ""}
   ${s.error ? `<p class="note">${esc(s.error)}</p>` : ""}
+  ${s.notFound ? `<div class="label-box">
+    <p><b>A\xF1\xE1delo con una foto de la etiqueta</b> y quedar\xE1 guardado para ti y para todos los que lo escaneen despu\xE9s. ${isPremium() ? "Con Premium tienes 20 al d\xEDa." : "Gratis: 3 fotos al d\xEDa."}</p>
+    <label class="fl">Nombre del producto (opcional)<input id="pname" value="${esc(s.pname || "")}" placeholder="Galletas de avena Hacendado" maxlength="60" autocomplete="off"></label>
+    <div class="row2"><button class="btn primary" data-act="label-photo" data-src="camera">${icon("camera")} Hacer foto</button><button class="btn" data-act="label-photo" data-src="gallery">${icon("gallery")} Elegir foto</button></div>
+    <p class="hint">Haz la foto a la tabla de \xABInformaci\xF3n nutricional\xBB, recta y con buena luz.</p>
+  </div>` : ""}
   <label class="fl">N\xFAmero del c\xF3digo<input id="bcode" inputmode="numeric" value="${esc(s.code || "")}" placeholder="8410000000000"></label>
-  <button class="btn primary wide" data-act="barcode-lookup">Buscar producto</button>
-  ${s.notFound ? '<button class="btn wide" data-act="newfood">Crear el alimento a mano</button>' : ""}`;
+  <button class="btn ${s.notFound ? "" : "primary"} wide" data-act="barcode-lookup">Buscar producto</button>
+  ${s.notFound ? '<button class="linkish center" data-act="newfood">O cr\xE9alo a mano</button>' : ""}`;
   }
   function sheetNewFood(s) {
     const v = s.v || {};
@@ -6192,9 +6277,9 @@
       return;
     }
     openSheet({ type: "barcode", code, loading: true });
-    const p = await lookupProduct(code);
+    const p = await lookupProduct(code, aiConfig().url);
     if (!p || p.error) {
-      openSheet({ type: "barcode", code, notFound: !p, error: p?.error ? "No hay conexi\xF3n o el servicio no responde. Int\xE9ntalo m\xE1s tarde." : "No he encontrado este producto en la base de datos abierta." });
+      openSheet({ type: "barcode", code, notFound: !p, error: p?.error ? "No hay conexi\xF3n o el servicio no responde. Int\xE9ntalo m\xE1s tarde." : "Este producto a\xFAn no est\xE1 en la base de datos." });
       return;
     }
     getState().custom.push(p);
@@ -6736,6 +6821,31 @@
       }
     },
     "barcode-manual": () => openSheet({ type: "barcode" }),
+    "label-photo": async (el) => {
+      const s = ui.sheet;
+      const code = s.code || (document.getElementById("bcode")?.value || "").replace(/\D/g, "");
+      const pname = (document.getElementById("pname")?.value || "").trim();
+      if (!code) {
+        toast("Falta el n\xFAmero del c\xF3digo.");
+        return;
+      }
+      try {
+        const pic = await getFoodPhoto(el.dataset.src);
+        if (!pic) return;
+        openSheet({ type: "thinking", photo: pic.dataUrl, msg: "Leyendo la etiqueta\u2026" });
+        const prod = await readLabelPhoto(code, pic.base64, pic.mime, pname);
+        if (ui.sheet?.type !== "thinking") return;
+        const food = productToFood(prod);
+        getState().custom.push(food);
+        save();
+        const it = { food, mult: 1, alts: [] };
+        recalc(it);
+        openSheet({ type: "review", items: [it], meal: defaultMeal(), text: food.name });
+        toast("Producto guardado. \xA1Gracias! Ya est\xE1 disponible para todos.");
+      } catch (e) {
+        openSheet({ type: "barcode", code, notFound: true, pname, error: aiErrorText(e.message, "la etiqueta") });
+      }
+    },
     "barcode-lookup": () => {
       const code = (document.getElementById("bcode")?.value || "").replace(/\D/g, "");
       if (code.length < 8) {
