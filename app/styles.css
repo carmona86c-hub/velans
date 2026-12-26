@@ -525,3 +525,6 @@ h1, h2, .page-h h1, .hello h1, #sheet h2, .card-h h3, .card > h3 { font-family: 
 .snd .ico { width: 21px; height: 21px; }
 .snd.on { background: var(--champ); color: #17130B; transform: scale(1.04); box-shadow: 0 4px 12px rgba(217,188,130,.3); }
 .empty h3, .empty-state h3 { font-family: var(--serif); font-weight: 600; }
+.ai-note { background: #1F1D18 !important; color: var(--gold-1) !important; border: 1px solid rgba(217,188,130,.25); display: flex; gap: 8px; align-items: flex-start; }
+.ai-note .ico { width: 18px; height: 18px; color: var(--gold-2); flex: none; margin-top: 2px; }
+.chips.sugar .chip.on { background: var(--champ); color: #17130B; border-color: transparent; }

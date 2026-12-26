@@ -2167,6 +2167,12 @@
     }
     return out;
   }
+  function allFoods(ctx2 = {}) {
+    return [...ctx2.custom || [], ...FOODS];
+  }
+  function foodById(id, ctx2 = {}) {
+    return allFoods(ctx2).find((f) => f.id === id) || GENERIC_FOODS.find((f) => f.id === id);
+  }
   function parseRecipe(text, servings, ctx2 = {}) {
     const lines = String(text).split(/\n|;/).map((l) => l.trim()).filter(Boolean);
     const items = [];
@@ -3786,8 +3792,8 @@
   var catIcon = (f) => {
     const name = `${f?.name || ""} `;
     let k = null;
-    if (f?.cat === "bebida") k = DRINK_ICONS.find(([re]) => re.test(name))?.[1];
-    else k = FOOD_ICONS.find(([re]) => re.test(name))?.[1];
+    if (f?.cat === "bebida" || f?.ai || f?.cat === "ia") k = DRINK_ICONS.find(([re]) => re.test(name))?.[1] || (/infusi|manzanilla|poleo|(^|\s)t[eé](\s|$)|zumo|agua|leche|batido|refresco|cola/i.test(name) ? /infusi|manzanilla|poleo|(^|\s)t[eé](\s|$)/i.test(name) ? "coffee" : "glass" : null);
+    if (!k) k = FOOD_ICONS.find(([re]) => re.test(name))?.[1];
     return icon(k || CAT_ICON[f?.cat] || "plate", "gi");
   };
   function greeting() {
@@ -4226,13 +4232,24 @@
   function mealChips(cur, act) {
     return `<div class="chips meals-chips">${MEALS.map((m) => `<button class="chip ${cur === m.id ? "on" : ""}" data-act="${act}" data-meal="${m.id}">${m.name}</button>`).join("")}</div>`;
   }
+  var SWEETENABLE = /caf[eé]|cortado|capuch|(^|\s)t[eé](\s|$)|infusi|manzanilla|poleo|rooibos|chocolate|cacao|colacao|leche|batido|zumo|limonada|tila/i;
+  var canSweeten = (it) => !!it?.food && it.food.id !== "azucar" && (it.food.cat === "bebida" || it.food.cat === "ia" || it.food.ai) && SWEETENABLE.test(it.food.name) && !/zero|sin az[uú]car|light/i.test(it.food.name);
+  var SUGAR_STEPS = [0, 1, 2, 3];
+  function sugarRow(it, i, items = []) {
+    if (!canSweeten(it) || items.some((x) => x.food?.id === "azucar")) return "";
+    const n = it.sugar || 0;
+    return `<div class="lbl">\xBFAz\xFAcar? (cucharaditas o sobres)</div>
+  <div class="chips sugar">${SUGAR_STEPS.map((k) => `<button class="chip ${n === k ? "on" : ""}" data-act="review-sugar" data-i="${i}" data-n="${k}">${k === 0 ? "Sin az\xFAcar" : k}</button>`).join("")}
+  <button class="chip ${n > 3 ? "on" : ""}" data-act="review-sugar" data-i="${i}" data-n="more">${n > 3 ? n : "M\xE1s"}</button></div>`;
+  }
+  var sugarKcal = (items) => items.some((x) => x.food?.id === "azucar") ? 0 : items.reduce((a, it) => a + (canSweeten(it) && it.sugar ? Math.round(32 * it.sugar) : 0), 0);
   function sheetReview(s) {
     const items = s.items;
-    const tot = items.reduce((a, it) => a + it.kcal, 0);
+    const tot = items.reduce((a, it) => a + it.kcal, 0) + sugarKcal(items);
     return `<h2>${items.length ? "\xBFEst\xE1 bien as\xED?" : "No he encontrado nada que apuntar"}</h2>
   ${s.photo ? `<img class="shot" src="${s.photo}" alt="Tu foto">` : ""}
   ${s.text ? `<p class="said">\xAB${esc(s.text)}\xBB</p>` : ""}
-  ${s.aiUsed ? '<p class="ai-note">\u2728 Interpretado con IA. Revisa las cantidades: son estimaciones.</p>' : ""}
+  ${s.aiUsed ? `<p class="ai-note">${icon("spark")} Interpretado con IA. Revisa las cantidades: son estimaciones.</p>` : ""}
   ${mealChips(s.meal, "review-meal")}
   <div class="items">
   ${items.map((it, i) => `<div class="item">
@@ -4245,6 +4262,7 @@
       </div>
       <div class="lbl">${it.gramsLabel ? "Cantidad que has dicho \xB7 o c\xE1mbiala en raciones" : "Cantidad"} (1 raci\xF3n = ${esc(it.food.portion)})</div>
       ${portionChips(it.mult, "review-mult", `data-i="${i}"`, s.customFor === i, it.gramsLabel ? it.label.split(" \xB7 ")[0] : null)}
+      ${sugarRow(it, i, items)}
       ${it.alts && it.alts.length ? `<div class="lbl">\xBFEra otra cosa?</div><div class="chips">${it.alts.map((a, j) => `<button class="chip alt" data-act="review-alt" data-i="${i}" data-j="${j}">${esc(a.name)}</button>`).join("")}<button class="chip ghost" data-act="review-find" data-i="${i}">Buscar\u2026</button></div>` : `<div class="chips"><button class="chip ghost" data-act="review-find" data-i="${i}">Cambiar por otro\u2026</button></div>`}
       ${s.finding === i ? `<div class="inline-search"><input id="rq" placeholder="Escribe el alimento" value="${esc(s.findQ || "")}" autocomplete="off"><div class="rres">${(s.findQ ? search(s.findQ, ctx(), 6) : []).map((f, k) => `<button class="rr" data-act="review-set" data-i="${i}" data-k="${k}">${esc(f.name)} <small>${esc(f.portion)} \xB7 ${f.kcal} kcal</small></button>`).join("")}</div></div>` : ""}
     </div>`).join("")}
@@ -4651,6 +4669,14 @@
       tap();
       renderSheet();
     },
+    "review-sugar": (el) => {
+      const it = ui.sheet.items[+el.dataset.i];
+      if (el.dataset.n === "more") {
+        it.sugar = Math.min(10, Math.max(4, (it.sugar || 3) + 1));
+      } else it.sugar = +el.dataset.n;
+      tap();
+      renderSheet();
+    },
     "review-alt": (el) => {
       const it = ui.sheet.items[+el.dataset.i];
       const nf = it.alts[+el.dataset.j];
@@ -4695,7 +4721,14 @@
         if (it.corrected && it.key && !it.estimated && !it.food.ai) st.learned[it.key] = it.food.id;
       });
       closeSheet();
-      addEntries(s.items, s.meal, ui.date, s.photo ? "foto" : s.aiUsed ? "ia" : void 0);
+      const sugar = foodById("azucar", ctx());
+      const extra = sugar && !s.items.some((x) => x.food?.id === "azucar") ? s.items.filter((it) => canSweeten(it) && it.sugar > 0).map((it) => {
+        const x = { food: sugar, mult: it.sugar };
+        recalc(x);
+        x.label = `${it.sugar} ${it.sugar === 1 ? "cucharadita" : "cucharaditas"} \xB7 ${it.food.name.toLowerCase()}`;
+        return x;
+      }) : [];
+      addEntries([...s.items, ...extra], s.meal, ui.date, s.photo ? "foto" : s.aiUsed ? "ia" : void 0);
       render();
     },
     pick: (el) => {
