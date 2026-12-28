@@ -3697,6 +3697,10 @@
     { id: "moderado", name: "Activo", desc: "Ejercicio 3\u20135 d\xEDas por semana", f: 1.55 },
     { id: "alto", name: "Muy activo", desc: "Trabajo f\xEDsico o deporte casi a diario", f: 1.725 }
   ];
+  function profileSafeMin() {
+    const p = state.profile || {};
+    return p.sex === "h" ? 1500 : 1200;
+  }
   function computeTarget(p) {
     const w = +p.weight, h = +p.height, a = +p.age;
     const bmr = 10 * w + 6.25 * h - 5 * a + (p.sex === "h" ? 5 : -161);
@@ -3715,15 +3719,18 @@
     }
     let kcal = tdee;
     if (goal === "lose") kcal = tdee - Math.min(+p.pace || 0.5, 0.75) * 7700 / 7;
-    if (goal === "gain") kcal = tdee + (+p.pace >= 0.5 ? 400 : 250);
+    if (goal === "gain") kcal = tdee + (+p.pace >= 0.75 ? 500 : +p.pace >= 0.5 ? 400 : 250);
     const floor = Math.max(bmr, p.sex === "h" ? 1500 : 1200);
     if (kcal < floor) {
       kcal = floor;
       if (goal === "lose") notes.push("Hemos ajustado el objetivo para que no baje de un m\xEDnimo saludable. Perder\xE1s peso algo m\xE1s despacio, pero de forma m\xE1s segura.");
     }
     kcal = Math.round(kcal / 10) * 10;
-    const protPerKg = goal === "lose" ? 1.6 : goal === "gain" ? 1.6 : 1.2;
-    const prot = Math.round(Math.min(protPerKg * w, 2 * w, kcal * 0.35 / 4));
+    const st = p.strength || "no";
+    let protPerKg = goal === "lose" ? 1.6 : goal === "gain" ? 1.6 : 1.2;
+    if (st === "si") protPerKg = goal === "lose" ? 2 : 1.8;
+    if (st === "masa") protPerKg = goal === "keep" ? 1.8 : 2;
+    const prot = Math.round(Math.min(protPerKg * w, 2.2 * w, kcal * (st === "no" ? 0.35 : 0.4) / 4));
     const fat = Math.round(kcal * 0.3 / 9);
     const carbs = Math.max(0, Math.round((kcal - prot * 4 - fat * 9) / 4));
     return { kcal, p: prot, c: carbs, f: fat, bmr: Math.round(bmr), tdee: Math.round(tdee), bmi: Math.round(bmi * 10) / 10, goal, notes };
@@ -3805,7 +3812,11 @@
         const rel = Math.abs(diff) < target.kcal * 0.07 ? "muy cerca de tu objetivo" : diff < 0 ? `${Math.abs(diff)} kcal por debajo de tu objetivo` : `${diff} kcal por encima de tu objetivo`;
         lines.push(`De media, ${a.toLocaleString("es-ES")} kcal al d\xEDa: ${rel}.`);
         const ap = avg("p");
-        if (ap < target.p * 0.8) tip = `La prote\xEDna se ha quedado en ${Math.round(ap)} g de media (objetivo ${target.p} g). Una idea f\xE1cil: a\xF1ade huevos, legumbres, yogur o pescado en la cena.`;
+        const full = logged.filter((d) => d.list.length >= 3);
+        const fullAvg = full.length ? full.reduce((t, d) => t + d.kcal, 0) / full.length : null;
+        const minSafe = profileSafeMin();
+        if (full.length >= 3 && fullAvg != null && (fullAvg < target.kcal * 0.75 || fullAvg < minSafe)) tip = `Los d\xEDas que lo has apuntado todo has comido unas ${Math.round(fullAvg).toLocaleString("es-ES")} kcal de media, bastante menos que tu objetivo (${target.kcal.toLocaleString("es-ES")}). Comer tan poco no adelgaza m\xE1s r\xE1pido de forma sana: cansa, quita m\xFAsculo y es f\xE1cil rebotar. Intenta acercarte a tu objetivo, y si te cuesta, com\xE9ntalo con un profesional.`;
+        else if (ap < target.p * 0.8) tip = `La prote\xEDna se ha quedado en ${Math.round(ap)} g de media (objetivo ${target.p} g). Una idea f\xE1cil: a\xF1ade huevos, legumbres, yogur o pescado en la cena.`;
         else if (diff > target.kcal * 0.15 && drinks > totalK * 0.12) tip = `Las bebidas han sumado ${drinks.toLocaleString("es-ES")} kcal esta semana. Cambiar alguna por agua, refresco zero o cerveza sin alcohol ayuda sin esfuerzo.`;
         else if (logged.length < 4) tip = "Apunta aunque sea una comida al d\xEDa: con 4 o 5 d\xEDas apuntados el resumen ya es fiable.";
         else if (Math.abs(diff) < target.kcal * 0.07) tip = "Vas muy bien. Mant\xE9n lo que est\xE1s haciendo.";
@@ -4594,7 +4605,7 @@
     }
     return st.settings.deviceId;
   }
-  async function call(path, body, timeout = 2e4, raw = false) {
+  async function call(path, body, timeout = 2e4, raw = false, extra = {}) {
     const { url, key, promo, play } = aiConfig();
     if (!url) throw new Error("sin-servidor");
     const ctrl = new AbortController();
@@ -4603,7 +4614,7 @@
       const r = await fetch(url + path, {
         method: "POST",
         signal: ctrl.signal,
-        headers: { "Content-Type": "application/json", "X-App-Key": key, "X-Device": deviceId(), ...promo ? { "X-Promo": promo } : {}, ...play ? { "X-Play-Token": play } : {} },
+        headers: { "Content-Type": "application/json", "X-App-Key": key, "X-Device": deviceId(), ...promo ? { "X-Promo": promo } : {}, ...play ? { "X-Play-Token": play } : {}, ...extra },
         body: JSON.stringify(body)
       });
       if (r.status === 429) {
@@ -4613,6 +4624,10 @@
         } catch {
         }
         throw new Error(j.error === "limite_nevera" ? "limite_nevera" : "limite");
+      }
+      if (r.status === 402) {
+        setGiftLeft(0);
+        throw new Error("regalo_agotado");
       }
       if (!r.ok) {
         let code = `http-${r.status}`;
@@ -4630,6 +4645,7 @@
         throw new Error(code);
       }
       const data = await r.json();
+      if (data.giftLeft != null) setGiftLeft(data.giftLeft);
       if (raw) return data;
       return Array.isArray(data.items) ? data.items : [];
     } catch (e) {
@@ -4672,7 +4688,18 @@
     });
   }
   var aiParse = (text) => call("/api/parse", { text });
-  var aiPhoto = (image, mime, note) => call("/api/photo", { image, mime, note }, 35e3);
+  var aiPhoto = (image, mime, note) => call("/api/photo", { image, mime, note }, 35e3, false, !aiReady() && giftLeft() > 0 ? { "X-Gift": "1" } : {});
+  var GIFT_PHOTOS = 3;
+  function giftLeft() {
+    const g = getState().settings?.gift;
+    return g && g.left != null ? g.left : GIFT_PHOTOS;
+  }
+  function setGiftLeft(n) {
+    const st = getState();
+    st.settings.gift = { left: Math.max(0, Math.min(GIFT_PHOTOS, +n || 0)) };
+    save();
+  }
+  var giftAvailable = () => !aiReady() && !!aiConfig().url && giftLeft() > 0;
   var aiMenu = (image, mime) => call("/api/menu", { image, mime }, 5e4);
   var aiFridge = (image, mime, left, meal) => call("/api/fridge", { image, mime, left, meal }, 55e3, true);
   async function aiHealth() {
@@ -4712,6 +4739,8 @@
       modelo: "El servidor de IA est\xE1 mal configurado (modelo). Avisa al soporte de Velan\u2019s Fitness.",
       saturado: "La IA est\xE1 saturada ahora mismo. Prueba en un minuto.",
       imagen: "No se ha podido leer la imagen. Prueba con otra foto.",
+      regalo_agotado: "Ya has usado tus 3 fotos de regalo. Con Premium puedes hacer todas las que quieras.",
+      regalo_ocupado: "Hoy se han usado muchas fotos de regalo. Prueba ma\xF1ana.",
       limite_nevera: "Ya has usado tus 5 fotos de la nevera de hoy. Ma\xF1ana tendr\xE1s m\xE1s.",
       limite_dia: "Ya has usado tus 3 fotos de etiqueta gratis de hoy. Ma\xF1ana tendr\xE1s 3 m\xE1s, o con Premium tienes 20 al d\xEDa. Tambi\xE9n puedes a\xF1adirlo a mano.",
       limite_dia_premium: "Ya has usado tus 20 fotos de etiqueta de hoy. Ma\xF1ana tendr\xE1s m\xE1s. Tambi\xE9n puedes a\xF1adirlo a mano.",
@@ -5924,12 +5953,17 @@
     <section class="step" data-s="2">
       <h2 class="step-h">\xBFCu\xE1nto te mueves?</h2>
       <div class="cards">${ACTIVITY.map((a, i) => `<label class="card-radio"><input type="radio" name="activity" value="${a.id}" ${v.activity === a.id ? "checked" : ""}><span><b>${a.name}</b><small>${a.desc}</small></span></label>`).join("")}</div>
+      <div class="fl strength">\xBFHaces entrenamiento de fuerza?
+        <div class="cards compact">${[["no", "No"], ["si", "S\xED, de forma habitual"], ["masa", "S\xED, para ganar masa muscular"]].map(([k, t]) => `<label class="card-radio"><input type="radio" name="strength" value="${k}" ${(v.strength || "no") === k ? "checked" : ""}><span><b>${t}</b></span></label>`).join("")}</div>
+        <small>As\xED ajustamos la prote\xEDna y tu objetivo de peso.</small>
+      </div>
     </section>
     <section class="step" data-s="3">
       <h2 class="step-h">\xBFCu\xE1l es tu objetivo?</h2>
       <div class="seg">${["lose", "keep", "gain"].map((k) => `<label><input type="radio" name="goal" value="${k}" ${v.goal === k ? "checked" : ""}><span>${goalLabel[k]}</span></label>`).join("")}</div>
       <div class="fl pace" ${v.goal === "keep" ? "hidden" : ""}>Ritmo
-        <div class="seg">${[[0.25, "Suave"], [0.5, "Normal"], [0.75, "R\xE1pido"]].map(([k, t]) => `<label><input type="radio" name="pace" value="${k}" ${+v.pace === k ? "checked" : ""}><span>${t}<small>${String(k).replace(".", ",")} kg/sem</small></span></label>`).join("")}</div>
+        <div class="seg">${[[0.25, "Suave"], [0.5, "Normal"], [0.75, "R\xE1pido"]].map(([k, t]) => `<label><input type="radio" name="pace" value="${k}" ${+v.pace === k ? "checked" : ""}><span>${t}<small class="pace-kg" data-k="${k}">${String(paceKg({ goal: v.goal, pace: k })).replace(".", ",")} kg/sem</small></span></label>`).join("")}</div>
+        <label class="fl goalkg">Peso al que quieres llegar <small>kg \xB7 opcional</small><input name="goalKg" type="text" inputmode="decimal" pattern="[0-9]{2,3}([.,][0-9])?" value="${v.goalKg ? esc(String(v.goalKg).replace(".", ",")) : ""}" placeholder="Por ejemplo, 66"></label>
       </div>
       <div class="preview-slot">${previewHtml(preview)}</div>
       <p class="fine">Son estimaciones orientativas. Si tienes una enfermedad, est\xE1s embarazada o tomas medicaci\xF3n que afecte al peso, consulta antes con un profesional sanitario.</p>
@@ -5965,10 +5999,15 @@
   function updateProfilePreview(form) {
     const v = readProfileForm(form);
     const ok = validProfile(v);
-    form.querySelector(".preview-slot").innerHTML = previewHtml(ok ? computeTarget(v) : null);
+    const gc = goalCheck(v);
+    const eta = ok && gc.kg ? goalEta(+String(v.weight).replace(",", "."), gc.kg, paceKg(v)) : null;
+    form.querySelector(".preview-slot").innerHTML = previewHtml(ok ? computeTarget(v) : null) + (gc.info ? `<p class="note">${esc(gc.info)}</p>` : "") + (gc.err ? `<p class="note warn">${esc(gc.err)}</p>` : eta ? `<p class="note good">${icon("target")} Al ritmo elegido llegar\xEDas a ${fmtNum(gc.kg)} kg hacia el ${fmtLong(eta)}.</p>` : "");
     const sub = form.querySelector("button[type=submit]");
     if (sub) sub.disabled = !ok;
     form.querySelector(".pace").hidden = v.goal === "keep";
+    form.querySelectorAll(".pace-kg").forEach((el) => {
+      el.textContent = `${String(paceKg({ goal: v.goal, pace: +el.dataset.k })).replace(".", ",")} kg/sem`;
+    });
   }
   function renderOnboarding() {
     if (ui.step === 0) {
@@ -6154,7 +6193,7 @@
   <header class="page-h"><h1>Buscar y a\xF1adir</h1></header>
   <div class="searchbar">${icon("search")}<input id="q" type="search" placeholder="Croquetas, bocata de lomo, k\xE9fir\u2026" value="${esc(q)}" autocomplete="off"></div>
   ${!q ? `<div class="tools">
-    <button class="tool t1" data-act="photo">${icon("camera")}<b>Foto del plato</b><small>La IA lo reconoce</small>${aiReady() ? "" : '<i class="lock">Premium</i>'}</button>
+    <button class="tool t1" data-act="photo">${icon("camera")}<b>Foto del plato</b><small>La IA lo reconoce</small>${aiReady() ? "" : giftAvailable() ? `<i class="lock gift">${giftLeft()} de regalo</i>` : '<i class="lock">Premium</i>'}</button>
     <button class="tool t2" data-act="scan">${icon("barcode")}<b>C\xF3digo de barras</b><small>Gratis y sin anuncios</small></button>
     <button class="tool t3" data-act="recipe">${icon("pot")}<b>Receta casera</b><small>Calcula cada raci\xF3n</small></button>
     <button class="tool t4" data-act="menu">${icon("menu")}<b>\xBFQu\xE9 pido?</b><small>Foto de la carta del restaurante</small></button>
@@ -6178,6 +6217,80 @@
     const all = [...getState().custom, ...search(name || id, ctx(), 60)];
     return all.find((f) => f.id === id) || search(name || "", ctx(), 1)[0];
   }
+  function goalCheck(v) {
+    const raw = String(v.goalKg ?? "").replace(",", ".").trim();
+    if (!raw || v.goal === "keep") return { kg: null };
+    const g = parseFloat(raw);
+    const w = +String(v.weight).replace(",", ".");
+    const h = +v.height;
+    if (!(g >= 30 && g <= 300) || !(w > 0) || !(h > 0)) return { kg: null, err: "Escribe el peso en kilos, por ejemplo 66." };
+    const minKg = Math.ceil(18.5 * (h / 100) ** 2 * 10) / 10;
+    if (v.goal === "lose") {
+      if (+v.age < 18) return { kg: null };
+      if (g >= w) return { kg: null, err: "Para perder peso, el objetivo tiene que ser menor que tu peso actual." };
+      if (g < minKg) return { kg: null, err: `Ese peso est\xE1 por debajo de un peso saludable para tu altura. Como m\xEDnimo, ${fmtNum(minKg)} kg.` };
+    } else if (v.goal === "gain") {
+      const strong = v.strength === "si" || v.strength === "masa";
+      const maxKg = Math.floor((strong ? 30 : 25) * (h / 100) ** 2 * 10) / 10;
+      const healthyKg = Math.floor(25 * (h / 100) ** 2 * 10) / 10;
+      if (g <= w) return { kg: null, err: "Para ganar peso, el objetivo tiene que ser mayor que tu peso actual." };
+      if (g > maxKg) return { kg: null, err: strong ? `Ese objetivo es demasiado alto para tu altura, incluso ganando m\xFAsculo. Como m\xE1ximo, ${fmtNum(maxKg)} kg.` : `Ese peso est\xE1 por encima de un peso saludable para tu altura. Como m\xE1ximo, ${fmtNum(maxKg)} kg. Si haces entrenamiento de fuerza, m\xE1rcalo en el paso anterior.` };
+      if (strong && g > healthyKg) return { kg: Math.round(g * 10) / 10, info: "Si ganas m\xFAsculo es normal pasar del IMC saludable (25): el IMC no distingue m\xFAsculo de grasa. Vigila sobre todo la cintura y c\xF3mo te sientes." };
+    }
+    return { kg: Math.round(g * 10) / 10 };
+  }
+  var paceKg = (v) => v.goal === "gain" ? { 0.25: 0.23, 0.5: 0.36, 0.75: 0.45 }[+v.pace] || 0.36 : +v.pace || 0.5;
+  var fmtLong = (d) => d.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: d.getFullYear() !== (/* @__PURE__ */ new Date()).getFullYear() ? "numeric" : void 0 });
+  function goalEta(fromKg, goalKg, kgPerWeek) {
+    if (!(kgPerWeek > 0.05)) return null;
+    const weeks = Math.abs(fromKg - goalKg) / Math.min(kgPerWeek, 1);
+    if (weeks > 156) return null;
+    return new Date(Date.now() + weeks * 7 * 864e5);
+  }
+  function goalProgress(st) {
+    const p = st.profile || {};
+    const g = p.goalKg;
+    if (!g) return null;
+    const ws = (st.weights || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+    const cur = ws.length ? ws[ws.length - 1].kg : p.weight;
+    const start = p.goalStart?.kg || ws[0]?.kg || p.weight;
+    const dir = g < start ? -1 : 1;
+    const done = Math.max(0, (start - cur) * -dir);
+    const total = Math.abs(start - g) || 1;
+    const reached = dir < 0 ? cur <= g : cur >= g;
+    let rate = null, real = false;
+    const recent = ws.filter((w) => Date.now() - dateObj(w.date) <= 42 * 864e5);
+    if (recent.length >= 2) {
+      const a = recent[0], b = recent[recent.length - 1];
+      const days = (dateObj(b.date) - dateObj(a.date)) / 864e5;
+      if (days >= 10) {
+        const r = (b.kg - a.kg) / days * 7 * dir;
+        if (r > 0.05) {
+          rate = r;
+          real = true;
+        }
+      }
+    }
+    if (rate == null) rate = paceKg({ goal: dir > 0 ? "gain" : "lose", pace: p.pace });
+    return { dir, goal: g, cur, start, left: Math.abs(cur - g), pct: Math.max(0, Math.min(1, done / total)), reached, eta: reached ? null : goalEta(cur, g, rate), real, rate };
+  }
+  function goalCard(st) {
+    const p = st.profile || {};
+    if (p.target?.goal === "keep" || p.goal === "keep") return "";
+    const gp = goalProgress(st);
+    if (!gp) return `<section class="card goal-card empty"><div class="card-h"><h3>${icon("target")} Peso objetivo</h3></div>
+    <p class="hint">Pon el peso al que quieres llegar y te diremos cu\xE1nto te falta y cu\xE1ndo, a tu ritmo, lo conseguir\xE1s.</p>
+    <button class="btn wide" data-act="profile">Poner mi peso objetivo</button></section>`;
+    return `<section class="card goal-card">
+    <div class="card-h"><h3>${icon("target")} Peso objetivo</h3><small>${fmtNum(gp.goal)} kg</small></div>
+    ${gp.reached ? `<p class="goal-big">\xA1Objetivo conseguido! \u{1F389}</p><p class="hint">Has llegado a ${fmtNum(gp.cur)} kg. Si quieres, ponte un objetivo nuevo o pasa a \xABMantenerme\xBB.</p><button class="btn wide" data-act="profile">Cambiar objetivo</button>` : `<p class="goal-big">Te quedan <b>${fmtNum(Math.round(gp.left * 10) / 10)} kg</b></p>
+    <div class="goal-bar"><i style="width:${Math.round(gp.pct * 100)}%"></i></div>
+    <div class="goal-ends"><span>${fmtNum(gp.start)} kg</span><span>Ahora ${fmtNum(gp.cur)} kg</span><span>${fmtNum(gp.goal)} kg</span></div>
+    ${gp.real && gp.dir > 0 && gp.rate > 0.5 ? `<p class="note warn">Est\xE1s subiendo m\xE1s de medio kilo por semana. Es m\xE1s r\xE1pido de lo recomendable y buena parte ser\xE1 grasa: mejor un ritmo m\xE1s suave, con prote\xEDna y ejercicio de fuerza.</p>` : ""}
+    ${gp.real && gp.dir < 0 && (gp.rate > 1 || gp.rate > gp.cur * 0.01) ? `<p class="note warn">Est\xE1s bajando m\xE1s de 1 kg por semana. Es m\xE1s r\xE1pido de lo recomendable: aseg\xFArate de comer lo suficiente para no perder m\xFAsculo ni energ\xEDa. Si sigue as\xED, cons\xFAltalo con un profesional.</p>` : ""}
+    <p class="hint">${gp.eta ? `${gp.real ? "A tu ritmo de estas semanas" : "Al ritmo que elegiste"} (${fmtNum(Math.round(gp.rate * 100) / 100)} kg/sem), llegar\xEDas hacia el <b>${fmtLong(gp.eta)}</b>.` : "P\xE9sate una vez por semana y te diremos cu\xE1ndo llegar\xE1s."} Es una estimaci\xF3n: cada cuerpo va a su ritmo.</p>`}
+  </section>`;
+  }
   function renderProgreso() {
     const st = getState();
     const ws = weekSummary();
@@ -6199,6 +6312,7 @@
     ${ws.lines.map((l) => `<p>${esc(l)}</p>`).join("")}
     ${ws.tip ? `<p class="tip">${icon("spark")} ${esc(ws.tip)}</p>` : ""}
   </section>
+  ${goalCard(st)}
   <section class="card">
     <div class="card-h"><h3>R\xE9cords personales</h3></div>
     ${recordsGrid(px)}
@@ -6562,7 +6676,7 @@
     const plans = s.plans || [];
     const sel = s.sel || "anual";
     const ps = premiumStatus();
-    const reason = { foto: "La foto del plato es Premium.", ia: "Entender frases dif\xEDciles con IA es Premium.", health: "Contar los pasos y entrenamientos del m\xF3vil es Premium.", suggest: "\xAB\xBFQu\xE9 como ahora?\xBB es Premium.", menu: "Leer la carta del restaurante con una foto es Premium.", fridge: "\xAB\xBFQu\xE9 cocino?\xBB con la foto de tu nevera es Premium." }[s.reason] || "";
+    const reason = { foto: "La foto del plato es Premium.", ia: "Entender frases dif\xEDciles con IA es Premium.", health: "Contar los pasos y entrenamientos del m\xF3vil es Premium.", suggest: "\xAB\xBFQu\xE9 como ahora?\xBB es Premium.", menu: "Leer la carta del restaurante con una foto es Premium.", fridge: "\xAB\xBFQu\xE9 cocino?\xBB con la foto de tu nevera es Premium.", regalo: "Ya has usado tus 3 fotos de regalo. Con Premium, haz todas las que quieras." }[s.reason] || "";
     const native = s.billing;
     const chosen = plans.find((p) => p.id === sel) || plans[0];
     let cta = native ? chosen?.trial ? `Empezar ${chosen.trial} d\xEDas gratis` : "Suscribirme" : "Pr\xF3ximamente en Google Play";
@@ -7255,8 +7369,8 @@
       if (f) addEntries([{ food: f, mult: 1, estimated: f.estimated }], defaultMeal());
     },
     photo: () => {
-      if (!aiReady()) {
-        openPaywall("foto");
+      if (!aiReady() && !giftAvailable()) {
+        openPaywall(getState().settings?.gift ? "regalo" : "foto");
         return;
       }
       openSheet({ type: "photosrc" });
@@ -7274,11 +7388,17 @@
           save();
         }
         openSheet({ type: "thinking", photo: pic.dataUrl, msg: "Mirando tu plato\u2026" });
+        const wasGift = !aiReady();
         const items = toItems(await aiPhoto(pic.base64, pic.mime), ctx());
         if (ui.sheet?.type !== "thinking") return;
-        openSheet({ type: "review", items, meal: defaultMeal(), photo: pic.dataUrl, aiUsed: true });
+        openSheet({ type: "review", items, meal: defaultMeal(), photo: pic.dataUrl, aiUsed: true, gift: wasGift ? giftLeft() : null });
+        if (wasGift) toast(giftLeft() > 0 ? `Foto de regalo: te ${giftLeft() === 1 ? "queda 1" : `quedan ${giftLeft()}`}.` : "Era tu \xFAltima foto de regalo. Con Premium, todas las que quieras.");
       } catch (e) {
         closeSheet();
+        if (e.message === "regalo_agotado") {
+          openPaywall("regalo");
+          return;
+        }
         toast(aiErrorText(e.message, "la foto"));
       }
     },
@@ -7686,7 +7806,17 @@
       }
       const st = getState();
       const target = computeTarget(v);
-      st.profile = { ...v, age: +v.age, height: +v.height, weight: +v.weight, pace: +v.pace, target };
+      const gc = goalCheck(v);
+      if (gc.err) {
+        toast(gc.err);
+        return;
+      }
+      const prevGoal = st.profile?.goalKg;
+      const prevStart = st.profile?.goalStart;
+      st.profile = { ...v, age: +v.age, height: +v.height, weight: +v.weight, pace: +v.pace, target, goalKg: gc.kg };
+      if (target.goal === "keep") st.profile.goalKg = null;
+      if (st.profile.goalKg && st.profile.goalKg !== prevGoal) st.profile.goalStart = { kg: +v.weight, date: todayStr() };
+      else if (prevGoal && st.profile.goalKg === prevGoal && prevStart) st.profile.goalStart = prevStart;
       if (!st.onboarded) st.weights.push({ date: todayStr(), kg: +v.weight });
       st.onboarded = true;
       ui.draft = null;

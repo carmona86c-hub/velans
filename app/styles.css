@@ -603,3 +603,11 @@ ul.plain { padding-left: 18px; margin: 10px 0 16px; color: var(--muted); line-he
 .tool.span2{grid-column:1/-1;min-height:84px}
 .tool.t5{background:linear-gradient(145deg,rgba(217,188,130,.18),rgba(217,188,130,.05));border:1px solid rgba(217,188,130,.35);color:#E8D3A8}
 ol.steps{margin:6px 0 4px 18px;padding:0;display:grid;gap:4px;font-size:.9rem}
+.goal-card .card-h h3{display:flex;align-items:center;gap:8px}.goal-card .card-h .ico{width:18px;height:18px;color:var(--gold-2)}
+.goal-big{font-size:1.15rem;margin:4px 0 10px}.goal-big b{color:var(--gold-1)}
+.goal-bar{height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}.goal-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#A9884B,#D9BC82,#F6E7C1);min-width:4px}
+.goal-ends{display:flex;justify-content:space-between;font-size:.78rem;opacity:.7;margin:6px 0 8px}
+.note.warn{color:#f3b38a;border-color:rgba(243,179,138,.35)}
+.lock.gift{background:linear-gradient(135deg,#F6E7C1,#D9BC82);color:#1a1712}
+.note.good{background:rgba(217,188,130,.10)!important;color:var(--gold-1)!important;border:1px solid rgba(217,188,130,.3)}.note.good .ico{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+.fl.strength{margin-top:16px}.cards.compact{gap:6px;margin:6px 0}.cards.compact .card-radio span{padding:10px 14px}
