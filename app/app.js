@@ -5674,7 +5674,7 @@
     return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   };
   var defaultMeal = () => ui.forcedMeal || (ui.date === todayStr() ? mealForTime() : "comida");
-  var PORTIONS = [0.5, 0.75, 1, 1.5, 2, 3];
+  var PORTIONS = [1, 2, 3];
   var WHOLE_UNITS = /^(taza|tazas|tacita|lata|latas|cana|canas|tercio|tercios|botellin|botella|botellita|copa|copas|copita|chupito|vaso|vasos|jarra|catavino|unidad|unidades|pieza|piezas|huevo|bolsa|bolsita|barrita|sobre|capsula|cucharada|cucharadas|cucharadita|onza|onzas|rebanada|rebanadas|loncha|lonchas|tapa|montadito|pincho|bombon|termo|dosis|tarrina|cucurucho|cono|bote|tarro|vaso grande|vaso mediano)$/;
   var DIVISIBLE_UNITS = /^(plato|platos|plato grande|platito|racion|raciones|racion grande|racion mediana|media racion|porcion|porciones|bol|bol pequeno|cuenco|cazuela|g|kg|ml|l|cl|gramos|litro|litros|punado|punados|punadito|cucharon|cacito|chorrito|tazon|bandeja|parte|filete|tajada|rodajas|trozos|mitades|cuarto|menu|taper|racimo|paquete|cubo mediano|pollo|cucharada de alioli)$/;
   var HALF_FOODS = /bocadillo|bocata|s[aá]ndwich|tostada|tosta|pizza|tortilla|empanada|hamburguesa|kebab|d[uü]r[uü]m|burrito|wrap|barra|mollete|serranito|pepito|baguette|bagel|chapata|croissant mixto|napolitana|ensaimada|bizcocho|tarta|pastel/i;
