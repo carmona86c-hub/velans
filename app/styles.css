@@ -21,8 +21,10 @@
   --plate: #FFFFFF; --plate-in: #F4EDE2; --shadow-c: rgba(80, 60, 30, .10);
   --radius: 22px;
   --shadow: 0 1px 2px rgba(60, 45, 20, .05), 0 8px 24px rgba(60, 45, 20, .07);
-  --safe-b: env(safe-area-inset-bottom, 0px);
-  --safe-t: env(safe-area-inset-top, 0px);
+  /* Hueco de las barras del sistema (hora/batería arriba; botones o gestos de Android abajo).
+     En la app de Android lo mide Capacitor y lo pasa en --safe-area-inset-*; en el navegador, env(). */
+  --safe-b: max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px));
+  --safe-t: max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px));
   --display: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: dark;
   --metal: linear-gradient(135deg, #F7F7F5 0%, #B9BCC2 28%, #6E737B 50%, #D9DBDF 70%, #8C9098 100%);
@@ -611,3 +613,6 @@ ol.steps{margin:6px 0 4px 18px;padding:0;display:grid;gap:4px;font-size:.9rem}
 .lock.gift{background:linear-gradient(135deg,#F6E7C1,#D9BC82);color:#1a1712}
 .note.good{background:rgba(217,188,130,.10)!important;color:var(--gold-1)!important;border:1px solid rgba(217,188,130,.3)}.note.good .ico{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
 .fl.strength{margin-top:16px}.cards.compact{gap:6px;margin:6px 0}.cards.compact .card-radio span{padding:10px 14px}
+/* Franja fija bajo la hora y la batería: al bajar por la pantalla, el contenido no se ve por detrás */
+body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: var(--safe-t); background: var(--bg); z-index: 9; pointer-events: none; }
+body.has-sheet::before { z-index: 25; }
