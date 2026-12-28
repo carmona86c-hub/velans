@@ -5555,6 +5555,33 @@
       report(r?.message || String(r), r?.stack || "");
     });
   }
+  var sentUnknown = /* @__PURE__ */ new Set();
+  function reportUnknown(names) {
+    if (!AI_URL) return;
+    let day = "", n = 0;
+    try {
+      [day, n] = JSON.parse(localStorage.getItem("velans.unk") || '["",0]');
+    } catch {
+    }
+    const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+    if (day !== today) {
+      day = today;
+      n = 0;
+    }
+    const list = [...new Set((names || []).map((x) => String(x || "").toLowerCase().replace(/\s+/g, " ").trim()))].filter((x) => x.length >= 3 && x.length <= 60 && /[a-zñáéíóúü]{3}/.test(x) && !sentUnknown.has(x)).slice(0, 3);
+    if (!list.length || n >= 10) return;
+    list.forEach((x) => sentUnknown.add(x));
+    n += list.length;
+    try {
+      localStorage.setItem("velans.unk", JSON.stringify([day, n]));
+    } catch {
+    }
+    try {
+      fetch(`${AI_URL}/api/unknown`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: list }), keepalive: true }).catch(() => {
+      });
+    } catch {
+    }
+  }
 
   // src/icons.js
   var P = {
@@ -6710,6 +6737,8 @@
     }
     const local = parseMeal(text, ctx());
     const doubtful = !local.length || local.some((it) => it.estimated);
+    const dishName = (t) => readQuantity(String(t || "")).text.replace(/^(?:de|del|el|la|los|las)\s+/, "");
+    if (doubtful) reportUnknown(local.length ? local.filter((it) => it.estimated).map((it) => dishName(it.text)) : [dishName(text)]);
     if (doubtful && aiReady()) {
       openSheet({ type: "thinking", msg: "Entendiendo lo que has comido\u2026" });
       try {
