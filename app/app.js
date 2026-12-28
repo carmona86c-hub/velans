@@ -1326,13 +1326,30 @@
     }
   });
 
-  // node_modules/@capgo/native-purchases/dist/esm/web.js
+  // node_modules/@capacitor-community/in-app-review/dist/esm/web.js
   var web_exports8 = {};
   __export(web_exports8, {
+    InAppReviewWeb: () => InAppReviewWeb
+  });
+  var InAppReviewWeb;
+  var init_web8 = __esm({
+    "node_modules/@capacitor-community/in-app-review/dist/esm/web.js"() {
+      init_dist();
+      InAppReviewWeb = class extends WebPlugin {
+        async requestReview() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+      };
+    }
+  });
+
+  // node_modules/@capgo/native-purchases/dist/esm/web.js
+  var web_exports9 = {};
+  __export(web_exports9, {
     NativePurchasesWeb: () => NativePurchasesWeb
   });
   var NativePurchasesWeb;
-  var init_web8 = __esm({
+  var init_web9 = __esm({
     "node_modules/@capgo/native-purchases/dist/esm/web.js"() {
       init_dist();
       NativePurchasesWeb = class extends WebPlugin {
@@ -1483,7 +1500,7 @@
     ["vino-rosado", "Copa de vino rosado", "vino rosado|rosado|lambrusco", "1 copa", 150, 120, 0.1, 5, 0, "bebida"],
     ["vino-dulce", "Copa de vino dulce", "vino dulce|moscatel|pedro ximenez|oporto|jerez dulce|mistela", "1 copita", 75, 120, 0.1, 13, 0, "bebida"],
     ["fino", "Fino o manzanilla de Jerez", "fino|manzanilla de sanlucar|jerez|amontillado|copa de fino", "1 catavino", 75, 90, 0.1, 1, 0, "bebida"],
-    ["sidra", "Sidra", "sidra|sidra natural|culin de sidra", "1 vaso", 200, 85, 0, 6, 0, "bebida"],
+    ["sidra", "Sidra", "sidra|sidra natural|vaso de sidra", "1 vaso", 200, 85, 0, 6, 0, "bebida"],
     ["cava-copa", "Copa de cava o champ\xE1n", "copa de cava|copa de champan|prosecco|espumoso", "1 copa", 120, 90, 0.2, 2, 0, "bebida"],
     ["chupito", "Chupito de licor", "orujo|pacharan|anis|hierbas|licor de hierbas|limoncello|jagermeister|tequila|chupito de tequila", "1 chupito", 40, 110, 0, 6, 0, "bebida"],
     ["whisky-solo", "Copa de whisky, ron o ginebra solo", "whisky solo|whisky|ron solo|ginebra sola|vodka solo|brandy|cognac|cognac solo|copa de brandy", "1 copa", 50, 115, 0, 0, 0, "bebida"],
@@ -1515,7 +1532,7 @@
     ["tostada-huevo", "Tostada con huevo", "tostada con huevo|tostada de huevo|huevo en tostada|tostada con huevo poche", "1 tostada", 110, 250, 11, 25, 12, "desayuno"],
     ["tostada-crema-cacahuete", "Tostada con crema de cacahuete", "tostada con crema de cacahuete|tostada de cacahuete|pan con mantequilla de cacahuete|tostada con platano y cacahuete", "1 tostada", 80, 290, 10, 29, 15, "desayuno"],
     ["tostada-nutella", "Tostada con Nutella", "tostada con nutella|tostada con nocilla|pan con nocilla|pan con chocolate", "1 tostada", 80, 300, 6, 42, 12, "desayuno"],
-    ["tostada-pate", "Tostada con pat\xE9", "tostada con pate|pan con pate|tostada de pate|pate|foie gras|foie", "1 tostada", 80, 260, 8, 26, 14, "desayuno"],
+    ["tostada-pate", "Tostada con pat\xE9", "tostada con pate|pan con pate|tostada de pate|pate|foie gras", "1 tostada", 80, 260, 8, 26, 14, "desayuno"],
     ["tostada-sobrasada", "Tostada con sobrasada", "tostada con sobrasada|pan con sobrasada|sobrasada con miel", "1 tostada", 80, 330, 8, 26, 21, "desayuno"],
     ["pan-manteca", "Tostada con manteca color\xE1", "manteca colora|zurrapa|manteca colorada|tostada con manteca", "1 tostada", 80, 330, 7, 26, 22, "desayuno"],
     ["mollete-desayuno", "Mollete con aceite y tomate", "mollete con aceite|mollete con tomate|mollete de antequera", "1 mollete", 110, 330, 8, 48, 11, "desayuno"],
@@ -1580,11 +1597,11 @@
     ["yogur-vegetal", "Yogur de soja o coco", "yogur de soja|yogur vegetal|yogur de coco|yogur de avena|alpro yogur", "1 unidad", 125, 85, 4.5, 6, 4.5, "lacteo"],
     ["skyr", "Skyr o queso batido", "skyr|queso batido|queso fresco batido|queso batido 0|quark", "1 tarrina", 150, 95, 16, 6, 0.3, "lacteo"],
     ["requeson", "Reques\xF3n", "requeson|ricotta|cottage|queso cottage|mato|queso mato", "100 g", 100, 105, 11, 3.5, 5, "lacteo"],
-    ["mozzarella", "Mozzarella", "mozzarella|mozarela|burrata|bola de mozzarella|mozzarella fresca", "1/2 bola", 60, 150, 11, 1, 11, "lacteo"],
+    ["mozzarella", "Mozzarella", "mozzarella|mozarela|bola de mozzarella|mozzarella fresca", "1/2 bola", 60, 150, 11, 1, 11, "lacteo"],
     ["queso-burgos-light", "Queso de Burgos 0 %", "queso de burgos 0|queso fresco desnatado|burgos light|queso fresco 0", "1 tarrina", 80, 55, 9, 3.5, 0.3, "lacteo"],
     ["queso-cabra", "Queso de cabra", "queso de cabra|rulo de cabra|queso de rulo|queso de cabra a la plancha|rulo de cabra a la plancha", "2 rodajas", 40, 135, 8, 0.5, 11, "lacteo"],
     ["queso-azul", "Queso azul", "queso azul|cabrales|roquefort|gorgonzola|valdeon|queso de cabrales", "1 trozo", 30, 110, 6.5, 0.5, 9, "lacteo"],
-    ["queso-brie", "Brie o camembert", "brie|camembert|queso brie|torta del casar|queso torta|queso cremoso", "1 trozo", 40, 135, 8, 0.2, 11, "lacteo"],
+    ["queso-brie", "Brie o camembert", "brie|camembert|queso brie|queso cremoso", "1 trozo", 40, 135, 8, 0.2, 11, "lacteo"],
     ["queso-gouda", "Queso gouda o edam", "gouda|edam|queso gouda|queso edam|emmental|queso suizo|cheddar|queso cheddar|havarti|queso de barra", "2 lonchas", 40, 145, 10, 0, 11.5, "lacteo"],
     ["queso-lonchas", "Queso en lonchas", "queso en lonchas|loncha de queso|lonchas de queso|queso de sandwich|tranchetes|queso fundido|quesitos|quesito|el caserio|la vaca que rie", "1 loncha", 20, 60, 3.5, 1, 4.5, "lacteo"],
     ["queso-parmesano", "Parmesano o grana padano", "parmesano|grana padano|queso parmesano|lascas de parmesano|pecorino", "1 trozo", 20, 80, 7, 0, 5.8, "lacteo"],
@@ -1596,7 +1613,7 @@
     ["petit-suisse", "Petit suisse", "petit suisse|petit|danonino|petitsuisse|yogur de fresa para ninos", "2 unidades", 100, 130, 6, 14, 5.5, "lacteo"],
     ["nata-montada", "Nata montada", "nata montada|nata de spray|chantilly|crema batida|nata con azucar", "2 cucharadas", 30, 90, 0.6, 3, 8.5, "postre"],
     ["leche-condensada", "Leche condensada", "leche condensada|condensada", "1 cucharada", 20, 65, 1.6, 11, 1.7, "basico"],
-    ["mantequilla-light", "Margarina o mantequilla light", "margarina|mantequilla light|flora|tulipan|margarina light|mantequilla ligera", "1 porci\xF3n", 10, 50, 0, 0.1, 5.5, "basico"],
+    ["mantequilla-light", "Margarina o mantequilla light", "mantequilla light|flora|tulipan|margarina light|mantequilla ligera", "1 porci\xF3n", 10, 50, 0, 0.1, 5.5, "basico"],
     ["ghee", "Ghee", "ghee|mantequilla clarificada", "1 cucharada", 10, 90, 0, 0, 10, "basico"],
     // ── Huevos ──
     ["huevo-poche", "Huevo poch\xE9", "huevo poche|huevo escalfado|huevos poche|huevo pochado|huevo benedictine", "1 unidad", 50, 72, 6.3, 0.4, 5, "huevo"],
@@ -1624,25 +1641,25 @@
     ["tapa-montadito-lomo", "Montadito de lomo", "montadito de lomo|serranito pequeno|montadito de cerdo|montadito de solomillo|montadito de carne mechada", "1 unidad", 80, 230, 13, 22, 10, "tapa"],
     ["serranito", "Serranito", "serranito|bocadillo serranito|serranito de lomo|serranito de pollo", "1 unidad", 230, 560, 32, 55, 24, "bocadillo"],
     ["pincho-tortilla-pimiento", "Pincho de tortilla con pimiento", "pincho de tortilla con pimiento|tortilla con pimientos", "1 pincho", 160, 300, 9, 22, 20, "tapa"],
-    ["gilda", "Gilda", "gilda|gildas|banderilla|banderillas|pincho de guindilla", "1 unidad", 15, 45, 2.5, 0.5, 3.8, "tapa"],
+    ["gilda", "Gilda", "gilda|gildas|pincho de guindilla", "1 unidad", 15, 45, 2.5, 0.5, 3.8, "tapa"],
     ["pintxo-bacalao", "Pintxo de bacalao", "pintxo de bacalao|pincho de bacalao|tosta de bacalao|pintxo de pimiento y bacalao|brandada", "1 unidad", 70, 150, 9, 14, 6.5, "tapa"],
     ["pintxo-txaka", "Pintxo de txaka o de cangrejo", "txaka|pintxo de txaka|pastel de cabracho|pintxo de cangrejo|tosta de txaka|pastel de pescado", "1 unidad", 70, 170, 6, 15, 9.5, "tapa"],
-    ["tosta-jamon", "Tosta de jam\xF3n con tomate", "tosta de jamon|tosta con jamon|tosta de jamon y tomate|tosta de solomillo|tosta de foie", "1 unidad", 90, 230, 12, 22, 10, "tapa"],
+    ["tosta-jamon", "Tosta de jam\xF3n con tomate", "tosta de jamon|tosta con jamon|tosta de jamon y tomate|tosta de solomillo", "1 unidad", 90, 230, 12, 22, 10, "tapa"],
     ["tosta-escalivada", "Tosta de escalivada o pisto", "tosta de escalivada|tosta de pisto|tosta de verduras|tosta de berenjena", "1 unidad", 100, 180, 4, 22, 8.5, "tapa"],
     ["tosta-anchoas", "Tosta de anchoas", "tosta de anchoas|anchoas del cantabrico|anchoas con pan|boqueron con anchoa|matrimonio", "1 unidad", 60, 150, 8, 14, 7, "tapa"],
     ["pan-tomate-jamon-tapa", "Pan con tomate y jam\xF3n (tapa)", "pan con jamon|pan tumaca con jamon|pan con tomate y jamon tapa", "1 tapa", 70, 180, 9, 18, 8, "tapa"],
     ["pincho-moruno-tapa", "Pincho moruno (tapa)", "tapa de pincho moruno|pinchito|pinchitos|pinchito moruno", "1 pinchito", 70, 160, 14, 1, 11, "tapa"],
-    ["chopitos", "Chopitos o puntillitas", "chopitos|puntillitas|puntillas|chipirones fritos|chipirones|chipirones a la plancha|chocos fritos|choco frito|rabas|rabas fritas", "1 raci\xF3n", 150, 340, 20, 20, 20, "tapa"],
+    ["chopitos", "Chopitos o puntillitas", "chopitos|puntillitas|puntillas|chipirones fritos|chipirones|chocos fritos|choco frito|rabas fritas", "1 raci\xF3n", 150, 340, 20, 20, 20, "tapa"],
     ["pescaito-frito", "Pesca\xEDto frito", "pescaito|pescaito frito|fritura|fritura de pescado|fritura malaguena|pescado frito variado|adobo|bienmesabe|salmonetes fritos", "1 raci\xF3n", 200, 460, 32, 18, 28, "tapa"],
     ["calamares-romana-tapa", "Calamares a la romana", "anillas de calamar|calamar rebozado|anillas de calamar rebozadas", "1 raci\xF3n", 150, 380, 18, 25, 23, "tapa"],
-    ["calamares-plancha", "Calamares a la plancha", "calamares a la plancha|calamar a la plancha|calamar plancha|chipirones encebollados|chipirones en su tinta|calamares en su tinta", "1 raci\xF3n", 200, 210, 32, 4, 7, "pescado"],
-    ["pulpo-gallega-tapa", "Pulpo a la gallega (tapa)", "tapa de pulpo|pulpo con cachelos|pulpo a feira con patata|pulpo a la brasa|pulpo a la plancha|pata de pulpo", "1 tapa", 120, 190, 18, 9, 9, "tapa"],
+    ["calamares-plancha", "Calamares a la plancha", "calamares a la plancha|calamar a la plancha|calamar plancha|chipirones encebollados", "1 raci\xF3n", 200, 210, 32, 4, 7, "pescado"],
+    ["pulpo-gallega-tapa", "Pulpo a la gallega (tapa)", "tapa de pulpo|pulpo con cachelos|pulpo a feira con patata|pulpo a la plancha", "1 tapa", 120, 190, 18, 9, 9, "tapa"],
     ["zamburinas", "Zamburi\xF1as o vieiras", "zamburinas|zamburina|vieiras|vieira|zamburinas a la plancha|vieira gratinada", "6 unidades", 120, 160, 18, 4, 8, "pescado"],
-    ["navajas", "Navajas a la plancha", "navajas|navajas a la plancha|longueiron|berberechos|tellinas|coquinas|berberechos al vapor", "1 raci\xF3n", 150, 130, 20, 3, 4, "pescado"],
+    ["navajas", "Navajas a la plancha", "navajas|navajas a la plancha|longueiron|berberechos|berberechos al vapor", "1 raci\xF3n (6)", 150, 130, 20, 3, 4, "pescado"],
     ["percebes", "Percebes", "percebes|percebe|necoras|centollo|buey de mar|marisco cocido|bogavante|langosta|cigalas|cigala", "1 raci\xF3n", 150, 140, 25, 1, 3.5, "pescado"],
     ["langostinos", "Langostinos cocidos", "langostinos|langostinos cocidos|gambas cocidas|gamba blanca|gamba roja|carabineros|camarones|quisquillas|langostinos a la plancha|langostinos al ajillo", "1 raci\xF3n", 150, 160, 32, 1, 3, "pescado"],
     ["tortillitas-camarones", "Tortillitas de camarones", "tortillitas de camarones|tortillita de camarones|tortillitas|frituras de camaron", "3 unidades", 90, 270, 8, 20, 18, "tapa"],
-    ["mejillones-tigre", "Mejillones tigre", "tigres|mejillones tigre|tigre|mejillones rellenos|mejillones en escabeche|mejillones de lata", "3 unidades", 120, 260, 10, 16, 17, "tapa"],
+    ["mejillones-tigre", "Mejillones tigre", "tigres|mejillones tigre|tigre|mejillones rellenos|mejillones de lata", "3 unidades", 120, 260, 10, 16, 17, "tapa"],
     ["berberechos-lata", "Conservas de marisco", "berberechos de lata|almejas de lata|navajas de lata|conservas|lata de berberechos|zamburinas de lata|pulpo en lata|calamares en su tinta de lata", "1 lata", 65, 70, 12, 2, 1.5, "tapa"],
     ["sardinas-lata", "Sardinas en aceite (lata)", "sardinas en aceite|sardinas de lata|lata de sardinas|sardinillas|caballa en aceite|caballa de lata|melva|melva canutera", "1 lata", 85, 190, 20, 0, 12, "pescado"],
     ["ventresca", "Ventresca de at\xFAn", "ventresca|ventresca de atun|ventresca de bonito|bonito del norte|bonito en aceite", "1 lata", 80, 230, 20, 0, 17, "pescado"],
@@ -1656,29 +1673,29 @@
     ["tomate-alinado", "Tomate ali\xF1ado", "tomate alinado|tomate con aceite|pipirrana|pirinaca", "1 raci\xF3n", 200, 130, 2, 8, 10, "verdura"],
     ["remojon", "Remoj\xF3n o ensalada de naranja", "remojon|ensalada de naranja|ensalada de naranja y bacalao|ensalada de naranja y cebolla", "1 raci\xF3n", 200, 190, 9, 18, 9, "verdura"],
     ["papas-arrugadas", "Papas arrugadas con mojo", "papas arrugadas|papas con mojo|patatas con mojo|mojo picon|papas arrugas", "1 raci\xF3n", 200, 260, 4, 38, 10, "tapa"],
-    ["patatas-alioli", "Patatas alioli", "patatas alioli|patatas al alioli|patatas alinadas|papas alinadas|patatas con alioli", "1 raci\xF3n", 180, 380, 3.5, 30, 27, "tapa"],
+    ["patatas-alioli", "Patatas alioli", "patatas alioli|patatas al alioli|patatas con alioli", "1 raci\xF3n", 180, 380, 3.5, 30, 27, "tapa"],
     ["patatas-gajo", "Patatas gajo", "patatas gajo|patatas deluxe|patatas con piel|patatas al horno con especias|patatas paja", "1 raci\xF3n", 150, 270, 4, 34, 13, "tapa"],
     ["patatas-revolconas", "Patatas revolconas", "patatas revolconas|revolconas|patatas meneas|meneadas", "1 raci\xF3n", 250, 380, 8, 35, 23, "cuchara"],
     ["oreja", "Oreja a la plancha", "oreja|oreja a la plancha|oreja de cerdo|oreja a la gallega|manitas de cerdo|manitas", "1 raci\xF3n", 150, 380, 30, 2, 28, "tapa"],
     ["callos", "Callos", "callos|callos a la madrilena|callos con garbanzos|tripas", "1 raci\xF3n", 250, 410, 30, 10, 28, "cuchara"],
-    ["morro", "Morro o zarajos", "morro|morro frito|zarajos|chicharrones|chicharron|corteza de cerdo|cortezas", "1 raci\xF3n", 80, 380, 20, 0, 33, "tapa"],
+    ["morro", "Morro o zarajos", "morro|morro frito|zarajos|corteza de cerdo", "1 raci\xF3n", 80, 380, 20, 0, 33, "tapa"],
     ["morcilla", "Morcilla", "morcilla|morcilla de burgos|morcilla de arroz|morcilla de cebolla|morcilla a la plancha|morcilla frita", "1 raci\xF3n", 100, 340, 13, 15, 26, "tapa"],
-    ["chistorra", "Chistorra", "chistorra|txistorra|chistorra frita|chorizo criollo|chorizo a la sidra|chorizo al infierno|chorizo frito", "1 raci\xF3n", 100, 420, 15, 2, 39, "tapa"],
+    ["chistorra", "Chistorra", "chistorra|txistorra|chistorra frita|chorizo criollo|chorizo al infierno|chorizo frito", "1 raci\xF3n", 100, 420, 15, 2, 39, "tapa"],
     ["butifarra", "Butifarra", "butifarra|botifarra|butifarra con judias|longaniza fresca|salchicha fresca", "1 unidad", 150, 450, 22, 2, 39, "carne"],
     ["cecina", "Cecina", "cecina|cecina de leon|cecina de vaca|carne seca", "1 tapa", 40, 100, 16, 0, 4, "embutido"],
     ["lacon", "Lac\xF3n a la gallega", "lacon|lacon a la gallega|lacon con grelos|paleta cocida", "1 raci\xF3n", 150, 330, 30, 1, 23, "carne"],
     ["sobrasada-tapa", "Fuet o salami", "fuet|salami|espetec|salchichon de vic|longaniza de pascua|pepperoni|trozo de fuet|rodajas de fuet|trozo de fuego|rodajas de fuego|fuego de vic", "6 rodajas", 30, 130, 7, 0.5, 11, "embutido"],
-    ["mortadela", "Mortadela o chopped", "mortadela|chopped|chopped de cerdo|mortadela con aceitunas|bologna", "3 lonchas", 45, 140, 6, 1.5, 12, "embutido"],
+    ["mortadela", "Mortadela o chopped", "mortadela|mortadela con aceitunas|bologna", "3 lonchas", 45, 140, 6, 1.5, 12, "embutido"],
     ["pechuga-pavo-fiambre", "Fiambre de pollo", "fiambre de pollo|pechuga de pollo en lonchas|pollo en lonchas|lonchas de pollo|finas lonchas", "3 lonchas", 50, 50, 9, 1, 1, "embutido"],
     ["bacon", "Bacon", "bacon|beicon|panceta|panceta a la plancha|tiras de bacon|bacon frito|tocino|tocino de cerdo", "3 lonchas", 40, 180, 6, 0, 17, "embutido"],
     ["jamon-tapa", "Tapa de jam\xF3n", "tapa de jamon|racion de jamon iberico|jamon cortado", "1 tapa", 40, 140, 13, 0, 10, "embutido"],
-    ["queso-aceite", "Queso en aceite", "queso en aceite|queso viejo en aceite|queso frito|queso rebozado|queso de cabra rebozado|tequenos|palitos de queso", "1 raci\xF3n", 80, 330, 15, 8, 26, "tapa"],
+    ["queso-aceite", "Queso en aceite", "queso en aceite|queso viejo en aceite|queso frito|queso rebozado|queso de cabra rebozado", "1 raci\xF3n", 80, 330, 15, 8, 26, "tapa"],
     ["berenjena-frita", "Berenjena frita", "berenjena frita|berenjenas fritas|berenjena rebozada|calabacin rebozado|calabacin frito|verduras en tempura|tempura de verduras", "1 raci\xF3n", 150, 300, 3, 22, 22, "tapa"],
     ["aros-cebolla", "Aros de cebolla", "aros de cebolla|onion rings|cebolla frita|cebolla rebozada", "1 raci\xF3n", 100, 330, 4.5, 34, 19, "tapa"],
     ["flamenquin", "Flamenqu\xEDn", "flamenquin|flamenquines|flamenquin cordobes|rollo de lomo empanado", "1 unidad", 200, 520, 30, 28, 32, "tapa"],
     ["empanadilla", "Empanadilla", "empanadilla|empanadillas|empanadilla de atun|empanadilla de carne|empanadilla argentina|empanada argentina|empanada criolla", "1 unidad", 60, 200, 6, 18, 11.5, "tapa"],
     ["samosa", "Samosa o pakora", "samosa|samosas|pakora|pakoras|bhaji|onion bhaji", "2 unidades", 100, 280, 5, 30, 15, "tapa"],
-    ["montadito-anchoa", "Montadito variado", "montadito de anchoa|montadito de atun|montadito de queso|montadito de jamon|montadito de salmon|montadito de pollo|montadito de bacon|montadito de chorizo|montadito de tortilla", "1 unidad", 70, 190, 9, 20, 8, "tapa"],
+    ["montadito-anchoa", "Montadito variado", "montadito de anchoa|montadito de jamon|montadito de salmon", "1 unidad", 70, 190, 9, 20, 8, "tapa"],
     ["pincho-pollo", "Pincho de pollo", "pincho de pollo|brocheta de pollo|brocheta|brochetas|brocheta de verduras y pollo|pincho de pollo con verduras", "1 unidad", 120, 190, 26, 3, 8, "carne"],
     ["tapa-albondigas", "Tapa de alb\xF3ndigas", "tapa de albondigas|albondigas en salsa tapa|albondigas de choco", "1 tapa", 120, 250, 14, 8, 18, "tapa"],
     ["tapa-carrillada", "Tapa de carrillada", "tapa de carrillada|carrillada iberica tapa|carrillera|carrilleras", "1 tapa", 120, 260, 22, 4, 17, "tapa"],
@@ -1692,12 +1709,12 @@
     ["tapa-pringa", "Pring\xE1", "pringa|montadito de pringa", "1 montadito", 90, 290, 14, 22, 16, "tapa"],
     ["tapa-mollete-pringa", "Mollete de lomo o pring\xE1", "mollete de lomo|mollete de pringa|mollete de jamon|mollete de calamares|mollete de carne mechada", "1 unidad", 180, 480, 22, 52, 19, "bocadillo"],
     ["tapa-ensalada-rusa-gambas", "Ensalada de gambas o de cangrejo", "ensalada de gambas|ensalada de cangrejo|ensalada de surimi|surimi|palitos de cangrejo", "1 raci\xF3n", 150, 230, 10, 12, 15, "tapa"],
-    ["tapa-caracoles", "Caracoles", "caracoles|caracoles en salsa|cabrillas|caracoles a la llauna", "1 raci\xF3n", 200, 220, 20, 8, 12, "tapa"],
+    ["tapa-caracoles", "Caracoles", "caracoles|caracoles en salsa|caracoles a la llauna", "1 raci\xF3n", 200, 220, 20, 8, 12, "tapa"],
     ["tapa-sepia-plancha", "Sepia o choco a la plancha", "choco a la plancha|chocos a la plancha|sepia con alioli", "1 raci\xF3n", 200, 230, 33, 3, 9, "pescado"],
-    ["tapa-oreja-chicharron", "Chicharrones de C\xE1diz", "chicharrones de cadiz|chicharrones gaditanos|panceta cocida|chicharron de cadiz", "1 tapa", 70, 260, 13, 0, 23, "tapa"],
+    ["tapa-oreja-chicharron", "Chicharrones de C\xE1diz", "panceta cocida|chicharrones gaditanos|chicharron de cadiz|chicharron especial", "1 tapa", 70, 260, 13, 0, 23, "tapa"],
     ["tapa-aceitunas-rellenas", "Aceitunas rellenas", "aceitunas rellenas|aceitunas rellenas de anchoa|aceitunas negras|aceitunas alinadas|aceitunas manzanilla", "1 platito", 50, 80, 0.5, 2, 8, "tapa"],
-    ["tapa-altramuces", "Altramuces o encurtidos", "altramuces|chochos|encurtidos|pepinillos|cebolletas en vinagre|banderillas de encurtidos|guindillas", "1 platito", 60, 35, 3, 3, 1.5, "tapa"],
-    ["tapa-patatas-mojo", "Patatas a lo pobre", "patatas a lo pobre|patatas panaderas|patatas fritas con cebolla y pimiento", "1 raci\xF3n", 200, 380, 4, 35, 25, "tapa"],
+    ["tapa-altramuces", "Altramuces o encurtidos", "altramuces|chochos|encurtidos|banderillas de encurtidos|guindillas", "1 platito", 60, 35, 3, 3, 1.5, "tapa"],
+    ["tapa-patatas-mojo", "Patatas a lo pobre", "patatas panaderas|patatas fritas con cebolla y pimiento|papas a lo pobre|patatas pobres", "1 raci\xF3n", 200, 380, 4, 35, 25, "tapa"],
     ["tapa-nachos-queso", "Patatas con queso y bacon", "patatas con queso|patatas con queso y bacon|patatas cheddar|patatas con queso fundido|patatas locas", "1 raci\xF3n", 250, 620, 18, 45, 42, "tapa"],
     ["tapa-provolone", "Provolone al horno", "provolone|provoleta|queso provolone|queso al horno", "1 raci\xF3n", 120, 420, 26, 4, 33, "tapa"],
     ["tapa-montadito-salmon", "Tosta de salm\xF3n y queso crema", "tosta de salmon|tosta de salmon con queso|tosta de ahumados|ahumados", "1 unidad", 80, 210, 10, 18, 11, "tapa"],
@@ -1716,14 +1733,14 @@
     ["medio-pollo", "Medio pollo asado", "medio pollo|medio pollo asado|1/2 pollo asado", "1/2 pollo", 500, 1040, 100, 0, 70, "carne"],
     ["pollo-entero", "Pollo asado entero", "pollo entero|pollo asado entero|un pollo asado entero", "1 pollo", 1e3, 2080, 200, 0, 140, "carne"],
     ["pavo-plancha", "Pechuga de pavo a la plancha", "pavo a la plancha|filete de pavo|pavo asado|solomillo de pavo|hamburguesa de pavo", "1 filete", 150, 200, 40, 0, 4, "carne"],
-    ["solomillo-cerdo", "Solomillo de cerdo", "solomillo de cerdo|solomillo iberico|solomillo a la pimienta|solomillo al whisky|solomillo con salsa|solomillo a la plancha", "1 raci\xF3n", 180, 300, 40, 2, 15, "carne"],
+    ["solomillo-cerdo", "Solomillo de cerdo", "solomillo de cerdo|solomillo iberico|solomillo a la pimienta|solomillo con salsa|solomillo a la plancha", "1 raci\xF3n", 180, 300, 40, 2, 15, "carne"],
     ["presa-iberica", "Presa o pluma ib\xE9rica", "presa|presa iberica|pluma|pluma iberica|abanico|abanico iberico|lagarto iberico|cabezada|cerdo iberico a la brasa", "1 raci\xF3n", 200, 520, 36, 0, 42, "carne"],
     ["cochinillo", "Cochinillo o cordero asado", "cochinillo|cochinillo asado|lechazo|cordero asado|paletilla de cordero|pierna de cordero|cordero", "1 raci\xF3n", 250, 620, 45, 0, 49, "carne"],
     ["chuletillas-cordero", "Chuletillas de cordero", "chuletas de cordero|chuletillas de cordero|chuletillas|chuletas de lechazo|chuletillas a la brasa", "4 unidades", 160, 450, 30, 0, 36, "carne"],
     ["codillo", "Codillo asado", "codillo|codillo asado|codillo al horno|jarrete", "1 raci\xF3n", 300, 680, 55, 2, 50, "carne"],
     ["churrasco", "Churrasco", "churrasco|churrasco de ternera|churrasco de cerdo|parrillada de carne|parrillada|barbacoa|carne a la brasa", "1 raci\xF3n", 250, 600, 50, 0, 44, "carne"],
     ["chuleton", "Chulet\xF3n", "chuleton|chuleton de buey|txuleta|tomahawk|t bone|lomo alto|lomo bajo|chuleton de vaca", "1/2 chulet\xF3n", 400, 1e3, 80, 0, 75, "carne"],
-    ["solomillo-ternera", "Solomillo de ternera", "solomillo de ternera|solomillo de vaca|medallones de solomillo|tournedo|steak tartar|tartar de ternera|carpaccio", "1 raci\xF3n", 180, 330, 42, 0, 18, "carne"],
+    ["solomillo-ternera", "Solomillo de ternera", "solomillo de ternera|solomillo de vaca|medallones de solomillo|tournedo", "1 raci\xF3n", 180, 330, 42, 0, 18, "carne"],
     ["filete-ternera-empanado", "Filete empanado", "filete empanado|filete de ternera empanado|escalope|escalope milanesa|milanesa|schnitzel|filete rebozado", "1 unidad", 180, 450, 32, 20, 26, "carne"],
     ["estofado-ternera", "Estofado de ternera", "estofado|estofado de ternera|ternera guisada|guiso de ternera|ternera en salsa|carne con patatas|ragu|ragout|goulash|rabo de toro|rabo de toro guisado", "1 plato", 330, 480, 36, 25, 26, "carne"],
     ["carne-mechada", "Carne mechada o ropa vieja", "carne mechada|ropa vieja|redondo de ternera|redondo|ternera en su jugo|aguja de ternera", "1 raci\xF3n", 200, 380, 38, 6, 22, "carne"],
@@ -1731,16 +1748,16 @@
     ["conejo", "Conejo", "conejo al ajillo|conejo guisado|conejo a la plancha|conejo con tomate|conejo en salsa|liebre", "1 raci\xF3n", 250, 380, 45, 3, 20, "carne"],
     ["pato", "Pato", "magret de pato|confit de pato|muslo de pato|pato a la naranja|pato laqueado", "1 raci\xF3n", 200, 520, 36, 3, 40, "carne"],
     ["higado", "H\xEDgado encebollado", "higado|higado encebollado|higado de ternera|higado de pollo|higaditos|rinones|rinones al jerez|mollejas|asadura", "1 raci\xF3n", 180, 300, 34, 10, 13, "carne"],
-    ["lomo-adobado", "Lomo adobado", "lomo adobado|cinta de lomo|lomo en manteca|lomo de orza|lomo en adobo|lomo a la sal", "1 raci\xF3n", 150, 300, 38, 1, 16, "carne"],
+    ["lomo-adobado", "Lomo adobado", "lomo adobado|cinta de lomo|lomo de orza|lomo en adobo|lomo a la sal", "1 raci\xF3n", 150, 300, 38, 1, 16, "carne"],
     ["cerdo-agridulce", "Cerdo agridulce", "cerdo agridulce|cerdo con salsa agridulce|cerdo chino", "1 plato", 300, 600, 25, 55, 31, "rapida"],
     ["pulled-pork", "Pulled pork o carne desmigada", "pulled pork|cerdo desmigado|carne desmigada|cerdo deshilachado|cochinita pibil|carnitas", "1 raci\xF3n", 180, 400, 34, 10, 24, "carne"],
     ["costillas-bbq", "Costillas a la barbacoa", "costillas barbacoa|costillas bbq|costillas a la barbacoa|costillas al horno con salsa|ribs|costillas con miel", "1 raci\xF3n", 300, 780, 50, 25, 53, "carne"],
     ["hamburguesa-pollo", "Hamburguesa de pollo (carne sola)", "hamburguesa de pollo|burger de pollo sola|hamburguesa de pavo sola", "1 unidad", 110, 180, 20, 4, 9, "carne"],
     ["hamburguesa-vegetal", "Hamburguesa vegetal", "hamburguesa vegetal|hamburguesa vegana|beyond burger|burger vegetal|hamburguesa de soja|hamburguesa de legumbres|hamburguesa de garbanzos", "1 unidad", 110, 220, 17, 8, 13, "carne"],
-    ["heura-plancha", "Prote\xEDna vegetal (Heura, seit\xE1n\u2026)", "heura|seitan|soja texturizada|proteina vegetal|tempeh|carne vegetal|pollo vegetal|nuggets vegetales", "1 raci\xF3n", 120, 200, 22, 6, 9, "carne"],
+    ["heura-plancha", "Prote\xEDna vegetal (Heura, seit\xE1n\u2026)", "heura|pollo vegetal", "1 raci\xF3n", 120, 200, 22, 6, 9, "carne"],
     ["albondigas-tomate", "Alb\xF3ndigas con tomate", "albondigas con tomate|albondigas en salsa de tomate|albondigas de pollo|albondigas de ternera|albondigas suecas|albondigas de ikea", "1 plato", 300, 560, 30, 20, 40, "carne"],
     ["carne-picada-tomate", "Carne picada con tomate", "carne picada con tomate|picadillo|carne picada guisada|bolonesa sola|salsa bolonesa|chili con carne|chili", "1 plato", 250, 420, 28, 15, 27, "carne"],
-    ["salchichas-frankfurt", "Salchichas tipo Frankfurt", "salchichas frankfurt|frankfurt|salchichas de frankfurt|salchichas cocidas|salchicha de pavo|salchichas de pollo|wurstel", "2 unidades", 100, 280, 12, 2, 25, "carne"],
+    ["salchichas-frankfurt", "Salchichas tipo Frankfurt", "salchichas frankfurt|frankfurt|salchichas de frankfurt|salchichas cocidas|salchicha de pavo|wurstel", "2 unidades", 100, 280, 12, 2, 25, "carne"],
     ["sanjacobo-pollo", "Muslo o pechuga rellena", "pechuga rellena|pollo relleno|pechuga villeroy|pechugas villeroy|rollo de pollo", "1 unidad", 200, 420, 34, 15, 24, "carne"],
     ["chuleta-ternera", "Chuleta de ternera", "chuleta de ternera|chuleta de vaca|entrecot de ternera|bisteck|filete de aguja", "1 unidad", 200, 380, 44, 0, 22, "carne"],
     ["kebab-plato", "Plato kebab", "plato kebab|kebab al plato|durum al plato|shawarma al plato|kebab con patatas|plato de kebab", "1 plato", 450, 980, 45, 75, 55, "rapida"],
@@ -1749,12 +1766,12 @@
     // ── Pescados ──
     ["salmon-horno", "Salm\xF3n al horno", "salmon al horno|lomo de salmon|salmon en papillote", "1 raci\xF3n", 180, 380, 36, 0, 26, "pescado"],
     ["salmon-ahumado", "Salm\xF3n ahumado", "salmon ahumado|lonchas de salmon|salmon marinado|gravlax", "50 g", 50, 90, 11, 0, 5, "pescado"],
-    ["atun-plancha", "At\xFAn o bonito a la plancha", "atun a la plancha|bonito a la plancha|tataki de atun|atun rojo|tartar de atun|bonito con tomate|atun encebollado|marmitako de bonito", "1 raci\xF3n", 180, 260, 45, 0, 9, "pescado"],
+    ["atun-plancha", "At\xFAn o bonito a la plancha", "atun a la plancha|bonito a la plancha|atun rojo", "1 raci\xF3n", 180, 260, 45, 0, 9, "pescado"],
     ["lubina", "Lubina o dorada al horno", "lubina|lubina al horno|lubina a la espalda|dorada a la sal|pescado a la sal|besugo|besugo al horno|pargo|pescado al horno", "1 raci\xF3n", 250, 300, 45, 0, 13, "pescado"],
-    ["bacalao-tomate", "Bacalao con tomate", "bacalao con tomate|bacalao a la vizcaina|bacalao al pil pil|bacalao al ajoarriero|bacalao con pisto|bacalao gratinado|bacalao dorado|bacalao a braz", "1 raci\xF3n", 250, 340, 40, 10, 16, "pescado"],
-    ["bacalao-rebozado", "Bacalao rebozado o soldaditos", "bacalao rebozado|soldaditos de pavia|bunuelos de bacalao|tajada de bacalao|fish and chips|pescado rebozado|merluza a la romana", "1 raci\xF3n", 180, 420, 28, 25, 23, "pescado"],
+    ["bacalao-tomate", "Bacalao con tomate", "bacalao con tomate|bacalao a la vizcaina|bacalao al ajoarriero|bacalao con pisto|bacalao gratinado|bacalao dorado|bacalao a braz", "1 raci\xF3n", 250, 340, 40, 10, 16, "pescado"],
+    ["bacalao-rebozado", "Bacalao rebozado o soldaditos", "bacalao rebozado|bunuelos de bacalao|tajada de bacalao|fish and chips|pescado rebozado|merluza a la romana", "1 raci\xF3n", 180, 420, 28, 25, 23, "pescado"],
     ["rape", "Rape", "rape|rape a la plancha|rape en salsa|rape alangostado|cola de rape|gallo|gallo a la plancha|lenguado|lenguado a la meuniere|rodaballo|mero|corvina|abadejo|perca|panga|tilapia", "1 raci\xF3n", 200, 190, 38, 0, 4, "pescado"],
-    ["merluza-salsa-verde", "Merluza en salsa verde", "merluza en salsa verde|merluza a la koskera|merluza con almejas|merluza en salsa|kokotxas|cocochas|pescado en salsa", "1 raci\xF3n", 250, 320, 36, 8, 15, "pescado"],
+    ["merluza-salsa-verde", "Merluza en salsa verde", "merluza en salsa verde|merluza a la koskera|merluza con almejas|merluza en salsa|pescado en salsa", "1 raci\xF3n", 250, 320, 36, 8, 15, "pescado"],
     ["caballa", "Caballa o jurel", "caballa|caballa a la plancha|jurel|chicharro|sardinas asadas|espeto|espeto de sardinas|arenque|boqueron a la plancha", "1 raci\xF3n", 180, 360, 36, 0, 24, "pescado"],
     ["trucha", "Trucha", "trucha|trucha a la navarra|trucha a la plancha|salmonete|salmonetes|anguila", "1 unidad", 200, 300, 40, 2, 15, "pescado"],
     ["pez-espada", "Pez espada", "pez espada|emperador a la plancha|marrajo|tintorera|pez espada a la plancha", "1 raci\xF3n", 180, 250, 40, 0, 9, "pescado"],
@@ -1765,7 +1782,7 @@
     ["gambas-gabardina", "Gambas en gabardina", "gambas en gabardina|gambas rebozadas|langostinos en tempura|gambas tempura|langostinos rebozados", "1 raci\xF3n", 150, 360, 18, 26, 20, "tapa"],
     ["sushi-maki", "Makis de sushi", "makis|maki de salmon|uramakis|roll|rolls", "8 piezas", 200, 340, 12, 56, 7, "rapida"],
     ["sushi-nigiri", "Nigiris", "nigiris|nigiri de salmon|nigiri de atun|nigiri de pez mantequilla", "4 piezas", 140, 230, 12, 36, 4, "rapida"],
-    ["sashimi", "Sashimi", "sashimi|sashimi de salmon|sashimi de atun|tiradito|ceviche|ceviche de corvina|tartar de salmon", "1 raci\xF3n", 120, 190, 25, 2, 9, "pescado"],
+    ["sashimi", "Sashimi", "sashimi|sashimi de salmon|sashimi de atun|tiradito|ceviche|ceviche de corvina", "1 raci\xF3n", 120, 190, 25, 2, 9, "pescado"],
     ["surimi", "Palitos de surimi", "palitos de surimi|barritas de cangrejo|palitos de cangrejo sueltos|krissia", "5 unidades", 80, 80, 6, 11, 0.8, "pescado"],
     ["pescado-congelado-empanado", "Varitas de pescado", "varitas de merluza|varitas de pescado|palitos de pescado|delicias de merluza|figuritas de merluza|fish sticks|filetes empanados", "5 unidades", 125, 290, 15, 25, 14, "pescado"],
     ["atun-lata-escabeche", "At\xFAn en escabeche", "atun en escabeche|bonito en escabeche|escabeche|pescado en escabeche|mejillones en escabeche lata", "1 lata", 80, 160, 18, 1, 9.5, "pescado"]
@@ -1824,7 +1841,7 @@
     ["sopa-miso", "Sopa de miso", "sopa de miso|miso|miso soup", "1 cuenco", 250, 60, 4, 6, 2, "cuchara"],
     ["harira", "Harira", "harira|sopa harira|sopa marroqui", "1 plato", 330, 280, 15, 38, 7, "cuchara"],
     ["patatas-guisadas", "Patatas guisadas", "patatas guisadas|patatas en salsa verde|patatas con costillas|patatas con bacalao|patatas con sepia|patatas con choco|guiso de patatas", "1 plato", 350, 420, 20, 45, 17, "cuchara"],
-    ["guisantes-jamon", "Guisantes con jam\xF3n", "guisantes|guisantes con jamon|habas con jamon|habitas con jamon|habas|guisantes salteados", "1 raci\xF3n", 200, 230, 14, 22, 9, "verdura"],
+    ["guisantes-jamon", "Guisantes con jam\xF3n", "guisantes|guisantes con jamon|habas|guisantes salteados", "1 raci\xF3n", 200, 230, 14, 22, 9, "verdura"],
     ["puchero-andaluz", "Puchero o sopa de puchero", "sopa de puchero|caldo de puchero|pringa con caldo", "1 plato", 330, 180, 9, 18, 7, "cuchara"],
     ["migas-extremenas", "Gachas o gazpacho manchego", "gachas|gachas manchegas|gazpacho manchego|gazpachos manchegos|atascaburras|ajoarriero", "1 plato", 350, 620, 30, 50, 33, "cuchara"],
     // ── Verduras ──
@@ -1929,7 +1946,7 @@
     ["chicle-sin-azucar", "Chicle sin az\xFAcar", "chicle sin azucar|trident|orbit|caramelo sin azucar|halls", "2 unidades", 3, 6, 0, 2, 0, "dulce"],
     ["oreo", "Galletas Oreo o rellenas", "oreo|oreos|galletas oreo|galletas rellenas|principe|galletas principe|filipinos|chips ahoy|galletas de chocolate rellenas|tosta rica|dinosaurus", "3 unidades", 34, 165, 1.7, 24, 7, "dulce"],
     ["galletas-maria", "Galletas Mar\xEDa", "galletas maria|galleta maria|maria dorada|galletas de desayuno|galletas digestive|digestive|galletas tostadas|galletas integrales", "4 unidades", 30, 135, 2.2, 22, 4.2, "desayuno"],
-    ["galletas-avena", "Galletas de avena", "galletas de avena|galletas de avena y pasas|galletas de espelta|galletas sin azucar|galletas proteicas", "3 unidades", 30, 135, 2.5, 19, 5.5, "desayuno"],
+    ["galletas-avena", "Galletas de avena", "galletas de avena|galletas de avena y pasas|galletas de espelta|galletas proteicas", "3 unidades", 30, 135, 2.5, 19, 5.5, "desayuno"],
     ["lotus", "Galletas Lotus o de mantequilla", "lotus|galleta lotus|galletas lotus|speculoos|galletas de mantequilla|danesas|galletas danesas|pastas de te|pastas", "3 unidades", 25, 120, 1.5, 17, 5, "dulce"],
     ["turron-blando", "Turr\xF3n blando", "turron blando|turron de jijona|turron de alicante|turron de chocolate|turron de yema|turron de coco|turron de nata y nueces|turron de praline|turron de suchard|suchard", "1 porci\xF3n", 40, 210, 4.5, 20, 12.5, "dulce"],
     ["polvorones-mantecados", "Mantecado", "mantecado|mantecados|mantecado de estepa|polvoron de almendra|roscos de vino|alfajor|alfajores|pinonate", "1 unidad", 35, 180, 2.2, 19, 10.5, "dulce"],
@@ -2005,7 +2022,7 @@
     ["empanada-latina", "Empanada de carne (latina)", "empanada colombiana|empanada venezolana|empanada saltena|empanada de pollo frita", "1 unidad", 120, 340, 12, 30, 19, "rapida"],
     ["ceviche-plato", "Plato de ceviche", "plato de ceviche|ceviche peruano|leche de tigre|causa limena|causa", "1 plato", 300, 320, 32, 30, 8, "pescado"],
     ["lomo-saltado", "Lomo saltado", "lomo saltado|aji de gallina|pollo a la brasa peruano|anticuchos|pabellon criollo|bandeja paisa", "1 plato", 450, 820, 42, 75, 38, "carne"],
-    ["pastel-papa", "Pastel de patata o de carne", "pastel de patata|pastel de carne|shepherds pie|hachis parmentier|pastel de papa|gratin de patatas|patatas gratinadas|dauphinoise", "1 porci\xF3n", 300, 480, 22, 35, 28, "plato"],
+    ["pastel-papa", "Pastel de patata o de carne", "pastel de patata|shepherds pie|hachis parmentier|pastel de papa|gratin de patatas|patatas gratinadas|dauphinoise", "1 porci\xF3n", 300, 480, 22, 35, 28, "plato"],
     ["quiche", "Quiche", "quiche|quiche lorraine|quiche de verduras|tarta salada|pastel salado|quiche de puerros", "1 porci\xF3n", 150, 420, 13, 25, 30, "plato"],
     ["crepe-salado", "Crep salado", "crepe salado|galette|crepe de jamon y queso|creps salados|galette bretona", "1 unidad", 200, 420, 22, 35, 21, "plato"],
     ["croque-monsieur", "Croque monsieur", "croque monsieur|croque madame|sandwich gratinado|bikini gratinado", "1 unidad", 200, 520, 28, 35, 30, "bocadillo"],
@@ -2018,7 +2035,7 @@
     ["bocadillo-pechuga", "Bocadillo de pechuga empanada", "bocadillo de pollo empanado|bocadillo de pechuga empanada|bocadillo de escalope|bocadillo de filete empanado", "1 unidad", 260, 620, 34, 68, 22, "bocadillo"],
     ["bocadillo-vegetal", "Bocadillo vegetal", "bocadillo vegetal|bocadillo de verduras|bocadillo vegetal con atun|bocadillo vegetal con huevo", "1 unidad", 280, 520, 18, 58, 24, "bocadillo"],
     ["bocadillo-york-queso", "Bocadillo de jam\xF3n York y queso", "bocadillo de york|bocadillo de jamon york|bocadillo de york y queso|bocadillo mixto", "1 unidad", 200, 470, 22, 52, 18, "bocadillo"],
-    ["bocadillo-sobrasada", "Bocadillo de sobrasada o pat\xE9", "bocadillo de sobrasada|bocadillo de pate|bocadillo de mortadela|bocadillo de chopped|bocadillo de lomo embuchado", "1 unidad", 180, 520, 17, 50, 27, "bocadillo"],
+    ["bocadillo-sobrasada", "Bocadillo de sobrasada o pat\xE9", "bocadillo de sobrasada|bocadillo de pate|bocadillo de lomo embuchado", "1 unidad", 180, 520, 17, 50, 27, "bocadillo"],
     ["bocadillo-salmon", "Bocadillo de salm\xF3n ahumado", "bocadillo de salmon|sandwich de salmon|bocadillo de salmon y queso", "1 unidad", 200, 460, 22, 50, 18, "bocadillo"],
     ["bocadillo-carne", "Bocadillo de carne", "bocadillo de carne mechada|bocadillo de carne|bocadillo de pringa|bocadillo de pulled pork", "1 unidad", 260, 620, 36, 55, 27, "bocadillo"],
     ["bocadillo-mitad", "Medio bocadillo", "medio bocadillo|medio bocata|bocadillo pequeno|bocadillo de media barra", "1/2 unidad", 120, 280, 12, 30, 11, "bocadillo"],
@@ -2048,7 +2065,7 @@
     ["salsa-queso", "Salsa de queso o cheddar", "salsa de queso|salsa cheddar|queso fundido salsa|salsa de queso para nachos|bechamel|salsa bechamel", "2 cucharadas", 40, 90, 3, 5, 6.5, "basico"],
     ["salsa-carbonara", "Salsa de nata o carbonara", "salsa carbonara|salsa de nata|salsa de setas|salsa a la pimienta|salsa roquefort|salsa de queso azul|salsa al whisky", "1 raci\xF3n", 60, 150, 2.5, 4, 14, "basico"],
     ["salsa-pesto-tarro", "Pesto de tarro", "pesto de tarro|salsa pesto|pesto genovese|pesto rojo", "1 cucharada", 20, 90, 1, 1, 9, "basico"],
-    ["mayonesa-light", "Mayonesa light", "mayonesa light|mayonesa ligera|mayonesa sin huevo|mayonesa 0", "1 cucharada", 15, 45, 0.1, 1.5, 4.3, "basico"],
+    ["mayonesa-light", "Mayonesa light", "mayonesa light|mayonesa ligera|mayonesa 0", "1 cucharada", 15, 45, 0.1, 1.5, 4.3, "basico"],
     ["tomate-triturado", "Tomate triturado o natural", "tomate triturado|tomate natural|tomate rallado|tomate de bote", "100 g", 100, 25, 1.2, 4, 0.2, "basico"],
     ["huevo-crudo-batido", "Huevo batido", "huevo batido|huevo para rebozar|huevo para la masa", "1 unidad", 55, 80, 6.8, 0.4, 5.5, "basico"],
     ["levadura-nutricional", "Levadura nutricional", "levadura nutricional|levadura de cerveza|copos de levadura", "1 cucharada", 5, 18, 2.5, 1.5, 0.2, "basico"],
@@ -2193,7 +2210,7 @@
     ["bacalao-navidad", "Bacalao de Nochebuena", "bacalao de nochebuena|bacalao con coliflor|bacalao en salsa de navidad", "1 raci\xF3n", 250, 360, 40, 10, 17, "pescado"],
     ["angulas", "Angulas o gulas de fiesta", "angulas|angulas al ajillo|angulas a la bilbaina", "1 cazuelita", 100, 280, 12, 2, 25, "pescado"],
     ["jamon-plato-navidad", "Plato de jam\xF3n ib\xE9rico de fiesta", "plato de jamon de navidad|jamon de bellota|plato de iberico|embutido de navidad|surtido de ibericos", "1 plato", 80, 290, 26, 0, 20, "embutido"],
-    ["queso-tabla-fiesta", "Tabla de quesos", "tabla de quesos|surtido de quesos|quesos variados|plato de quesos", "1 raci\xF3n", 80, 320, 20, 1, 26, "lacteo"],
+    ["queso-tabla-fiesta", "Tabla de quesos", "plato de quesos", "1 raci\xF3n", 80, 320, 20, 1, 26, "lacteo"],
     ["peladillas", "Peladillas o guirlache", "peladillas|peladilla|almendras garrapinadas|garrapinadas|almendras caramelizadas|frutas de aragon", "1 pu\xF1ado", 30, 140, 2.5, 20, 6, "dulce"],
     ["yemas", "Yemas de Santa Teresa", "yemas|yema|yemas de santa teresa|yemas de avila|yemas tostadas", "2 unidades", 30, 120, 2, 18, 4.5, "dulce"],
     ["figuritas-mazapan", "Figuritas de mazap\xE1n", "figuritas de mazapan|mazapanes de toledo|anguila de mazapan|pan de cadiz|turron de mazapan", "3 unidades", 40, 180, 4, 24, 8, "dulce"],
@@ -2211,7 +2228,7 @@
     ["potaje-vigilia", "Potaje de vigilia", "potaje de vigilia|potaje de cuaresma|potaje con bacalao y espinacas|garbanzos de vigilia", "1 plato", 350, 420, 24, 50, 13, "cuchara"],
     ["monas-chocolate", "Mona de chocolate", "mona de chocolate|figura de chocolate de pascua|huevo de pascua grande|mona de pascua de chocolate", "1 trozo", 50, 270, 3.5, 29, 15.5, "dulce"],
     ["rosquillas-santa", "Rosquillas de Semana Santa", "rosquillas de semana santa|rosquillas fritas|rosquillas de anis de la abuela|bunuelos de semana santa", "2 unidades", 60, 260, 4, 32, 13, "bolleria"],
-    ["bunuelos-bacalao-santa", "Bu\xF1uelos de bacalao de Cuaresma", "bunuelos de cuaresma|tortillitas de bacalao|pavias de bacalao", "4 unidades", 120, 330, 14, 24, 20, "tapa"],
+    ["bunuelos-bacalao-santa", "Bu\xF1uelos de bacalao de Cuaresma", "bunuelos de cuaresma|tortillitas de bacalao", "4 unidades", 120, 330, 14, 24, 20, "tapa"],
     // ── Ferias, fiestas de pueblo, San Juan, Fallas ──
     ["rebujito-jarra", "Rebujito", "rebujito|vaso de rebujito|rebujito de feria|manzanilla con sprite|fino con seven up", "1 vaso", 250, 140, 0, 15, 0, "bebida"],
     ["jarra-rebujito", "Jarra de rebujito (compartida, tu parte)", "jarra de rebujito|jarra de sangria compartida|jarra de tinto de verano", "2 vasos", 500, 280, 0, 30, 0, "bebida"],
@@ -2237,6 +2254,133 @@
     ["halloween-chuches", "Chuches y dulces de Halloween", "dulces de halloween|chuches de halloween|truco o trato|caramelos de halloween", "1 pu\xF1ado", 60, 230, 1, 50, 3, "dulce"]
   ];
 
+  // src/foods-extra7.js
+  var EXTRA7 = [
+    // ── Andalucía ──
+    ["pavia-bacalao", "Soldaditos de pav\xEDa", "soldaditos de pavia|soldadito de pavia|pavias de bacalao|tiras de bacalao rebozado", "1 tapa (3)", 90, 250, 14, 14, 15, "tapa"],
+    ["chicharrones", "Chicharrones", "chicharrones|chicharron|cortezas de cerdo|cortezas|torreznillos", "1 tapa", 40, 220, 18, 0, 16.5, "tapa"],
+    ["solomillo-whisky-tapa", "Solomillo al whisky", "solomillo al whisky|solomillo al whiski|tapa de solomillo al whisky|solomillo al ajo", "1 tapa", 120, 260, 22, 5, 17, "tapa"],
+    ["lomo-manteca", "Lomo en manteca", "lomo en manteca|lomo en manteca colora|zurrapa de lomo", "1 tapa", 60, 230, 13, 1, 19, "tapa"],
+    ["papas-alinadas", "Papas ali\xF1\xE1s", "papas alinas|papas alinadas|patatas alinadas|papas alinas con melva", "1 tapa", 150, 210, 4, 24, 11, "tapa"],
+    ["habas-jamon", "Habas con jam\xF3n", "habas con jamon|habitas con jamon|habas a la rondena|habas salteadas", "1 tapa", 150, 220, 13, 14, 12, "tapa"],
+    ["ortiguillas", "Ortiguillas fritas", "ortiguillas|ortiguillas fritas|anemonas fritas", "1 tapa", 100, 260, 10, 15, 18, "tapa"],
+    ["cabrillas", "Cabrillas en tomate", "cabrillas|cabrillas en tomate|cabrillas en salsa", "1 tapa", 150, 180, 14, 10, 9, "tapa"],
+    ["pimientos-fritos", "Pimientos fritos", "pimientos fritos|pimientos verdes fritos|pimientos italianos fritos", "1 tapa", 120, 170, 2, 8, 14, "tapa"],
+    ["berenjena-almagro", "Berenjenas de Almagro", "berenjenas de almagro|berenjena de almagro|berenjenas alinadas", "1 tapa (4)", 100, 60, 1, 6, 3, "tapa"],
+    // ── Norte: País Vasco, Cantabria, Asturias, Navarra, La Rioja ──
+    ["rabas", "Rabas", "rabas|raba|rabas de calamar|tiras de calamar rebozadas|racion de rabas", "1 raci\xF3n", 200, 480, 26, 30, 28, "tapa"],
+    ["chipirones-plancha", "Chipirones a la plancha", "chipirones a la plancha|chipirones plancha|chipis a la plancha|puntillitas a la plancha", "1 raci\xF3n", 200, 230, 34, 3, 9, "pescado"],
+    ["chipirones-tinta", "Chipirones en su tinta", "chipirones en su tinta|calamares en su tinta|chipirones en tinta|txipirones en su tinta", "1 raci\xF3n", 250, 330, 36, 12, 15, "pescado"],
+    ["pintxo-foie", "Pintxo de foie", "pintxo de foie|pincho de foie|tosta de foie|foie a la plancha|micuit|mi cuit|foie", "1 pincho", 70, 290, 6, 15, 23, "tapa"],
+    ["pintxo-txangurro", "Pintxo de txangurro", "txangurro|changurro|pintxo de txangurro|pincho de changurro|txangurro al horno", "1 pincho", 90, 210, 11, 14, 12, "tapa"],
+    ["pintxo-solomillo", "Pintxo de solomillo", "pintxo de solomillo|pincho de solomillo|solomillo con pimiento", "1 pincho", 110, 280, 18, 20, 14, "tapa"],
+    ["pintxo-pulpo", "Pintxo de pulpo", "pintxo de pulpo|pincho de pulpo|tosta de pulpo", "1 pincho", 90, 190, 13, 16, 8, "tapa"],
+    ["pintxo-morcilla", "Pintxo de morcilla", "pintxo de morcilla|pincho de morcilla|morcilla con pimiento|tosta de morcilla", "1 pincho", 90, 250, 8, 18, 16, "tapa"],
+    ["pintxo-champinon", "Pintxo de champi\xF1\xF3n", "pintxo de champinon|pincho de champinon|champinon con gamba|pincho de champis", "1 pincho", 80, 130, 6, 12, 6, "tapa"],
+    ["kokotxas", "Kokotxas en salsa verde", "kokotxas|cocochas|kokotxas en salsa verde|cocochas de merluza|kokotxas al pil pil", "1 raci\xF3n", 200, 320, 30, 4, 20, "pescado"],
+    ["bacalao-pilpil", "Bacalao al pil pil", "bacalao al pil pil|bacalao pil pil|pil pil", "1 raci\xF3n", 250, 520, 42, 4, 37, "pescado"],
+    ["brocheta-langostinos", "Brocheta de langostinos", "brocheta de langostinos|brocheta de gambas|pincho de langostinos", "1 unidad", 120, 160, 22, 2, 7, "pescado"],
+    ["bonito-tomate", "Bonito con tomate", "bonito con tomate|bonito encebollado|atun encebollado|marmita de bonito|marmitako de bonito", "1 raci\xF3n", 250, 380, 38, 14, 19, "pescado"],
+    ["chorizo-sidra", "Chorizo a la sidra", "chorizo a la sidra|chorizo al vino|chorizo a la sidra asturiano|chorizos a la sidra", "1 tapa", 100, 330, 16, 4, 27, "tapa"],
+    ["tortos-picadillo", "Tortos con picadillo", "tortos|torto|tortos con picadillo|torto de maiz con picadillo", "1 unidad", 150, 420, 16, 32, 25, "tapa"],
+    ["champinones-rellenos", "Champi\xF1ones rellenos", "champinones rellenos|champis rellenos|champinones rellenos de jamon|champinones a la riojana", "1 raci\xF3n (6)", 180, 260, 13, 8, 19, "tapa"],
+    // ── Galicia ──
+    ["raxo", "Raxo con patatas", "raxo|raxo con patatas|zorza|zorza con patatas", "1 raci\xF3n", 300, 620, 38, 36, 36, "carne"],
+    ["mejillones-escabeche", "Mejillones en escabeche", "mejillones en escabeche|lata de mejillones|mejillones en conserva", "1 lata", 69, 150, 11, 3, 10, "pescado"],
+    // ── Cataluña ──
+    ["esqueixada", "Esqueixada", "esqueixada|esqueixada de bacalao|ensalada de bacalao", "1 plato", 250, 280, 26, 10, 15, "plato"],
+    ["bomba-barceloneta", "Bomba de la Barceloneta", "bomba|bombas|bomba de la barceloneta|bomba de patata|bomba de carne", "1 unidad", 150, 330, 12, 30, 18, "tapa"],
+    ["calcots", "Cal\xE7ots con romesco", "calcots|calsots|calcotada|calcots con romesco|calcots con salsa romesco", "1 raci\xF3n (12)", 300, 330, 6, 25, 23, "verdura"],
+    ["xato", "Xat\xF3", "xato|xato de bacalao|ensalada xato", "1 plato", 250, 300, 18, 12, 20, "plato"],
+    ["salsa-romesco", "Salsa romesco", "romesco|salsa romesco|salvitxada", "1 cucharada", 20, 75, 1.2, 2, 7, "salsa"],
+    // ── Madrid y centro ──
+    ["gallinejas", "Gallinejas", "gallinejas|entresijos|gallinejas con patatas|gallinejas y entresijos", "1 raci\xF3n", 200, 620, 30, 20, 47, "tapa"],
+    ["torta-casar-tapa", "Torta del Casar", "torta del casar|torta de casar|queso torta|torta de la serena", "1 tapa", 50, 170, 10, 0.5, 14, "tapa"],
+    ["tabla-quesos", "Tabla de quesos para compartir", "quesos variados|surtido de quesos|tabla de quesos para compartir|tabla grande de quesos", "1 tabla", 200, 760, 48, 2, 62, "tapa"],
+    // ── Canarias ──
+    ["queso-asado-mojo", "Queso asado con mojo", "queso asado|queso asado con mojo|queso a la plancha con mojo|queso frito con mermelada|queso a la plancha", "1 raci\xF3n", 150, 480, 30, 8, 36, "tapa"],
+    ["almogrote", "Almogrote", "almogrote|almogrote gomero", "1 tapa", 40, 150, 8, 2, 12, "tapa"],
+    ["garbanzas", "Garbanzas", "garbanzas|garbanzas canarias|ropa vieja canaria", "1 plato", 350, 480, 28, 45, 20, "plato"],
+    ["carne-fiesta", "Carne de fiesta", "carne de fiesta|carne fiesta canaria|carne adobada frita|carne adobada", "1 raci\xF3n", 200, 450, 34, 4, 33, "carne"],
+    // ── Comunidad Valenciana y Murcia ──
+    ["tellinas", "Tellinas", "tellinas|coquinas|coquinas al ajillo|tellinas a la plancha", "1 raci\xF3n (30)", 200, 160, 18, 5, 7, "pescado"],
+    ["clochinas", "Cl\xF3chinas", "clochinas|clotxines|clochinas al vapor", "1 raci\xF3n (15)", 250, 120, 18, 5, 3, "pescado"],
+    ["esgarraet", "Esgarraet", "esgarraet|esgarrat|pimiento asado con bacalao", "1 tapa", 120, 190, 11, 6, 14, "tapa"],
+    ["all-i-pebre", "All i pebre", "all i pebre|allipebre|anguila en all i pebre", "1 plato", 300, 520, 30, 25, 33, "plato"],
+    ["marinera-murcia", "Marinera", "marinera|marineras|marinera murciana|rosquilla con ensaladilla y anchoa", "1 unidad", 70, 200, 5, 14, 14, "tapa"],
+    ["caballito", "Caballito", "caballito|caballitos|gamba rebozada", "1 unidad", 45, 120, 5, 8, 7.5, "tapa"],
+    ["michirones", "Michirones", "michirones|habas secas guisadas", "1 tapa", 150, 220, 13, 22, 9, "tapa"],
+    ["zarangollo", "Zarangollo", "zarangollo|revuelto de calabacin y cebolla", "1 tapa", 150, 170, 6, 10, 12, "tapa"],
+    ["pastel-carne-murcia", "Pastel de carne murciano", "pastel de carne|pastel de carne murciano", "1 unidad", 200, 640, 24, 46, 40, "plato"],
+    // ── Montaditos ──
+    ["montadito-pollo", "Montadito de pollo", "montadito de pollo|montadito de pollo con alioli|montadito de pechuga", "1 unidad", 80, 190, 12, 18, 7, "tapa"],
+    ["montadito-morcilla", "Montadito de morcilla", "montadito de morcilla|montadito de morcilla con pimiento", "1 unidad", 80, 230, 7, 20, 13, "tapa"],
+    ["montadito-chorizo", "Montadito de chorizo", "montadito de chorizo|montadito de chorizo criollo", "1 unidad", 70, 240, 9, 17, 15, "tapa"],
+    ["montadito-tortilla", "Montadito de tortilla", "montadito de tortilla|montadito de tortilla de patatas", "1 unidad", 90, 200, 6, 22, 9, "tapa"],
+    ["montadito-atun", "Montadito de at\xFAn", "montadito de atun|montadito de atun con pimiento|montadito de bonito", "1 unidad", 80, 200, 11, 18, 9, "tapa"],
+    ["montadito-calamares", "Montadito de calamares", "montadito de calamares|montadito de calamar", "1 unidad", 90, 230, 9, 24, 11, "tapa"],
+    ["montadito-bacon-queso", "Montadito de bacon y queso", "montadito de bacon|montadito de bacon y queso|montadito de beicon", "1 unidad", 80, 270, 11, 18, 17, "tapa"],
+    ["montadito-queso-anchoa", "Montadito de queso y anchoa", "montadito de queso y anchoa|montadito de queso|montadito de queso con anchoa", "1 unidad", 70, 210, 10, 17, 11, "tapa"],
+    ["tosta-sobrasada-miel", "Tosta de sobrasada con miel", "tosta de sobrasada con miel|tosta de sobrasada", "1 unidad", 70, 260, 6, 20, 17, "tapa"],
+    ["tosta-queso-cabra", "Tosta de queso de cabra", "tosta de queso de cabra|queso de cabra con cebolla caramelizada|tosta de rulo de cabra", "1 unidad", 80, 280, 11, 20, 17, "tapa"],
+    ["tosta-sardina", "Tosta de sardina ahumada", "tosta de sardina|sardina ahumada|tosta de sardina ahumada|sardinas ahumadas", "1 unidad", 70, 190, 10, 14, 10, "tapa"],
+    // ── Tapas modernas ──
+    ["tataki-atun", "Tataki de at\xFAn", "tataki de atun|tataki|atun sellado|tataki de salmon", "1 raci\xF3n", 150, 230, 36, 6, 7, "pescado"],
+    ["burrata", "Burrata", "burrata|burrata con tomate|ensalada de burrata|burrata con pesto", "1 raci\xF3n", 200, 480, 24, 8, 40, "tapa"],
+    ["carpaccio", "Carpaccio de ternera", "carpaccio|carpaccio de ternera|carpaccio con parmesano|carpaccio de buey", "1 plato", 120, 230, 20, 2, 16, "carne"],
+    ["tartar-salmon", "Tartar de salm\xF3n", "tartar de salmon|tartar|tartar de atun|tartare de salmon|tartare de atun", "1 raci\xF3n", 150, 300, 25, 6, 19, "pescado"],
+    ["steak-tartar", "Steak tartar", "steak tartar|steak tartare|tartar de ternera|tartar de buey", "1 raci\xF3n", 180, 360, 34, 6, 22, "carne"],
+    ["sliders", "Mini hamburguesas", "mini hamburguesas|minihamburguesas|mini hamburguesa|sliders|mini burgers|mini burguer", "1 raci\xF3n (3)", 240, 690, 33, 60, 35, "tapa"],
+    ["tequenos", "Teque\xF1os", "tequenos|tequeno|palitos de queso|dedos de queso|palitos de mozzarella", "1 raci\xF3n (6)", 180, 620, 20, 55, 36, "tapa"],
+    ["brioche-pastrami", "Brioche de pastrami", "pastrami|brioche de pastrami|sandwich de pastrami|bocadillo de pastrami", "1 unidad", 180, 480, 26, 40, 24, "bocadillo"],
+    ["bikini-trufado", "Bikini trufado", "bikini trufado|bikini de trufa|mixto trufado|sandwich trufado", "1 unidad", 150, 480, 22, 36, 28, "bocadillo"],
+    ["pulpo-brasa", "Pulpo a la brasa", "pulpo a la brasa|pulpo a la parrilla|pata de pulpo|pulpo con parmentier|pulpo con pure", "1 raci\xF3n", 250, 450, 36, 22, 24, "pescado"],
+    ["guacamole", "Guacamole con totopos", "guacamole|guacamole con totopos|guacamole con nachos", "1 raci\xF3n", 200, 520, 6, 42, 38, "tapa"],
+    ["bocadillo-chopped", "Bocadillo de chopped", "bocadillo de chopped|bocata de chopped|bocadillo de mortadela|bocata de mortadela", "1 unidad", 180, 430, 15, 50, 18, "bocadillo"],
+    // ── Encurtidos ──
+    ["banderillas", "Banderilla", "banderilla|banderillas|banderillas picantes|encurtidos variados", "1 unidad", 25, 25, 1, 2, 1, "tapa"],
+    ["pepinillos", "Pepinillos", "pepinillos|pepinillo|pepinillos en vinagre", "1 tapa", 60, 10, 0.5, 1.5, 0.2, "verdura"],
+    ["cebolletas-vinagre", "Cebolletas en vinagre", "cebolletas en vinagre|cebollitas en vinagre|cebolletas encurtidas", "1 tapa", 60, 20, 0.5, 4, 0, "verdura"],
+    // ── Imitaciones y sucedáneos ──
+    ["gulas", "Gulas", "gulas|gula|sucedaneo de angulas|gulas del norte|gulas en aceite", "1 raci\xF3n", 100, 90, 11, 6, 2.5, "pescado"],
+    ["gulas-ajillo", "Gulas al ajillo", "gulas al ajillo|gulas con ajo|gulas con gambas|revuelto de gulas", "1 raci\xF3n", 150, 320, 15, 8, 25, "pescado"],
+    ["huevas-lumpo", "Huevas de lumpo", "huevas de lumpo|caviar de lumpo|sucedaneo de caviar|huevas de mujol", "1 cucharada", 15, 15, 2, 0.3, 0.5, "pescado"],
+    ["salchichas-vegetales", "Salchichas vegetales", "salchichas vegetales|salchichas veganas|salchichas de tofu|salchicha vegetal", "2 unidades", 100, 220, 15, 6, 15, "vegetal"],
+    ["nuggets-vegetales", "Nuggets vegetales", "nuggets vegetales|nuggets veganos|nuggets de soja|nuggets sin carne", "1 raci\xF3n (6)", 120, 280, 14, 22, 15, "vegetal"],
+    ["carne-picada-vegetal", "Carne picada vegetal", "carne picada vegetal|picada vegana|picada vegetal|carne vegetal|carne vegana", "1 raci\xF3n", 120, 260, 22, 6, 16, "vegetal"],
+    ["albondigas-vegetales", "Alb\xF3ndigas vegetales", "albondigas vegetales|albondigas veganas|albondigas de soja", "1 raci\xF3n (6)", 150, 300, 22, 12, 18, "vegetal"],
+    ["seitan", "Seit\xE1n", "seitan|seitan a la plancha|filete de seitan", "1 raci\xF3n", 100, 140, 25, 6, 2, "vegetal"],
+    ["tempeh", "Tempeh", "tempeh|tempe", "1 raci\xF3n", 100, 190, 19, 9, 11, "vegetal"],
+    ["soja-texturizada", "Soja texturizada", "soja texturizada|proteina de soja texturizada|soja texturizada hidratada", "1 raci\xF3n (en seco)", 50, 170, 25, 15, 0.5, "vegetal"],
+    ["tofu-ahumado", "Tofu ahumado", "tofu ahumado|tofu marinado|tofu a la plancha", "1 raci\xF3n", 100, 160, 16, 2, 10, "vegetal"],
+    ["chorizo-vegano", "Chorizo vegano", "chorizo vegano|chorizo vegetal", "1 tapa", 50, 120, 8, 5, 8, "vegetal"],
+    ["fiambre-vegetal", "Lonchas vegetales", "lonchas vegetales|fiambre vegetal|embutido vegano|jamon vegano|pavo vegano|fiambre vegano", "4 lonchas", 50, 80, 8, 4, 3.5, "vegetal"],
+    ["atun-vegetal", "At\xFAn vegetal", "atun vegetal|atun vegano", "1 lata", 80, 130, 12, 4, 7, "vegetal"],
+    ["queso-vegano", "Queso vegano", "queso vegano|queso vegetal|queso de anacardos|queso sin lactosa vegano", "1 raci\xF3n", 30, 85, 0.5, 6, 7, "vegetal"],
+    ["queso-vegano-rallado", "Queso vegano rallado", "queso vegano rallado|rallado vegano|queso vegetal rallado", "1 pu\xF1ado", 30, 90, 0, 7, 7, "vegetal"],
+    ["margarina", "Margarina", "margarina|mantequilla vegetal|margarina vegetal", "1 cucharada", 10, 54, 0, 0, 6, "basico"],
+    ["nata-vegetal", "Nata vegetal para cocinar", "nata vegetal|nata de soja|nata de avena|crema vegetal para cocinar|nata vegetal para cocinar", "1 cucharada", 15, 25, 0.3, 0.6, 2.4, "basico"],
+    ["mayonesa-vegana", "Mayonesa vegana", "mayonesa vegana|mayonesa sin huevo|veganesa|mayonesa vegetal", "1 cucharada", 15, 95, 0, 0.5, 10, "salsa"],
+    ["bebida-guisante", "Bebida de guisante", "bebida de guisante|leche de guisante", "1 vaso", 250, 110, 8, 5, 6, "bebida"],
+    ["postre-soja", "Postre de soja", "postre de soja|natillas de soja|postre vegetal|postre de soja de chocolate", "1 unidad", 125, 110, 4, 17, 2.5, "lacteo"],
+    ["batido-soja-chocolate", "Batido de soja con cacao", "batido de soja|batido de soja de chocolate|soja con cacao|batido vegetal de chocolate", "1 brick", 250, 160, 8, 22, 4.5, "bebida"],
+    ["proteina-vegetal", "Prote\xEDna vegetal en polvo", "proteina vegetal|proteina de guisante|proteina vegana", "1 cacito", 30, 115, 22, 2, 2, "suplemento"],
+    ["leche-coco-cocina", "Leche de coco para cocinar", "leche de coco en lata|leche de coco para cocinar|crema de coco", "1 raci\xF3n", 50, 95, 1, 1.5, 10, "basico"],
+    ["fiambre-paleta", "Fiambre de paleta cocida", "fiambre de paleta|fiambre de jamon|fiambre de york", "4 lonchas", 60, 70, 9, 2, 3, "embutido"],
+    ["chopped", "Chopped", "chopped|chope|chopped de cerdo|chopped pork", "3 lonchas", 45, 110, 6, 1.5, 9, "embutido"],
+    ["jamon-pavo", "Jam\xF3n de pavo", "jamon de pavo|pavo braseado|pechuga de pavo braseada", "4 lonchas", 60, 60, 11, 1.5, 1, "embutido"],
+    ["chorizo-pavo", "Chorizo de pavo", "chorizo de pavo|chorizo light", "1 tapa", 40, 70, 8, 1, 4, "embutido"],
+    ["salchichon-pavo", "Salchich\xF3n de pavo", "salchichon de pavo|fuet de pavo|salchichon light", "1 tapa", 40, 75, 9, 1, 4, "embutido"],
+    ["bacon-pavo", "Bacon de pavo", "bacon de pavo|beicon de pavo", "3 lonchas", 45, 70, 8, 1, 4, "embutido"],
+    ["salchichas-pollo", "Salchichas de pollo", "salchichas de pollo|salchichas de pavo|salchichas de ave", "2 unidades", 100, 180, 13, 3, 13, "carne"],
+    ["queso-pizza-rallado", "Queso rallado para pizza", "queso para pizza|queso rallado pizza|preparado de queso|queso analogo|queso de imitacion", "1 pu\xF1ado", 30, 90, 6, 1, 7, "lacteo"],
+    ["galletas-sin-azucar", "Galletas sin az\xFAcar", "galletas sin azucar|galletas sin azucares anadidos|galletas para diabeticos", "4 unidades", 30, 130, 2.5, 19, 5, "dulce"],
+    ["bebida-malta", "Malta o achicoria", "malta|bebida de malta|cebada tostada|achicoria|cafe de cebada|cafe de achicoria", "1 taza", 200, 15, 0.3, 3, 0, "bebida"],
+    ["cafe-soluble", "Caf\xE9 soluble", "cafe soluble|cafe instantaneo|nescafe", "1 taza", 200, 4, 0.3, 0.5, 0, "bebida"],
+    ["sal", "Sal", "sal|sal fina|sal gorda|pizca de sal", "1 pizca", 1, 0, 0, 0, 0, "basico"],
+    ["cobertura-cacao", "Cobertura de cacao", "sucedaneo de chocolate|cobertura de cacao|chocolate de cobertura", "1 onza", 10, 52, 0.5, 6, 3, "dulce"]
+  ];
+
   // src/foods.js
   var RAW = [
     // ── Bebidas ──
@@ -2258,7 +2402,7 @@
     ["zumo-naranja", "Zumo de naranja natural", "zumo|zumo de naranja|zumo natural|jugo de naranja", "1 vaso", 200, 90, 1.4, 20, 0.4, "bebida"],
     ["zumo-envasado", "Zumo envasado", "zumo de brick|zumo envasado|zumo de pina|zumo de melocoton|nectar", "1 vaso", 200, 95, 0.6, 22, 0, "bebida"],
     ["cola", "Refresco de cola", "coca cola|cocacola|coca|cola|pepsi|refresco|refresco de cola", "1 lata", 330, 139, 0, 35, 0, "bebida"],
-    ["cola-zero", "Refresco zero", "coca cola zero|cola zero|zero|coca light|light|refresco light|refresco zero|pepsi max", "1 lata", 330, 1, 0, 0, 0, "bebida"],
+    ["cola-zero", "Refresco zero", "coca cola zero|cola zero|zero|coca light|light|refresco light|pepsi max|refresco sin azucar|naranja zero|limon zero|fanta zero|sprite zero|seven up zero", "1 lata", 330, 1, 0, 0, 0, "bebida"],
     ["fanta", "Refresco de naranja o lim\xF3n", "fanta|fanta naranja|fanta limon|kas|refresco de naranja|refresco de limon", "1 lata", 330, 100, 0, 25, 0, "bebida"],
     ["aquarius", "Bebida isot\xF3nica", "aquarius|isotonica|bebida isotonica|powerade|gatorade", "1 lata", 330, 77, 0, 19, 0, "bebida"],
     ["cana", "Ca\xF1a de cerveza", "cana|cerveza|birra|una cana|cana de cerveza|zurito", "1 ca\xF1a", 200, 86, 0.8, 7, 0, "bebida"],
@@ -2384,7 +2528,7 @@
     ["brocoli", "Br\xF3coli cocido", "brocoli|brocoli al vapor", "1 raci\xF3n", 150, 50, 4, 5, 0.6, "verdura"],
     ["espinacas", "Espinacas salteadas", "espinacas|espinacas salteadas", "1 raci\xF3n", 200, 110, 5, 6, 8, "verdura"],
     ["champinones", "Champi\xF1ones al ajillo", "champinones|champis", "1 raci\xF3n", 200, 160, 5, 5, 13, "verdura"],
-    ["pimientos-padron", "Pimientos de Padr\xF3n", "pimientos de padron|pimientos|padron|pimientos fritos", "1 raci\xF3n", 150, 180, 3, 6, 16, "tapa"],
+    ["pimientos-padron", "Pimientos de Padr\xF3n", "pimientos de padron|pimientos|padron", "1 raci\xF3n", 150, 180, 3, 6, 16, "tapa"],
     ["berenjenas-miel", "Berenjenas fritas con miel", "berenjenas con miel|berenjena", "1 raci\xF3n", 200, 450, 4, 40, 30, "tapa"],
     ["tomate", "Tomate", "tomate|tomates", "1 unidad", 150, 27, 1.3, 5, 0.3, "verdura"],
     ["lechuga", "Lechuga", "lechuga|hojas verdes", "1 raci\xF3n", 100, 15, 1.3, 2, 0.2, "verdura"],
@@ -2418,29 +2562,29 @@
     ["atun-aceite", "At\xFAn en aceite (lata)", "atun|lata de atun|atun en aceite|bonito|atun de lata", "1 lata", 56, 115, 14, 0, 6.5, "pescado"],
     ["atun-natural", "At\xFAn al natural (lata)", "atun al natural|atun natural|lata de atun al natural", "1 lata", 56, 60, 14, 0, 0.5, "pescado"],
     ["bacalao", "Bacalao", "bacalao|bacalao a la plancha|bacalao al horno", "1 raci\xF3n", 150, 160, 30, 2, 4, "pescado"],
-    ["sardinas", "Sardinas a la plancha", "sardinas|sardina|sardinas a la plancha|espetos", "1 raci\xF3n", 150, 270, 30, 0, 17, "pescado"],
+    ["sardinas", "Sardinas a la plancha", "sardinas|sardina|sardinas a la plancha|espetos", "1 raci\xF3n (4)", 150, 270, 30, 0, 17, "pescado"],
     ["boquerones-vinagre", "Boquerones en vinagre", "boquerones en vinagre|boquerones|anchoas", "1 raci\xF3n", 100, 160, 17, 1, 10, "tapa"],
     ["boquerones-fritos", "Boquerones fritos", "boquerones fritos|chanquetes", "1 raci\xF3n", 150, 380, 25, 12, 26, "tapa"],
     ["dorada", "Dorada o lubina a la plancha", "dorada|lubina a la plancha", "1 raci\xF3n", 150, 200, 30, 0, 9, "pescado"],
     ["emperador", "Emperador o at\xFAn fresco", "emperador|atun fresco|bonito fresco", "1 raci\xF3n", 150, 180, 30, 0, 6, "pescado"],
-    ["gambas-plancha", "Gambas a la plancha", "gambas|gambas a la plancha|marisco", "1 raci\xF3n", 150, 140, 30, 0, 2, "pescado"],
-    ["gambas-ajillo", "Gambas al ajillo", "gambas al ajillo|al ajillo|gulas al ajillo|gulas", "1 cazuela", 150, 300, 25, 2, 21, "tapa"],
+    ["gambas-plancha", "Gambas a la plancha", "gambas|gambas a la plancha|marisco", "1 raci\xF3n (10)", 150, 140, 30, 0, 2, "pescado"],
+    ["gambas-ajillo", "Gambas al ajillo", "gambas al ajillo|al ajillo", "1 cazuela", 150, 300, 25, 2, 21, "tapa"],
     ["pulpo", "Pulpo a la gallega", "pulpo|pulpo a la gallega|pulpo a feira", "1 raci\xF3n", 200, 300, 30, 4, 18, "tapa"],
     ["calamares", "Calamares a la romana", "calamares|calamares a la romana|calamares fritos", "1 raci\xF3n", 150, 340, 20, 22, 19, "tapa"],
     ["sepia", "Sepia o calamar a la plancha", "sepia|sepia a la plancha|choco", "1 raci\xF3n", 150, 140, 28, 1, 2, "pescado"],
-    ["almejas", "Almejas al vapor", "almejas|almejas al vapor|almejas a la plancha|chirlas", "1 raci\xF3n", 250, 100, 18, 3, 1.5, "pescado"],
+    ["almejas", "Almejas al vapor", "almejas|almejas al vapor|almejas a la plancha|chirlas", "1 raci\xF3n (20)", 250, 100, 18, 3, 1.5, "pescado"],
     ["almejas-marinera", "Almejas a la marinera", "almejas a la marinera|almejas en salsa|almejas en salsa verde|almejas con salsa", "1 raci\xF3n", 300, 260, 22, 10, 14, "pescado"],
-    ["mejillones", "Mejillones al vapor", "mejillones|mejillones al vapor|mejillones a la marinera", "1 raci\xF3n", 300, 110, 15, 4, 3, "pescado"],
+    ["mejillones", "Mejillones al vapor", "mejillones|mejillones a la marinera|mejillones con limon|mejillones cocidos|mejillones de roca", "1 raci\xF3n (12)", 300, 110, 15, 4, 3, "pescado"],
     // ── Tapas y raciones ──
     ["bravas", "Patatas bravas", "bravas|patatas bravas|papas bravas", "1 raci\xF3n", 200, 450, 5, 45, 28, "tapa"],
     ["patatas-fritas", "Patatas fritas", "patatas fritas|patatas|fritas|papas fritas|patatas de guarnicion", "1 raci\xF3n", 150, 470, 5, 61, 22, "tapa"],
     ["huevos-rotos", "Huevos rotos con jam\xF3n", "huevos rotos|huevos rotos con chorizo", "1 plato", 350, 750, 28, 55, 48, "plato"],
-    ["aceitunas", "Aceitunas", "aceitunas|olivas", "1 raci\xF3n", 50, 75, 0.5, 2, 7, "tapa"],
+    ["aceitunas", "Aceitunas", "aceitunas|olivas", "1 raci\xF3n (12)", 50, 75, 0.5, 2, 7, "tapa"],
     ["patatas-chips", "Patatas chips (bolsa)", "chips|patatas de bolsa|patatas fritas de bolsa|bolsa de patatas|patatillas|snack", "1 bolsa", 40, 215, 2.5, 21, 14, "snack"],
     ["empanada", "Empanada gallega", "empanada", "1 porci\xF3n", 150, 420, 14, 40, 22, "tapa"],
     ["queso-racion", "Raci\xF3n de queso manchego", "racion de queso|tabla de queso|queso manchego en racion|tapa de queso", "1 raci\xF3n", 60, 240, 16, 0, 20, "tapa"],
     ["tabla-embutido", "Tabla de ib\xE9ricos", "tabla de embutidos|tabla de ibericos|racion de jamon|plato de jamon|embutido|embutidos", "1 raci\xF3n", 100, 330, 26, 1, 25, "tapa"],
-    ["hummus", "Hummus", "hummus|humus|guacamole|crema de garbanzos", "1 raci\xF3n", 100, 220, 7, 14, 15, "tapa"],
+    ["hummus", "Hummus", "hummus|humus|crema de garbanzos", "1 raci\xF3n", 100, 220, 7, 14, 15, "tapa"],
     ["nachos", "Nachos con queso", "nachos|nachos con queso", "1 raci\xF3n", 200, 600, 14, 60, 34, "tapa"],
     ["frutos-secos", "Frutos secos", "frutos secos", "1 pu\xF1ado", 30, 180, 6, 6, 15, "snack"],
     // ── Comida rápida y otras cocinas ──
@@ -2545,7 +2689,7 @@
       ...extra
     }));
   }
-  var FOODS = build([...RAW, ...EXTRA1, ...EXTRA2, ...EXTRA3, ...EXTRA4, ...EXTRA5, ...EXTRA6]);
+  var FOODS = build([...RAW, ...EXTRA1, ...EXTRA2, ...EXTRA3, ...EXTRA4, ...EXTRA5, ...EXTRA6, ...EXTRA7]);
   var GENERIC_FOODS = build(GENERIC, { generic: true });
 
   // src/engine.js
@@ -2624,7 +2768,9 @@
     veinte: 20,
     medio: 0.5,
     media: 0.5,
-    cuarto: 0.25
+    cuarto: 0.25,
+    otro: 1,
+    otra: 1
   };
   var VAGUE = /* @__PURE__ */ new Set(["unos", "unas", "algunos", "algunas", "varios", "varias"]);
   var UNITS = {
@@ -2691,7 +2837,33 @@
     tarrina: { f: 1 },
     cazuela: { f: 1 },
     bandeja: { f: 2 },
-    fuente: { f: 2 }
+    fuente: { f: 2 },
+    // coloquiales
+    platazo: { f: 1.5 },
+    platazos: { f: 1.5 },
+    platillo: { f: 0.7 },
+    trocito: { f: 0.6 },
+    trocitos: { f: 0.6 },
+    trozito: { f: 0.6 },
+    cachito: { f: 0.6 },
+    cachitos: { f: 0.6 },
+    cacho: { f: 1 },
+    cachos: { f: 1 },
+    pizca: { g: 1 },
+    pizcas: { g: 1 },
+    culin: { f: 0.5 },
+    culito: { f: 0.5 },
+    chorrito: { g: 5 },
+    chorritos: { g: 5 },
+    chorreon: { g: 15 },
+    bocado: { f: 0.25 },
+    bocados: { f: 0.25 },
+    mordisco: { f: 0.2 },
+    mordiscos: { f: 0.2 },
+    sorbo: { f: 0.1 },
+    sorbos: { f: 0.1 },
+    cazo: { f: 1 },
+    cucharon: { f: 1 }
   };
   var SIZES = {
     pequeno: 0.7,
@@ -2715,7 +2887,33 @@
     abundante: 1.3,
     mediano: 1,
     mediana: 1,
-    normal: 1
+    normal: 1,
+    buen: 1.3,
+    buena: 1.3,
+    buenos: 1.3,
+    buenas: 1.3,
+    bastante: 1.3,
+    bastantes: 1.3,
+    mucho: 1.5,
+    mucha: 1.5,
+    muchos: 1.5,
+    muchas: 1.5,
+    poco: 0.6,
+    poca: 0.6,
+    pocos: 0.6,
+    pocas: 0.6,
+    poquito: 0.5,
+    poquita: 0.5,
+    poquitos: 0.5,
+    poquitas: 0.5,
+    poquitin: 0.4,
+    monton: 1.5,
+    colmado: 1.6,
+    hermoso: 1.3,
+    hermosa: 1.3,
+    contundente: 1.4,
+    ligero: 0.8,
+    ligera: 0.8
   };
   var RACION_UNITS = {
     croquetas: 6,
@@ -2728,6 +2926,157 @@
     montadito: 2,
     tomate: 2
   };
+  var WORDS = {
+    habichuelas: "alubias",
+    fesoles: "alubias",
+    porotos: "alubias",
+    durazno: "melocoton",
+    duraznos: "melocotones",
+    frutilla: "fresa",
+    frutillas: "fresas",
+    palta: "aguacate",
+    paltas: "aguacates",
+    choclo: "maiz",
+    elote: "maiz",
+    jitomate: "tomate",
+    chicharos: "guisantes",
+    arvejas: "guisantes",
+    ejotes: "judias verdes",
+    vainitas: "judias verdes",
+    chauchas: "judias verdes",
+    banana: "platano",
+    bananas: "platanos",
+    guineo: "platano",
+    betabel: "remolacha",
+    zapallo: "calabaza",
+    ahuyama: "calabaza",
+    sanduche: "sandwich",
+    sanguche: "sandwich",
+    sanwich: "sandwich",
+    sandwitch: "sandwich",
+    sanwiche: "sandwich",
+    sandwiche: "sandwich",
+    sandwichs: "sandwich",
+    croasan: "croissant",
+    cruasan: "croissant",
+    cruasant: "croissant",
+    croasant: "croissant",
+    croisant: "croissant",
+    croisan: "croissant",
+    cruasanes: "croissants",
+    yogurt: "yogur",
+    yogourt: "yogur",
+    yoghurt: "yogur",
+    yogures: "yogures",
+    amburguesa: "hamburguesa",
+    hamburgesa: "hamburguesa",
+    anburguesa: "hamburguesa",
+    kebap: "kebab",
+    espagueti: "espaguetis",
+    espaguettis: "espaguetis",
+    spaghetti: "espaguetis",
+    spagetti: "espaguetis",
+    expaguetis: "espaguetis",
+    cubalibre: "cubata",
+    cubalibres: "cubatas",
+    cafelito: "cafe",
+    cafelitos: "cafes",
+    cervecita: "cerveza",
+    cervecitas: "cervezas",
+    bocadillito: "bocadillo",
+    bocatita: "bocata",
+    tortillita: "tortilla",
+    panecillo: "pan",
+    panecillos: "pan"
+  };
+  var PHRASES = [
+    // verbos de comer y relleno de la frase
+    [/\b(?:(?:me|nos|te)\s+)?(?:he|hemos|has|ha|han)\s+(?:zampado|metido|pegado|jalado|papeado|tragado|picado|picoteado|comido|tomado|bebido|desayunado|almorzado|merendado|cenado|puesto|echado|ventilado|cascado)\b/g, " "],
+    [/\bme\s+(?:zampe|meti|pegue|jale|tome|comi|bebi|puse|eche|ventile|casque)\b/g, " "],
+    [/\b(?:pique|picotee|almorce|merende|zampe)\b/g, " "],
+    [/\bentre pecho y espalda\b/g, " "],
+    [/\bal cuerpo\b/g, " "],
+    [/\bpara (?:desayunar|comer|cenar|merendar|almorzar|picar|beber)\b/g, " | "],
+    [/\bde (?:desayuno|comida|cena|merienda|almuerzo|postre|primero|segundo|aperitivo|picoteo|beber)\b/g, " | "],
+    [/\b(?:esta manana|esta tarde|esta noche|a mediodia|al mediodia|a media manana|por la manana|por la tarde|por la noche|antes de dormir|despues de entrenar|despues del gimnasio)\b/g, " "],
+    [/\b(?:creo que|mas o menos|aproximadamente|aprox|o asi|o por ahi|mas bien|pues nada|nada mas|vamos a ver|a ver)\b/g, " "],
+    // cantidades
+    [/\bdos docenas de\b/g, " 24 "],
+    [/\bmedia docena de\b/g, " 6 "],
+    [/\b(?:una )?docena de\b/g, " 12 "],
+    [/\b(?:una|uno|un) y (?:media|medio)\b/g, " 1.5 "],
+    [/\bdos y (?:media|medio)\b/g, " 2.5 "],
+    [/\btres y (?:media|medio)\b/g, " 3.5 "],
+    [/\b(?:una|uno|un) o dos\b/g, " 1.5 "],
+    [/\bdos o tres\b/g, " 2.5 "],
+    [/\btres o cuatro\b/g, " 3.5 "],
+    [/\bcuatro o cinco\b/g, " 4.5 "],
+    [/\bcinco o seis\b/g, " 5.5 "],
+    [/\btres cuartos de\b/g, " 0.75 "],
+    [/\bla mitad de(?: (?:un|una|la|el))?\b/g, " media "],
+    [/\b(?:hasta arriba|a rebosar|hasta los topes)(?: de)?\b/g, " colmado "],
+    [/\bun monton de\b/g, " un monton "],
+    [/\b(?:unos|unas) cuant(?:os|as)\b/g, " unos "],
+    // bebidas y cafés con nombre propio
+    [/\b(?:whisky|ron|vodka|ginebra|gin|brandy) (?:con|y) (?:cola|coca cola|cocacola|limon|naranja)\b/g, " cubata "],
+    [/\bron cola\b/g, " cubata "],
+    [/\bcuba libre\b/g, " cubata "],
+    [/\buna nube\b/g, " un cafe con leche "],
+    [/\b(?:un|una) sombra\b/g, " un cafe con leche "],
+    [/\bun mitad\b/g, " un cafe con leche "],
+    [/\b(?:un mediano|una mediana)\b(?!\s+(?:de|pizza))/g, " un tercio "],
+    [/\buna coca\b(?!\s+(?:de|cola|colas|zero|light))/g, " una cola "],
+    [/\bhabichuelas verdes\b/g, " judias verdes "]
+  ];
+  var VOCAB = null;
+  function vocab() {
+    if (VOCAB) return VOCAB;
+    VOCAB = /* @__PURE__ */ new Set([...Object.keys(UNITS), ...Object.keys(SIZES), ...Object.keys(NUM_WORDS), ...STOP]);
+    for (const f of FOODS) for (const t of [f.name, ...f.syn || []]) for (const w of normalize(t).split(" ")) VOCAB.add(w);
+    return VOCAB;
+  }
+  var SOLO = null;
+  var MULTI = null;
+  function soloWords() {
+    if (SOLO) return SOLO;
+    SOLO = /* @__PURE__ */ new Set();
+    MULTI = /* @__PURE__ */ new Map();
+    for (const f of FOODS) for (const t of [f.name, ...f.syn || []]) {
+      const n = normalize(t);
+      const ws = n.split(" ");
+      if (ws.length === 1) SOLO.add(n);
+      else for (const w of ws) {
+        if (!MULTI.has(w)) MULTI.set(w, []);
+        MULTI.get(w).push(n);
+      }
+    }
+    return SOLO;
+  }
+  function undiminish(w, text = "") {
+    if (w.length < 5 || !/(?:it|ill)[oa]s?$/.test(w)) return w;
+    const V = vocab();
+    if (soloWords().has(w) || (MULTI.get(w) || []).some((ph) => text.includes(` ${ph} `))) return w;
+    if (V.has(w) && !MULTI.has(w)) return w;
+    const cands = [
+      w.replace(/it([oa])(s?)$/, "$1$2"),
+      w.replace(/ecit([oa])(s?)$/, "z$1$2"),
+      w.replace(/cit[oa](s?)$/, "$1"),
+      w.replace(/ecit[oa](s?)$/, "e$1"),
+      w.replace(/qu?it([oa])(s?)$/, "c$1$2"),
+      w.replace(/guit([oa])(s?)$/, "g$1$2"),
+      w.replace(/ill([oa])(s?)$/, "$1$2")
+    ];
+    for (const c of cands) if (c !== w && V.has(c)) return c;
+    for (const c of cands) if (c !== w && c.endsWith("s") && V.has(c.slice(0, -1))) return c.slice(0, -1);
+    return w;
+  }
+  function colloquial(norm) {
+    let t = ` ${norm} `;
+    for (const [re, rep] of PHRASES) t = t.replace(re, rep);
+    const padded = ` ${t.trim()} `;
+    t = t.split(" ").map((w) => WORDS[w] || undiminish(w, padded)).join(" ");
+    return t.replace(/\s+/g, " ").trim();
+  }
   var SEPARATORS = /\s*(?:\||(?<!\d)\.|\.(?!\d)|\by\b|\be\b|\bmas\b|\bademas\b|\btambien\b|\bluego\b|\bdespues\b|\bacompanado de\b)\s*/g;
   function normalize(s) {
     return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ñ/g, "n").replace(/(\d)([a-z])/g, "$1 $2").replace(/(\d),(\d)/g, "$1.$2").replace(/[^a-z0-9.|\s]/g, " ").replace(/\s+/g, " ").trim();
@@ -2985,7 +3334,7 @@
     {
       const ws = normalize(seg).split(" ").filter(Boolean);
       let lead = 1;
-      if (/^(un|una|el|la)$/.test(ws[0])) ws.shift();
+      if (/^(un|una|unos|unas|el|la|los|las)$/.test(ws[0])) ws.shift();
       else if (ws[0] in NUM_WORDS && NUM_WORDS[ws[0]] >= 1 && /^(cuartos|medios|medias)$/.test(ws[1])) lead = NUM_WORDS[ws.shift()];
       const frac = ws[0];
       if (/^(cuarto|cuartos|medio|medios|media|medias)$/.test(frac || "") && ws.length > 1) {
@@ -3081,7 +3430,7 @@
   function parseMeal(text, ctx2 = {}) {
     const pool = [...ctx2.custom || [], ...FOODS];
     const c = { ...ctx2, pool };
-    const norm = normalize(String(text || "").replace(/[,;+\n]+/g, " | "));
+    const norm = colloquial(normalize(String(text || "").replace(/[,;+\n]+/g, " | ")));
     if (!norm.replace(/\|/g, "").trim()) return [];
     let prot = ` ${norm} `;
     for (const ph of yPhrases(pool)) if (prot.includes(` ${ph} `)) prot = prot.split(` ${ph} `).join(` ${ph.replace(/ y /g, " __y__ ")} `);
@@ -3113,11 +3462,11 @@
     if (!normalize(query)) return [];
     const exact = rank(query, pool, false);
     const pre = rank(query, pool, true);
-    const seen = /* @__PURE__ */ new Set();
+    const seen2 = /* @__PURE__ */ new Set();
     const out = [];
     for (const r of [...exact, ...pre]) {
-      if (seen.has(r.food.id)) continue;
-      seen.add(r.food.id);
+      if (seen2.has(r.food.id)) continue;
+      seen2.add(r.food.id);
       out.push(r.food);
       if (out.length >= limit) break;
     }
@@ -3776,6 +4125,7 @@
 
   // src/config.js
   var APP_NAME = "Velan\u2019s Fitness";
+  var APP_VERSION = "1.0.0";
   var AI_URL = "https://velans-fitness-ia.carmona86c.workers.dev";
   var AI_APP_KEY = true ? "" : "";
   var SUBSCRIPTION_ID = "premium";
@@ -3796,6 +4146,12 @@
   init_dist();
   var Health = registerPlugin("Health", {
     web: () => Promise.resolve().then(() => (init_web7(), web_exports7)).then((m) => new m.HealthWeb())
+  });
+
+  // node_modules/@capacitor-community/in-app-review/dist/esm/index.js
+  init_dist();
+  var InAppReview = registerPlugin("InAppReview", {
+    web: () => Promise.resolve().then(() => (init_web8(), web_exports8)).then((m) => new m.InAppReviewWeb())
   });
 
   // src/native.js
@@ -4051,6 +4407,15 @@
     } catch {
     }
     return { steps, workouts };
+  }
+  async function requestReview() {
+    if (!isNative) return false;
+    try {
+      await InAppReview.requestReview();
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   // src/activity.js
@@ -5057,7 +5422,7 @@
 
   // node_modules/@capgo/native-purchases/dist/esm/index.js
   var NativePurchases = registerPlugin("NativePurchases", {
-    web: () => Promise.resolve().then(() => (init_web8(), web_exports8)).then((m) => new m.NativePurchasesWeb())
+    web: () => Promise.resolve().then(() => (init_web9(), web_exports9)).then((m) => new m.NativePurchasesWeb())
   });
 
   // src/premium.js
@@ -5156,6 +5521,39 @@
       } catch {
       }
     }
+  }
+
+  // src/errors.js
+  var sent = 0;
+  var seen = /* @__PURE__ */ new Set();
+  var whereFn = () => "";
+  var clip = (t, n) => String(t || "").replace(/https?:\/\/[^\s)]+\/([^/\s):]+)/g, "$1").slice(0, n);
+  function report(msg, stack) {
+    if (!AI_URL || sent >= 3) return;
+    const m = clip(msg, 200);
+    if (!m || seen.has(m)) return;
+    if (/ResizeObserver loop|Script error\.?$|AbortError|Load failed|Failed to fetch|NetworkError/i.test(m)) return;
+    seen.add(m);
+    sent++;
+    let device = "";
+    try {
+      device = JSON.parse(localStorage.getItem("comidas.v1") || "{}").settings?.deviceId || "";
+    } catch {
+    }
+    const body = JSON.stringify({ msg: m, stack: clip(stack, 600), where: clip(whereFn(), 60), v: APP_VERSION, p: window.Capacitor?.getPlatform?.() || "web" });
+    try {
+      fetch(`${AI_URL}/api/error`, { method: "POST", headers: { "Content-Type": "application/json", "X-Device": device }, body, keepalive: true }).catch(() => {
+      });
+    } catch {
+    }
+  }
+  function initErrorReports(where) {
+    if (where) whereFn = where;
+    window.addEventListener("error", (e) => report(e.message || e.error?.message, e.error?.stack || `${e.filename || ""}:${e.lineno || ""}`));
+    window.addEventListener("unhandledrejection", (e) => {
+      const r = e.reason;
+      report(r?.message || String(r), r?.stack || "");
+    });
   }
 
   // src/icons.js
@@ -5392,9 +5790,22 @@
       $fx.innerHTML = "";
     }, 3500);
   }
+  function maybeAskReview() {
+    const st = getState();
+    const r = st.settings.review || { n: 0, at: 0 };
+    if (!isNative || ui.sheet || r.n >= 3 || Date.now() - r.at < 120 * 864e5) return;
+    const days = new Set(st.entries.map((e) => e.date)).size;
+    if (days < 5 || streak() < 3) return;
+    st.settings.review = { n: r.n + 1, at: Date.now() };
+    save();
+    setTimeout(() => requestReview(), 1200);
+  }
   function celebrate() {
     const fresh = checkAchievements();
-    if (!fresh.length) return;
+    if (!fresh.length) {
+      maybeAskReview();
+      return;
+    }
     confetti();
     tap(true);
     const a = fresh[0];
@@ -6011,7 +6422,7 @@
     return `<h2>${items.length ? "\xBFEst\xE1 bien as\xED?" : "No he encontrado nada que apuntar"}</h2>
   ${s.photo ? `<img class="shot" src="${s.photo}" alt="Tu foto">` : ""}
   ${s.text ? `<p class="said">\xAB${esc(s.text)}\xBB</p>` : ""}
-  ${s.aiUsed ? `<p class="ai-note">${icon("spark")} Interpretado con IA. Revisa las cantidades: son estimaciones. <button class="linkish ai-report" data-act="report-open">\xBFAlgo mal? Av\xEDsanos</button></p>` : ""}
+  ${s.aiUsed ? `<p class="ai-note">${icon("spark")}<span>Interpretado con IA. Revisa las cantidades: son estimaciones. <button class="linkish ai-report" data-act="report-open">\xBFAlgo mal? Av\xEDsanos</button></span></p>` : ""}
   ${mealChips(s.meal, "review-meal")}
   <div class="items">
   ${items.map((it, i) => `<div class="item">
@@ -7315,6 +7726,7 @@
     });
     refresh().then(() => render());
   }
+  initErrorReports(() => `${ui.tab || ""}${ui.sheet?.type ? "/" + ui.sheet.type : ""}`);
   setMirror((json) => backupSave(json));
   if (isNative) {
     if (hasLocalData()) backupSave(JSON.stringify(getState()));
