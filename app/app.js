@@ -1479,7 +1479,7 @@
     ["radler-sin", "Cerveza sin alcohol con lim\xF3n", "sin alcohol con limon|radler 0,0|cerveza sin alcohol con limon|clara sin alcohol|clara 0,0|shandy sin alcohol|sin con limon", "1 lata", 330, 95, 0.5, 22, 0, "bebida"],
     ["jarra-sin", "Jarra de cerveza sin alcohol", "jarra sin alcohol|jarra de cerveza sin alcohol|pinta sin alcohol|doble sin alcohol|tubo sin alcohol", "1 jarra", 500, 120, 1.2, 25, 0, "bebida"],
     ["jarra-cerveza", "Jarra de cerveza", "jarra|jarra de cerveza|pinta|doble de cerveza|tubo de cerveza|cana doble", "1 jarra", 500, 215, 2, 17.5, 0, "bebida"],
-    ["cerveza-limon", "Cerveza con lim\xF3n (clara)", "clara de limon|radler|shandy|cerveza con limon|cerveza con gaseosa", "1 ca\xF1a", 250, 85, 0.5, 12, 0, "bebida"],
+    ["cerveza-limon", "Cerveza con lim\xF3n (clara)", "clara|clara con limon|clara de limon|radler|shandy|cerveza con limon|cerveza con gaseosa", "1 ca\xF1a", 250, 85, 0.5, 12, 0, "bebida"],
     ["vino-rosado", "Copa de vino rosado", "vino rosado|rosado|lambrusco", "1 copa", 150, 120, 0.1, 5, 0, "bebida"],
     ["vino-dulce", "Copa de vino dulce", "vino dulce|moscatel|pedro ximenez|oporto|jerez dulce|mistela", "1 copita", 75, 120, 0.1, 13, 0, "bebida"],
     ["fino", "Fino o manzanilla de Jerez", "fino|manzanilla de sanlucar|jerez|amontillado|copa de fino", "1 catavino", 75, 90, 0.1, 1, 0, "bebida"],
@@ -1489,7 +1489,7 @@
     ["whisky-solo", "Copa de whisky, ron o ginebra solo", "whisky solo|whisky|ron solo|ginebra sola|vodka solo|brandy|cognac|cognac solo|copa de brandy", "1 copa", 50, 115, 0, 0, 0, "bebida"],
     ["mojito", "Mojito o c\xF3ctel", "mojito|coctel|cocktail|caipirinha|margarita|daiquiri|pina colada|sex on the beach|cosmopolitan|spritz|aperol spritz", "1 copa", 250, 230, 0.2, 25, 0, "bebida"],
     ["calimocho", "Calimocho", "calimocho|kalimotxo|vino con cola", "1 vaso", 300, 175, 0.1, 22, 0, "bebida"],
-    ["sangria-jarra", "Sangr\xEDa", "vaso de sangria|jarra de sangria|sangria casera", "1 vaso", 250, 150, 0.2, 18, 0, "bebida"],
+    ["sangria-jarra", "Sangr\xEDa", "sangria|vaso de sangria|jarra de sangria|sangria casera", "1 vaso", 250, 150, 0.2, 18, 0, "bebida"],
     ["cubata-zero", "Cubata con refresco zero", "cubata con zero|ron con cola zero|gin tonic light|whisky con cola zero|copa con zero", "1 copa", 250, 120, 0, 0, 0, "bebida"],
     // ── Chocolates ──
     ["chocolate-leche", "Chocolate con leche", "chocolate con leche|onza de chocolate con leche|onzas de chocolate con leche|milka|tableta de chocolate con leche|nestle extrafino|chocolate de milka", "2 onzas", 20, 107, 1.5, 11, 6.3, "dulce"],
@@ -2266,7 +2266,7 @@
     ["cerveza-sin", "Cerveza sin alcohol", "cerveza sin|cerveza sin alcohol|sin alcohol|cerveza 0,0", "1 ca\xF1a", 200, 50, 0.5, 10, 0, "bebida"],
     ["vino-tinto", "Copa de vino tinto", "vino|vino tinto|tinto|copa de vino|rioja|ribera", "1 copa", 150, 125, 0.1, 4, 0, "bebida"],
     ["vino-blanco", "Copa de vino blanco", "vino blanco|blanco|verdejo|albarino|rueda|cava|champan", "1 copa", 150, 120, 0.1, 4, 0, "bebida"],
-    ["tinto-verano", "Tinto de verano", "tinto de verano|sangria|clara|clara con limon", "1 vaso", 250, 120, 0.2, 14, 0, "bebida"],
+    ["tinto-verano", "Tinto de verano", "tinto de verano|tinto con limon|tinto con gaseosa", "1 vaso", 250, 120, 0.2, 14, 0, "bebida"],
     ["vermut", "Vermut", "vermut|vermu|vermouth", "1 vaso", 100, 150, 0, 15, 0, "bebida"],
     ["gintonic", "Gin tonic o cubata", "gin tonic|gintonic|cubata|ron cola|copa|combinado|whisky cola|vodka", "1 copa", 250, 195, 0, 17, 0, "bebida"],
     ["agua", "Agua", "agua|agua con gas|vaso de agua", "1 vaso", 250, 0, 0, 0, 0, "bebida"],
@@ -2296,7 +2296,7 @@
     ["clara-huevo", "Claras de huevo", "clara de huevo|claras", "2 claras", 66, 34, 7, 0.5, 0.1, "huevo"],
     ["copa-helado", "Copa de helado", "copa de helado|copa de nata y chocolate|banana split|copa con nata", "1 copa", 200, 420, 6, 50, 22, "postre"],
     ["donut", "D\xF3nut", "donut|donuts", "1 unidad", 55, 230, 4, 28, 12, "bolleria"],
-    ["palmera", "Palmera de chocolate", "palmera|bollo|bolleria", "1 unidad", 90, 450, 5, 45, 28, "bolleria"],
+    ["palmera", "Palmera", "palmera|palmera de hojaldre|bollo|bolleria", "1 unidad", 90, 450, 5, 45, 28, "bolleria"],
     ["bizcocho", "Bizcocho casero", "bizcocho|bizcocho casero|porcion de bizcocho", "1 porci\xF3n", 60, 220, 4, 30, 10, "bolleria"],
     ["galletas", "Galletas Mar\xEDa", "galletas|galleta", "4 galletas", 25, 110, 1.8, 19, 3, "desayuno"],
     ["cereales", "Cereales con leche", "cereales|bol de cereales", "1 bol", 240, 245, 10, 40, 4, "desayuno"],
@@ -2938,10 +2938,11 @@
     return w.replace(/s$/, "");
   }
   function qtyLabel(food, mult) {
-    if (Math.abs(mult - 1) < 0.01) return food.portion;
-    const m = /^(\d+(?:[.,]\d+)?)\s*(.*)$/.exec(food.portion);
+    const portion = String(food?.portion || "1 raci\xF3n");
+    if (Math.abs(mult - 1) < 0.01) return portion;
+    const m = /^(\d+(?:[.,]\d+)?)\s*(.*)$/.exec(portion);
     if (m && /^(g|ml)(\s|$)/.test(m[2])) return `${Math.round(parseFloat(m[1]) * mult)} ${m[2]}`;
-    const unitText = m ? m[2] : food.portion;
+    const unitText = m ? m[2] : portion;
     const n = m ? parseFloat(m[1]) * mult : mult;
     const [first, ...rest] = unitText.split(" ");
     const word = n > 1 ? pluralWord(first) : singularWord(first);
@@ -3783,7 +3784,6 @@
     { id: "anual", label: "Anual", price: "49,99 \u20AC", perMonth: "4,17 \u20AC al mes", badge: "Ahorra 68 %" },
     { id: "mensual", label: "Mensual", price: "12,99 \u20AC", perMonth: "al mes" }
   ];
-  var TRIAL_DAYS = 7;
   var PRIVACY_URL = "https://velans.es/privacidad-app.html";
 
   // node_modules/@capacitor/preferences/dist/esm/index.js
@@ -5086,16 +5086,36 @@
     }
     return billing;
   }
+  function trialDays(d) {
+    if (!d || d.price > 0) return 0;
+    const per = d.subscriptionPeriod || {};
+    const n = (per.numberOfUnits || 1) * (d.numberOfPeriods || 1);
+    const unit = per.unitString || ["day", "week", "month", "year"][per.unit] || "day";
+    return n * ({ day: 1, week: 7, month: 30, year: 365 }[unit] || 1);
+  }
   async function loadPlans() {
-    if (!await billingSupported()) return PLANS.map((p) => ({ ...p }));
+    if (!await billingSupported()) return PLANS.map((p) => ({ ...p, trial: 0 }));
     try {
       const { products } = await NativePurchases.getProducts({ productIdentifiers: [SUBSCRIPTION_ID], productType: PURCHASE_TYPE.SUBS });
-      return PLANS.map((p) => {
-        const prod = products.find((x) => x.planIdentifier === p.id) || null;
-        return prod ? { ...p, price: prod.priceString, product: prod } : { ...p };
+      const out = PLANS.map((p) => {
+        const lines = products.filter((x) => x.planIdentifier === p.id);
+        const base = lines.find((x) => !x.offerId) || lines[0] || null;
+        const offer = lines.find((x) => x.offerId && trialDays(x.introductoryPrice) > 0) || null;
+        const prod = offer || base;
+        if (!prod) return { ...p, trial: 0, missing: true };
+        return { ...p, price: (base || prod).priceString, amount: (base || prod).price, currency: (base || prod).currencySymbol || "\u20AC", product: prod, trial: offer ? trialDays(offer.introductoryPrice) : 0 };
       });
+      const fmt = (n, c) => `${n.toFixed(2).replace(".", ",")} ${c}`;
+      const m = out.find((p) => p.id === "mensual");
+      const a = out.find((p) => p.id === "anual");
+      if (a?.amount) a.perMonth = `${fmt(a.amount / 12, a.currency)} al mes`;
+      if (a?.amount && m?.amount) {
+        const save2 = Math.round((1 - a.amount / (m.amount * 12)) * 100);
+        a.badge = save2 >= 5 ? `Ahorra ${save2} %` : "";
+      }
+      return out;
     } catch {
-      return PLANS.map((p) => ({ ...p }));
+      return PLANS.map((p) => ({ ...p, trial: 0 }));
     }
   }
   async function buy(plan) {
@@ -6099,7 +6119,7 @@
     const reason = { foto: "La foto del plato es Premium.", ia: "Entender frases dif\xEDciles con IA es Premium.", health: "Contar los pasos y entrenamientos del m\xF3vil es Premium.", suggest: "\xAB\xBFQu\xE9 como ahora?\xBB es Premium.", menu: "Leer la carta del restaurante con una foto es Premium.", fridge: "\xAB\xBFQu\xE9 cocino?\xBB con la foto de tu nevera es Premium." }[s.reason] || "";
     const native = s.billing;
     const chosen = plans.find((p) => p.id === sel) || plans[0];
-    let cta = native ? `Empezar ${TRIAL_DAYS} d\xEDas gratis` : "Pr\xF3ximamente en Google Play";
+    let cta = native ? chosen?.trial ? `Empezar ${chosen.trial} d\xEDas gratis` : "Suscribirme" : "Pr\xF3ximamente en Google Play";
     return `<div class="prem-head"><div class="prem-v">${vMark(72)}</div><h2>${esc(APP_NAME)} Premium</h2>${reason ? `<p>${esc(reason)}</p>` : "<p>Apunta en segundos, sin pensar.</p>"}</div>
   <ul class="perks">
     <li><span>${icon("camera")}</span><div><b>Foto del plato</b><small>Haz una foto y la IA reconoce cada alimento y su cantidad.</small></div></li>
@@ -6111,7 +6131,7 @@
   <div class="plans">${plans.map((p) => `<button class="plan ${p.id === sel ? "on" : ""}" data-act="plan" data-id="${p.id}">
       ${p.badge ? `<i class="pbadge">${esc(p.badge)}</i>` : ""}<b>${esc(p.label)}</b><span class="pp">${esc(p.price)}</span><small>${esc(p.perMonth)}</small></button>`).join("")}</div>
   <button class="btn primary wide big" data-act="subscribe" ${native ? "" : "disabled"}>${cta}</button>
-  <p class="fine center">${native ? `${TRIAL_DAYS} d\xEDas gratis; despu\xE9s ${esc(chosen?.price || "")} ${{ anual: "al a\xF1o", mensual: "al mes", semanal: "a la semana" }[chosen?.id] || ""}. Se renueva autom\xE1ticamente hasta que la canceles; puedes cancelarla cuando quieras desde Google Play (Suscripciones), sin coste antes de que acabe la prueba.` : "Premium se contrata desde la app de Android en Google Play. Voz, esc\xE1ner, recetas y todo lo dem\xE1s siguen siendo gratis aqu\xED."}</p>
+  <p class="fine center">${native ? `${chosen?.trial ? `${chosen.trial} d\xEDas gratis; despu\xE9s ` : ""}${esc(chosen?.price || "")} ${{ anual: "al a\xF1o", mensual: "al mes", semanal: "a la semana" }[chosen?.id] || ""}. Se renueva autom\xE1ticamente hasta que la canceles; puedes cancelarla cuando quieras desde Google Play (Suscripciones)${chosen?.trial ? ", sin coste antes de que acabe la prueba" : ""}.` : "Premium se contrata desde la app de Android en Google Play. Voz, esc\xE1ner, recetas y todo lo dem\xE1s siguen siendo gratis aqu\xED."}</p>
   ${native ? '<button class="linkish center" data-act="restore">Restaurar compras</button>' : ""}
   <button class="linkish center" data-act="promo">\xBFTienes un c\xF3digo de promotor?</button>`;
   }
@@ -6834,13 +6854,17 @@
         return;
       }
       try {
-        const plan = s.plans.find((p) => p.id === s.sel) || s.plans[0];
+        const plan = s.plans.find((p) => p.id === (s.sel || "anual")) || s.plans[0];
+        if (plan.missing || !plan.product) {
+          toast("Este plan a\xFAn no est\xE1 disponible. Prueba m\xE1s tarde.");
+          return;
+        }
         const ok = await buy(plan);
         closeSheet();
         if (ok) {
           confetti();
           toast("\xA1Bienvenido a Premium!");
-        }
+        } else toast("Compra recibida. Si Premium no se activa en unos minutos, toca \xABRestaurar compras\xBB.");
         render();
       } catch (e) {
         if (e.code === "USER_CANCELED" || /cancel/i.test(e.message || "")) return;
