@@ -2689,7 +2689,7 @@
       ...extra
     }));
   }
-  var FOODS = build([...RAW, ...EXTRA1, ...EXTRA2, ...EXTRA3, ...EXTRA4, ...EXTRA5, ...EXTRA6, ...EXTRA7]);
+  var FOODS = [...build(RAW, { core: true }), ...build([...EXTRA1, ...EXTRA2, ...EXTRA3, ...EXTRA4, ...EXTRA5, ...EXTRA6, ...EXTRA7])];
   var GENERIC_FOODS = build(GENERIC, { generic: true });
 
   // src/engine.js
@@ -3173,7 +3173,7 @@
     const out = [];
     for (const f of pool) {
       const r = scoreFood(f, qToks, qNorm, prefix);
-      if (r) out.push({ food: f, score: r.s + (f.custom ? 0.3 : 0) + (recipe && RECIPE_CATS.has(f.cat) ? 1.5 : 0), cov: r.u });
+      if (r) out.push({ food: f, score: r.s + (f.custom ? 0.3 : 0) + (prefix && f.core ? 0.4 : 0) + (recipe && RECIPE_CATS.has(f.cat) ? 1.5 : 0), cov: r.u });
     }
     out.sort((a, b) => b.score - a.score);
     return out;
@@ -3460,11 +3460,19 @@
   function search(query, ctx2 = {}, limit = 25) {
     const pool = [...ctx2.custom || [], ...FOODS];
     if (!normalize(query)) return [];
-    const exact = rank(query, pool, false);
-    const pre = rank(query, pool, true);
+    const nq = normalize(query);
+    const padded = ` ${nq} `;
+    const mapped = nq.split(" ").map((w) => WORDS[w] || undiminish(w, padded)).join(" ");
+    const mappedHits = mapped !== nq ? rank(mapped, pool, false).slice(0, 5) : [];
+    const best = /* @__PURE__ */ new Map();
+    for (const r of [...rank(query, pool, false), ...rank(query, pool, true)]) {
+      const cur = best.get(r.food.id);
+      if (!cur || r.score > cur.score) best.set(r.food.id, r);
+    }
+    const merged = [...best.values()].sort((a, b) => b.score - a.score);
     const seen2 = /* @__PURE__ */ new Set();
     const out = [];
-    for (const r of [...exact, ...pre]) {
+    for (const r of [...mappedHits, ...merged]) {
       if (seen2.has(r.food.id)) continue;
       seen2.add(r.food.id);
       out.push(r.food);
